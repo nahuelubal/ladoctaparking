@@ -1,0 +1,27 @@
+services:
+  mysql_users:
+    image: mysql:8.0
+    container_name: mysql_users
+    environment:
+      MYSQL_DATABASE: users_db
+      MYSQL_USER: user_service
+      MYSQL_PASSWORD: pass_user
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_users_data:/var/lib/mysql
+    networks:
+      - parking-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "parking_user", "-pparking_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_users_data:
+
+networks:
+  parking-network:
+    driver: bridge
