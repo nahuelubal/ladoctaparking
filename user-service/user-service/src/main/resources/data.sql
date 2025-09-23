@@ -10,6 +10,7 @@ CREATE TABLE usuarios (
     password VARCHAR(255) NOT NULL,
     rol_id INT NOT NULL,
     activo BOOLEAN DEFAULT TRUE,
+    ultimaSesion DATE,
     FOREIGN KEY (rol_id) REFERENCES roles(id)
 );
 
