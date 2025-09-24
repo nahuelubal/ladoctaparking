@@ -19,4 +19,5 @@ INSERT INTO roles (nombre) VALUES ('ADMIN'), ('OPERADOR'), ('CLIENTE');
 
 -- Usuario admin
 INSERT INTO usuarios (nombre, email, password, rol_id, activo)
-VALUES ('Admin', 'admin@ladoctaparking.com', '{bcrypt}admin123', 1, true);
+VALUES ('admin', 'admin@ladoctaparking.com', '$2a$10$2bdMWarsOtZ4MGaI4JOyV.V5VB7qHPtAiwjIAAcYz7NsgHxLKI6eS', 1, true);
+

@@ -10,7 +10,7 @@ services:
     ports:
       - "3308:3306"
     volumes:
-      - mysql_users_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d
     networks:
       - parking-network
     healthcheck:
@@ -19,30 +19,30 @@ services:
       timeout: 5s
       retries: 5
 
-  user-service:
-    build: ./user-service
-    container_name: user-service
-    ports:
-      - "8081:8081"
-    depends_on:
-      mysql_users:
-        condition: service_healthy
-    networks:
-      - parking-network
+#  user-service:
+#   build: ./user-service
+#   container_name: user-service
+#   ports:
+#     - "8081:8081"
+#   depends_on:
+#     mysql_users:
+#       condition: service_healthy
+#   networks:
+#     - parking-network
 
-  gateway:
-    build: ./gateway
-    container_name: gateway
-    environment:
-      SPRING_CLOUD_GATEWAY_CORS_ALLOWED_ORIGINS: "*"
-      SPRING_CLOUD_GATEWAY_CORS_ALLOWED_METHODS: "GET,POST,PUT,DELETE,OPTIONS"
-      SPRING_CLOUD_GATEWAY_CORS_ALLOWED_HEADERS: "DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization"
-    ports:
-      - "8080:8080"
-    depends_on:
-      - user-service
-    networks:
-      - parking-network
+# gateway:
+#   build: ./gateway
+#   container_name: gateway
+#   environment:
+#     SPRING_CLOUD_GATEWAY_CORS_ALLOWED_ORIGINS: "*"
+#     SPRING_CLOUD_GATEWAY_CORS_ALLOWED_METHODS: "GET,POST,PUT,DELETE,OPTIONS"
+#     SPRING_CLOUD_GATEWAY_CORS_ALLOWED_HEADERS: "DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization"
+#   ports:
+#     - "8080:8080"
+#   depends_on:
+#     - user-service
+#   networks:
+#     - parking-network
 
 volumes:
   mysql_users_data:

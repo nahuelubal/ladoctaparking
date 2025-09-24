@@ -8,12 +8,16 @@ import ar.edu.utn.frc.tup.ps.user_service.repository.UserRepository;
 import ar.edu.utn.frc.tup.ps.user_service.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.Optional;
 
 
 @Service
@@ -24,25 +28,31 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
     @Override
     public AuthResponse login(LoginRequest loginRequest) {
-        // Autentica al usuario con Spring Security
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
-        );
+        try {
+            // Autentica al usuario con Spring Security
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequest.getEmail(),
+                            loginRequest.getPassword()
+                    )
+            );
+            // Busca el usuario en la base de datos
+            User user = userRepository.findByEmail(loginRequest.getEmail())
+                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // Busca el usuario en la base de datos
-        User user = userRepository.findByEmail(loginRequest.getEmail())
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            // Genera el token JWT
+            String token = jwtUtil.generateToken(user);
 
-        // Genera el token JWT
-        String token = jwtUtil.generateToken(user);
-
-        // Retorna la respuesta con token y datos del usuario
-        return new AuthResponse(
-                token,
-                user.getEmail(),
-                user.getNombre(),
-                user.getRol().getNombre(),
-                new Date(System.currentTimeMillis() + 3600000)
-        );
+            // Retorna la respuesta con token y datos del usuario
+            return new AuthResponse(
+                    token,
+                    user.getEmail(),
+                    user.getNombre(),
+                    user.getRol().getNombre(),
+                    new Date(System.currentTimeMillis() + 3600000)
+            );
+        }  catch (AuthenticationException e) {
+            throw new RuntimeException("Invalid email or password");
+        }
     }
 }

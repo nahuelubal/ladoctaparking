@@ -1,10 +1,7 @@
 package ar.edu.utn.frc.tup.ps.user_service.configs.security;
 
 import ar.edu.utn.frc.tup.ps.user_service.entities.User;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +16,7 @@ import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class JwtUtil {
 
     @Value("${jwt.secret}")
@@ -26,6 +24,9 @@ public class JwtUtil {
 
     @Value("${jwt.expiration}")
     private long expiration;
+    private SecretKey getSigningKey() {
+        return Keys.hmacShaKeyFor(secret.getBytes());
+    }
 
     public String generateToken(User user) {
         Date now = new Date();
@@ -42,16 +43,36 @@ public class JwtUtil {
                 .compact();
     }
 
-    public Claims extractClaims(String token) {
-        return Jwts.parserBuilder()
-                .setSigningKey(Keys.hmacShaKeyFor(secret.getBytes()))
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
+    private Claims extractAllClaims(String token) {
+        JwtParser parser = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey()) // tu clave secreta en Key
+                .build();
+
+        return parser.parseClaimsJws(token).getBody();
     }
 
+    public Date extractExpiration(String token) {
+        return extractClaim(token, Claims::getExpiration);
+    }
+
+    public <T> T extractClaim(String token, java.util.function.Function<Claims, T> claimsResolver) {
+        final Claims claims = extractAllClaims(token);
+        return claimsResolver.apply(claims);
+    }
     public String extractEmail(String token) {
-        return extractClaims(token).get("email", String.class);
+        return extractClaim(token, Claims::getSubject);
+    }
+    public Boolean validateToken(String token) {
+        try {
+            return !isTokenExpired(token);
+        } catch (JwtException | IllegalArgumentException e) {
+            log.error("Invalid JWT token: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private Boolean isTokenExpired(String token) {
+        return extractExpiration(token).before(new Date());
     }
 }
 
