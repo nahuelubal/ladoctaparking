@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.ps.user_service.Dtos;
+package ar.edu.utn.frc.tup.ps.user_service.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,6 +14,5 @@ public class UserDto {
     private String nombre;
     private String email;
     private String rol;
-    private Boolean activo;
 }
 

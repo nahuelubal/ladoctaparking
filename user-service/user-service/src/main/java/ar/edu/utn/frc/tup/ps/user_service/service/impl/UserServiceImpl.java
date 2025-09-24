@@ -1,22 +1,25 @@
 package ar.edu.utn.frc.tup.ps.user_service.service.impl;
 
-import ar.edu.utn.frc.tup.ps.user_service.Dtos.UserDto;
+import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
+import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
 import ar.edu.utn.frc.tup.ps.user_service.entities.Role;
 import ar.edu.utn.frc.tup.ps.user_service.entities.User;
 import ar.edu.utn.frc.tup.ps.user_service.repository.RoleRepository;
 import ar.edu.utn.frc.tup.ps.user_service.repository.UserRepository;
 import ar.edu.utn.frc.tup.ps.user_service.service.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-    private UserRepository userRepository;
-    private  RoleRepository roleRepository;
-    private PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
-    public UserDto crearCliente(UserDto userDto) {
+    public UserDto crearCliente(ClienteRegisterRequest userDto) {
         if (userRepository.existsByEmail(userDto.getEmail())) {
             throw new RuntimeException("El email ya está registrado");
         }
@@ -27,7 +30,7 @@ public class UserServiceImpl implements UserService {
         User user = User.builder()
                 .nombre(userDto.getNombre())
                 .email(userDto.getEmail())
-                .password(passwordEncoder.encode("123456")) // temporal
+                .password(passwordEncoder.encode(userDto.getPassword())) // temporal
                 .rol(clienteRole)
                 .activo(true)
                 .build();
@@ -37,7 +40,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto crearEmpleado(UserDto userDto) {
+    public UserDto crearEmpleado(ClienteRegisterRequest userDto) {
         if (userRepository.existsByEmail(userDto.getEmail())) {
             throw new RuntimeException("El email ya está registrado");
         }
@@ -48,7 +51,7 @@ public class UserServiceImpl implements UserService {
         User user = User.builder()
                 .nombre(userDto.getNombre())
                 .email(userDto.getEmail())
-                .password(passwordEncoder.encode("temporal123"))
+                .password(passwordEncoder.encode(userDto.getPassword()))
                 .rol(empleadoRole)
                 .activo(true)
                 .build();
@@ -63,7 +66,6 @@ public class UserServiceImpl implements UserService {
                 .nombre(user.getNombre())
                 .email(user.getEmail())
                 .rol(user.getRol().getNombre())
-                .activo(user.getActivo())
                 .build();
     }
 }
