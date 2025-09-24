@@ -24,11 +24,6 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping("/ping")
-    public String pong() {
-        return "pong";
-    }
-
     @PostMapping("/clientes")
     public ResponseEntity<UserDto> registrarCliente(@Valid @RequestBody UserDto userDto) {
         UserDto nuevoCliente = userService.crearCliente(userDto);
