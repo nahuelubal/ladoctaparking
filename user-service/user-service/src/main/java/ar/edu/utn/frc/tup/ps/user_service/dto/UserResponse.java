@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.ps.user_service.Dtos;
+package ar.edu.utn.frc.tup.ps.user_service.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
