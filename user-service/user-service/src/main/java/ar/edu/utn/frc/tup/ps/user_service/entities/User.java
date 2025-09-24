@@ -32,4 +32,5 @@ public class User {
 
     @Column(nullable = false)
     private Boolean activo = true;
+
 }

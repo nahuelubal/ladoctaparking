@@ -2,15 +2,26 @@ spring:
   application:
     name: user-service
   datasource:
-    url: jdbc:mysql://localhost:3308/parking_users
-    username: parking_user
-    password: parking_pass
+    url: jdbc:mysql://localhost:3308/users_db
+    username: user_service
+    password: pass_user
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: none
     show-sql: true
     database-platform: org.hibernate.dialect.MySQL8Dialect
 
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+
+
 server:
   port: 8081
+
+  # JWT configuration
+jwt:
+  secret: 10df9c3909681d35c1ea87cf7bb928d4568d5944093c38b59d68ca9fd8f1f807
+  expiration: 3600000
