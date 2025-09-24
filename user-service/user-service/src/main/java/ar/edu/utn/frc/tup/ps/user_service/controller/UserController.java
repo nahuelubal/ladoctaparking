@@ -3,6 +3,8 @@ package ar.edu.utn.frc.tup.ps.user_service.controller;
 import ar.edu.utn.frc.tup.ps.user_service.Dtos.UserDto;
 import ar.edu.utn.frc.tup.ps.user_service.service.UserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Email;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,9 +25,9 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoCliente);
     }
 
-    // Alta de empleados (solo ADMIN)
+
     @PostMapping("/empleados")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') ")
     public ResponseEntity<UserDto> registrarEmpleado(@Valid @RequestBody UserDto userDto) {
         UserDto nuevoEmpleado = userService.crearEmpleado(userDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoEmpleado);
