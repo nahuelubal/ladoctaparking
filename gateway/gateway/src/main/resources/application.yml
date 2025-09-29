@@ -1,24 +1,6 @@
 spring:
   application:
     name: gateway-service
-  cloud:
-    gateway:
-      server:
-        webflux:
-          routes:
-            - id: user-service-users
-              uri: http://user-service:8081
-              predicates:
-                - Path=/api/users/**
-              filters:
-                - StripPrefix=0
-            - id: user-service-auth
-              uri: http://user-service:8081
-              predicates:
-                - Path=/api/auth/**
-              filters:
-                - StripPrefix=0
-
 
 server:
   port: 8080
