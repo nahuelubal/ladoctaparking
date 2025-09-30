@@ -19,16 +19,16 @@ services:
       timeout: 5s
       retries: 5
 
-#  user-service:
-#   build: ./user-service
-#   container_name: user-service
-#   ports:
-#     - "8081:8081"
-#   depends_on:
-#     mysql_users:
-#       condition: service_healthy
-#   networks:
-#     - parking-network
+  user-service:
+   build: ./user-service/user-service
+   container_name: user-service
+   ports:
+    - "8081:8081"
+   depends_on:
+     mysql_users:
+       condition: service_healthy
+   networks:
+     - parking-network
 
 # gateway:
 #   build: ./gateway

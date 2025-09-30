@@ -44,7 +44,7 @@ public class SecurityConfig {
                         .requestMatchers("/h2-console/**").permitAll()
                         // Endpoints de autenticación
                         .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/api/users/clientes").permitAll()
+                        .requestMatchers("/api/users/clientes/**").permitAll()
                         .requestMatchers("/api/users/empleados").hasRole("ADMIN")
                         // Actuator endpoints para health checks
                         .requestMatchers("/api/health").permitAll()
