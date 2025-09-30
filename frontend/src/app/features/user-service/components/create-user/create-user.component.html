@@ -1,18 +1,45 @@
-<div class="create-user-form">
-  <h2>Registrarse</h2>
-  <form (ngSubmit)="onSubmit()">
-    <label for="nombre">Nombre:</label>
-    <input type="text" id="nombre" [(ngModel)]="nombre" name="nombre" required />
+<div class="login-container">
+  <div class="login-card">
+    <div class="icon">
+      👤
+    </div>
+    <h2>Registrar Usuario</h2>
+    <p class="subtitle">Completa tus datos para crear una cuenta</p>
 
-    <label for="email">Correo electrónico:</label>
-    <input type="email" id="email" [(ngModel)]="email" name="email" required />
+    <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="nombre">Nombre completo</label>
+        <input #inputField type="text" id="nombre" formControlName="nombre" placeholder="Tu nombre completo" />
+      </div>
 
-    <label for="password">Contraseña:</label>
-    <input type="password" id="password" [(ngModel)]="password" name="password" required />
+      <div class="form-group">
+        <label for="email">Correo electrónico</label>
+        <input #inputField type="email" id="email" formControlName="email" placeholder="tu@email.com" />
+      </div>
 
-    <label for="confirmPassword">Confirmar Contraseña:</label>
-    <input type="password" id="confirmPassword" [(ngModel)]="confirmPassword" name="confirmPassword" required />
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <input #inputField type="password" id="password" formControlName="password" placeholder="********" />
+      </div>
 
-    <button type="submit">Registrarse</button>
-  </form>
+      <div class="form-group">
+        <label for="confirmPassword">Confirmar contraseña</label>
+        <input #inputField type="password" id="confirmPassword" formControlName="confirmPassword" placeholder="********" />
+      </div>
+
+      <button type="submit" class="btn-primary">Registrarse</button>
+
+      <div *ngIf="successMessage" class="success-box">
+        {{ successMessage }}
+      </div>
+
+      <div *ngIf="errorMessage" class="error-box">
+        {{ errorMessage }}
+      </div>
+    </form>
+
+    <div class="divider">o</div>
+
+    <button class="btn-secondary" (click)="volver()">Volver</button>
+  </div>
 </div>
