@@ -18,11 +18,23 @@
       </div>
 
       <button type="submit" class="btn-primary">Iniciar Sesión</button>
+      
+      @if (successMessage) {
+        <div class="success-box">
+          {{ successMessage }}
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="error-box">
+          {{ errorMessage }}
+        </div>
+      }
     </form>
 
     <div class="divider">o</div>
 
-    <button class="btn-secondary">Crear Nueva Cuenta</button>
+    <button class="btn-secondary" (click)="onRegister()">Crear Nueva Cuenta</button>
     <a href="#" class="forgot-password">¿Olvidaste tu contraseña?</a>
   </div>
 </div>

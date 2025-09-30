@@ -5,6 +5,6 @@ import { CreateUserComponent } from './features/user-service/components/create-u
 
 
 export const routes: Routes = [
-  { path: '', component: LoginComponent },            // ruta raíz
-  { path: 'crear-usuario', component: CreateUserComponent } // ruta /crear-usuario
+  { path: '', component: LoginComponent },            
+  { path: 'crear-usuario', component: CreateUserComponent } 
 ];

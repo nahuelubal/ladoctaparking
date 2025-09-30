@@ -4,8 +4,8 @@ import { Observable } from 'rxjs';
 
 interface AuthResponse {
   token: string;
-  nombre: string;
   email: string;
+  nombre: string;
   rol: string;
 }
 

@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators,ReactiveFormsModule } from '@angular/forms';
 import { LoginService } from './services/loginService.service';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -11,8 +13,10 @@ import { CommonModule } from '@angular/common';
 })
 export class LoginComponent {
   loginForm: FormGroup;
+  errorMessage: string | null = null;
+  successMessage: string | null = null;
 
-  constructor(private fb: FormBuilder, private loginService: LoginService) {
+  constructor(private fb: FormBuilder, private loginService: LoginService, private router : Router) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
@@ -23,20 +27,23 @@ export class LoginComponent {
     if (this.loginForm.valid) {
       this.loginService.login(this.loginForm.value).subscribe({
         next: (res) => {
-          console.log('Login exitoso:', res);
-          localStorage.setItem('token', res.token); // guardás el JWT
-          // acá podrías redirigir al dashboard
+          console.log('Login exitoso:', res.token);
+          localStorage.setItem('token', res.token);
+          this.successMessage = 'Inicio de sesión exitoso 🎉';
+          this.errorMessage = null; 
+          
         },
         error: (err) => {
           console.error('Error en login:', err);
-          alert('Credenciales inválidas');
+          this.errorMessage = 'Credenciales inválidas, por favor intenta de nuevo';
+          this.successMessage = null;
         }
       });
     }
   }
 
   onRegister() {
-    console.log('Redirigir a registro');
-    // Podrías usar Router.navigate(['/register'])
+    this.router.navigate(['/crear-usuario']);
+    
   }
 }
