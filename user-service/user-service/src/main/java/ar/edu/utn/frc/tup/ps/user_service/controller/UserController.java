@@ -7,10 +7,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -34,5 +33,42 @@ public class UserController {
         UserDto nuevoEmpleado = userService.crearEmpleado(empleadoRegisterRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoEmpleado);
     }
+    @GetMapping("/clientes")
+    public List<UserDto> getClientesActivos() {
+        return userService.getAllClientesActivos();
+    }
+
+    @GetMapping("/empleados")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserDto> getEmpleadosActivos() {
+        return userService.getAllEmpleadosActivos();
+    }
+
+    @PutMapping("/clientes/{id}")
+
+    public UserDto editarCliente(@PathVariable Long id,
+                                 @RequestBody ClienteRegisterRequest request) {
+        return userService.editarUsuario(id, request);
+    }
+
+    @PutMapping("/empleados/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserDto editarEmpleado(@PathVariable Long id,
+                                  @RequestBody ClienteRegisterRequest request) {
+        return userService.editarUsuario(id, request);
+    }
+
+    @DeleteMapping("/clientes/{id}")
+    public ResponseEntity<Void> bajaCliente(@PathVariable Long id) {
+        userService.bajaLogica(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/empleados/{id}")
+    public ResponseEntity<Void> bajaEmpleado(@PathVariable Long id) {
+        userService.bajaLogica(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }
 
