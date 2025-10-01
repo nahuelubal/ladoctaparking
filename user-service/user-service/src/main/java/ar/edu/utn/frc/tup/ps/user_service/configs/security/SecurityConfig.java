@@ -3,6 +3,7 @@ package ar.edu.utn.frc.tup.ps.user_service.configs.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -34,6 +35,8 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        // permitir preflight
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // Swagger UI - permitir acceso sin autenticación
                         .requestMatchers("/swagger-ui/**",
                                 "/swagger-ui.html/**",
@@ -43,7 +46,7 @@ public class SecurityConfig {
                         // H2 Console
                         .requestMatchers("/h2-console/**").permitAll()
                         // Endpoints de autenticación
-                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/users/clientes").permitAll()
                         .requestMatchers("/api/users/empleados").hasRole("ADMIN")
                         // Actuator endpoints para health checks
@@ -51,7 +54,6 @@ public class SecurityConfig {
                         // Cualquier otra petición requiere autenticación
                         .anyRequest().authenticated()
                 )
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authenticationProvider(authenticationProvider());
@@ -74,21 +76,6 @@ public class SecurityConfig {
         return authProvider;
     }
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-
-        config.setAllowCredentials(true);
-        config.addAllowedOriginPattern("*");
-        config.addAllowedHeader("*");
-        config.addAllowedMethod("*");
-        config.setExposedHeaders(Arrays.asList("Authorization"));
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-
-        return source;
-    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
