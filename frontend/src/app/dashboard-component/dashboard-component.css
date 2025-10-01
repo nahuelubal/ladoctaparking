@@ -1,0 +1,27 @@
+.sidenav-container {
+  height: 100vh;
+}
+
+mat-toolbar {
+  font-weight: bold;
+}
+
+.dashboard-content {
+  padding: 20px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+mat-card {
+  padding: 15px;
+  border-radius: 12px;
+}
+.user-info {
+  margin: 20px;
+  font-size: 14px;
+}

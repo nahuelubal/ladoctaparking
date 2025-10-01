@@ -3,11 +3,15 @@ import { Routes } from '@angular/router';
 import { LoginComponent } from './login-component/login-component';
 import { CreateUserComponent } from './features/user-service/components/create-user/create-user.component';
 import {CreateEmployeeComponent} from './features/user-service/components/create-employee/create-employee.component';
+import { ConfiguracionComponent } from './configuracion-component/configuracion-component';
+import { DashboardComponent } from './dashboard-component/dashboard-component';
 
 
 
 export const routes: Routes = [
   { path: '', component: LoginComponent },
   { path: 'crear-usuario', component: CreateUserComponent },
-  { path: 'crear-empleado', component: CreateEmployeeComponent }
+  { path: 'crear-empleado', component: CreateEmployeeComponent },
+  { path: 'dashboard', component: DashboardComponent },
+  { path: 'configuracion', component: ConfiguracionComponent }
 ];

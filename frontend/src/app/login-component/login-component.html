@@ -10,11 +10,28 @@
       <div class="form-group">
         <label>Email</label>
         <input type="email" formControlName="email" placeholder="tu@email.com" />
+        
+        @if (loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched) {
+        <div class="error">
+          El email es obligatorio
+        </div>
+        }
+        
+        @if (loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched) {
+          <div class="error">
+            Ingrese un email válido (ej: usuario@correo.com)
+          </div>
+        }
       </div>
 
       <div class="form-group">
         <label>Contraseña</label>
         <input type="password" formControlName="password" placeholder="********" />
+        @if (loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched) {
+          <div class="error">
+            La contraseña es obligatoria
+          </div>
+        }
       </div>
 
       <button type="submit" class="btn-primary">Iniciar Sesión</button>

@@ -22,16 +22,19 @@ export class LoginComponent {
       password: ['', Validators.required]
     });
   }
-
   onSubmit() {
+    if (this.loginForm.invalid) {
+      this.errorMessage = 'Por favor, complete todos los campos correctamente';
+      this.successMessage = null;
+      return;
+      }
     if (this.loginForm.valid) {
       this.loginService.login(this.loginForm.value).subscribe({
         next: (res) => {
           console.log('Login exitoso:', res.token);
           localStorage.setItem('token', res.token);
           this.successMessage = 'Inicio de sesión exitoso 🎉';
-          this.errorMessage = null; 
-          
+          this.errorMessage = null;
         },
         error: (err) => {
           console.error('Error en login:', err);
@@ -41,7 +44,6 @@ export class LoginComponent {
       });
     }
   }
-
   onRegister() {
     this.router.navigate(['/crear-usuario']);
     
