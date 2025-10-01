@@ -7,15 +7,15 @@ export interface CreateUserDto {
   nombre: string;
   email: string;
   password: string;
-  confirmPassword?: string; // opcional para front
 }
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
 
-  private baseUrl = 'http://localhost:8081/api/users/clientes'; // URL de tu UserService
+  private baseUrl = 'http://localhost:8080/api/users/clientes';
 
   constructor(private http: HttpClient) { }
 

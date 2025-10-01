@@ -9,15 +9,12 @@ export interface CreateEmployeeDto {
   password: string;
   confirmPassword: string;
 }
-
 @Injectable({
   providedIn: 'root'
 })
 export class EmployeeService {
-  private baseUrl = 'http://localhost:8081/api/employees'; // Ajustá la URL de tu backend
-
+  private baseUrl = 'http://localhost:8080/api/employees';
   constructor(private http: HttpClient) {}
-
   createEmployee(employee: CreateEmployeeDto): Observable<any> {
     return this.http.post(this.baseUrl, employee);
   }

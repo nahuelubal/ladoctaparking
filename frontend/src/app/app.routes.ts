@@ -8,5 +8,6 @@ import {CreateEmployeeComponent} from './features/user-service/components/create
 
 export const routes: Routes = [
   { path: '', component: LoginComponent },
-  { path: 'crear-usuario', component: CreateUserComponent }
+  { path: 'crear-usuario', component: CreateUserComponent },
+  { path: 'crear-empleado', component: CreateEmployeeComponent }
 ];

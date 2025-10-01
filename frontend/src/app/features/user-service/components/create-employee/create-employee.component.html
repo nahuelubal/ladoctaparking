@@ -62,28 +62,28 @@
           required>
           <option value="" disabled selected>Seleccione un rol</option>
           <option value="ROLE_EMPLOYEE">Empleado</option>
-          <option value="ROLE_MANAGER">Manager</option>
-
+          <option value="ROLE_MANAGER">Admin</option>
         </select>
       </div>
 
-      <!-- Botón registrar -->
       <button type="submit" class="btn-primary" [disabled]="!empleadoForm.valid">
         Crear empleado
       </button>
 
-      <!-- Botón cancelar -->
       <button type="button" class="btn-secondary" (click)="cancelar()">
         Cancelar
       </button>
 
-      <!-- Mensajes -->
-      <div *ngIf="errorMessage" class="error-box">
-        {{ errorMessage }}
-      </div>
-      <div *ngIf="successMessage" class="success-box">
-        {{ successMessage }}
-      </div>
+      @if (successMessage) {
+        <div class="success-box">
+          {{ successMessage }}
+        </div>
+      }
+      @if (errorMessage) {
+        <div class="error-box">
+          {{ errorMessage }}
+        </div>
+      }
 
     </form>
   </div>

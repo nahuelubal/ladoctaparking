@@ -29,13 +29,17 @@
 
       <button type="submit" class="btn-primary">Registrarse</button>
 
-      <div *ngIf="successMessage" class="success-box">
-        {{ successMessage }}
-      </div>
-
-      <div *ngIf="errorMessage" class="error-box">
-        {{ errorMessage }}
-      </div>
+      
+      @if (successMessage) {
+        <div class="success-box">
+          {{ successMessage }}
+        </div>
+      }
+      @if (errorMessage) {
+        <div class="error-box">
+          {{ errorMessage }}
+        </div>
+      }
     </form>
 
     <div class="divider">o</div>
