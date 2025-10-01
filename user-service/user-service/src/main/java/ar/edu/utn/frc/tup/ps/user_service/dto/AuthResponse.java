@@ -14,8 +14,8 @@ import java.util.Date;
 @AllArgsConstructor
 public class AuthResponse {
     private String token;
-    private String nombre;
     private String email;
+    private String nombre;
     private String rol;
     private Date expiresAt;
 }

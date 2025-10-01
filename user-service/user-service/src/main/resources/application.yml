@@ -2,7 +2,7 @@ spring:
   application:
     name: user-service
   datasource:
-    url: jdbc:mysql://localhost:3308/users_db
+    url: jdbc:mysql://mysql_users:3306/users_db
     username: user_service
     password: pass_user
     driver-class-name: com.mysql.cj.jdbc.Driver
