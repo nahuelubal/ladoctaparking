@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -68,4 +70,42 @@ public class UserServiceImpl implements UserService {
                 .rol(user.getRol().getNombre())
                 .build();
     }
+    @Override
+    public List<UserDto> getAllClientesActivos() {
+        return userRepository.findAllByRolNombreAndActivoTrue("CLIENTE")
+                .stream().map(this::toDto).toList();
+    }
+
+    @Override
+    public List<UserDto> getAllEmpleadosActivos() {
+        return userRepository.findAllByRolNombreAndActivoTrue("OPERADOR")
+                .stream().map(this::toDto).toList();
+    }
+
+    @Override
+    public UserDto editarUsuario(Long id, ClienteRegisterRequest request) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        user.setNombre(request.getNombre());
+        user.setEmail(request.getEmail());
+        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+
+        User saved = userRepository.save(user);
+        return toDto(saved);
+    }
+
+    @Override
+    public void bajaLogica(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        user.setActivo(false);
+        userRepository.save(user);
+    }
+
+
+
 }
