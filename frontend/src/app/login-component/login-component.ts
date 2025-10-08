@@ -33,7 +33,7 @@ export class LoginComponent {
         next: (res) => {
           console.log('Login exitoso:', res.token);
           localStorage.setItem('token', res.token);
-          this.successMessage = 'Inicio de sesión exitoso 🎉';
+          this.router.navigate(['/dashboard']);
           this.errorMessage = null;
         },
         error: (err) => {

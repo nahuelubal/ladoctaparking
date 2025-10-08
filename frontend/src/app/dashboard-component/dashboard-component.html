@@ -1,70 +1,93 @@
-<mat-sidenav-container class="sidenav-container">
-  <mat-sidenav mode="side" opened>
-    <mat-toolbar color="primary">ParkingPro</mat-toolbar>
-    <mat-nav-list>
-      <a mat-list-item routerLink="/dashboard">Dashboard</a>
-      <a mat-list-item>Espacios</a>
-      <a mat-list-item>Vehículos Activos</a>
-      <a mat-list-item>Ingresos</a>
-      <a mat-list-item>Usuarios</a>
-      <a mat-list-item>Configuración</a>
-    </mat-nav-list>
-    <div class="user-info">
-      <p><strong>Administrador</strong></p>
-      <p>admin@mail.com</p>
-      <button mat-button (click)="logout()">Cerrar Sesión</button>
+<div class="dashboard-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.collapsed]="sidebarCollapsed">
+    <div class="logo">
+      <div class="icon">🚗</div>
+      <h2>La Docta Parking</h2>
     </div>
-  </mat-sidenav>
 
-  <mat-sidenav-content>
-    <mat-toolbar color="primary">
-      <span>Dashboard</span>
-    </mat-toolbar>
+    <nav>
+      <ul>
+        @for (item of navItems; track item.id) {
+          <li
+            [class.active]="activeSection === item.id"
+            (click)="setActiveSection(item.id)">
+            <i [class]="item.icon"></i>
+            <span class="label">{{ item.label }}</span>
+          </li>
+        }
+      </ul>
+    </nav>
 
-    <div class="dashboard-content">
-      <!-- Tarjetas resumen -->
-      <div class="cards">
-        <mat-card>
-          <h3>Ingresos Hoy</h3>
-          <p>$2,450</p>
-          <small>+12.5% vs ayer</small>
-        </mat-card>
-        <mat-card>
-          <h3>Vehículos Activos</h3>
-          <p>24</p>
-          <small>En el parking ahora</small>
-        </mat-card>
-        <mat-card>
-          <h3>Tiempo Promedio</h3>
-          <p>2.5h</p>
-          <small>Estadía promedio</small>
-        </mat-card>
-        <mat-card>
-          <h3>Ocupación</h3>
-          <p>68%</p>
-          <small>Tasa actual</small>
-        </mat-card>
-      </div>
-
-      <!-- Actividad reciente -->
-      <mat-card>
-        <h3>Actividad Reciente</h3>
-        <ul>
-          <li>ABC-123 - Entrada (hace 5 min)</li>
-          <li>XYZ-789 - Salida (hace 12 min)</li>
-          <li>DEF-456 - Entrada (hace 23 min)</li>
-          <li>GHI-321 - Salida (hace 35 min)</li>
-        </ul>
-      </mat-card>
-
-      
-      <mat-card>
-        <h3>Alertas del Sistema</h3>
-        <p style="color: orange;">⚠ Espacio en mantenimiento - A-106</p>
-        <p style="color: green;">✔ Pago procesado - XYZ-789</p>
-        <p style="color: blue;">ℹ Reserva confirmada - A-104</p>
-      </mat-card>
+    <div class="user-section">
+      <p class="role">{{ userRole }}</p>
+      <p class="email">{{ userEmail }}</p>
+      <button class="logout" (click)="logout()">Cerrar Sesión</button>
     </div>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </aside>
 
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="header">
+      <button class="menu-btn" (click)="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+      <h1>{{ getActiveLabel() }}</h1>
+    </header>
+
+    @if (activeSection === 'dashboard') {
+      <section class="content">
+        <div class="cards">
+          <div class="card">
+            <h3>Ingresos Hoy</h3>
+            <p class="value">$2,450</p>
+            <p class="sub">+12.5% vs ayer</p>
+          </div>
+          <div class="card">
+            <h3>Vehículos Activos</h3>
+            <p class="value">24</p>
+            <p class="sub">En el parking ahora</p>
+          </div>
+          <div class="card">
+            <h3>Tiempo Promedio</h3>
+            <p class="value">2.5h</p>
+            <p class="sub">Estadía promedio</p>
+          </div>
+          <div class="card">
+            <h3>Ocupación</h3>
+            <p class="value">68%</p>
+            <p class="sub">Tasa actual</p>
+          </div>
+        </div>
+
+        <div class="sections">
+          <div class="section">
+            <h3>Actividad Reciente</h3>
+            <ul>
+              <li>ABC-123 - Entrada (hace 5 min)</li>
+              <li>XYZ-789 - Salida (hace 12 min)</li>
+              <li>DEF-456 - Entrada (hace 23 min)</li>
+              <li>GHI-321 - Salida (hace 35 min)</li>
+            </ul>
+          </div>
+
+          <div class="section alerts">
+            <h3>Alertas del Sistema</h3>
+            <p class="alert warning">⚠ Espacio en mantenimiento - A-106</p>
+            <p class="alert success">✔ Pago procesado - XYZ-789</p>
+            <p class="alert info">ℹ Reserva confirmada - A-104</p>
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (activeSection !== 'dashboard') {
+      <section class="content">
+        <p class="placeholder">
+          Sección de {{ getActiveLabel() }} (próximamente)
+        </p>
+      </section>
+    }
+  </main>
+</div>

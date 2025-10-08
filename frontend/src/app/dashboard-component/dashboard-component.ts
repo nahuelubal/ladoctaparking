@@ -1,33 +1,50 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatListModule } from '@angular/material/list';
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
-  imports: [
-    CommonModule,
-    MatSidenavModule,
-    MatToolbarModule,
-    MatIconModule,
-    MatButtonModule,
-    MatCardModule,
-    MatListModule
-  ],
   templateUrl: './dashboard-component.html',
   styleUrls: ['./dashboard-component.css']
 })
 export class DashboardComponent {
-  constructor(private router: Router) {}
+  activeSection = 'dashboard';
+  userRole = '';
+  userEmail = '';
+  sidebarCollapsed = false;
+  ngOnInit() {
+  const token = localStorage.getItem('token');
+  if (token) {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    this.userRole = payload.role;
+    this.userEmail = payload.email;
+  }
+}
+
+  
+  
+
+  navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: 'fas fa-chart-line' },
+    { id: 'spaces', label: 'Espacios', icon: 'fas fa-parking' },
+    { id: 'vehicles', label: 'Vehículos Activos', icon: 'fas fa-car' },
+    { id: 'revenue', label: 'Ingresos', icon: 'fas fa-dollar-sign' },
+    { id: 'users', label: 'Usuarios', icon: 'fas fa-users' },
+    { id: 'settings', label: 'Configuración', icon: 'fas fa-cog' },
+  ];
+
+  toggleSidebar() {
+  this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
+  
+  setActiveSection(section: string) {
+    this.activeSection = section;
+  }
+
+  getActiveLabel() {
+    return this.navItems.find(i => i.id === this.activeSection)?.label || 'Dashboard';
+  }
 
   logout() {
     localStorage.removeItem('token');
-    this.router.navigate([''], { queryParams: { loggedOut: true } });
+    window.location.href = '/login';
   }
 }
