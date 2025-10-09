@@ -23,6 +23,9 @@ public class GatewayConfig {
                 .route("user-service-auth", r -> r.path("/api/auth/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://user-service:8081"))
+                .route("core-service-ticket", r -> r.path("/api/ticket/**")
+                        .filters(f -> f.stripPrefix(0))
+                        .uri("http://core-service:8082"))
                 .build();
     }
     @Bean
