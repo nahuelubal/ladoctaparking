@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: core-service
+
+  datasource:
+    url: jdbc:mysql://mysql_core:3306/core_db
+    username: core_service
+    password: pass_core
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+
+server:
+  port: 8082

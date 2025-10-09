@@ -8,13 +8,33 @@ services:
       MYSQL_PASSWORD: pass_user
       MYSQL_ROOT_PASSWORD: root
     ports:
-      - "3308:3306"
+      - "3307:3306"
     volumes:
       - ./mysql/init:/docker-entrypoint-initdb.d
     networks:
       - parking-network
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "user_service", "-ppass_user" ]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "user_service", "-ppass_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql_core:
+    image: mysql:8.0
+    container_name: mysql_core
+    environment:
+      MYSQL_DATABASE: core_db
+      MYSQL_USER: core_service
+      MYSQL_PASSWORD: pass_core
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3308:3306"
+    volumes:
+      - ./mysql/coreinit:/docker-entrypoint-initdb.d
+    networks:
+      - parking-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "core_service", "-ppass_core"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -26,7 +46,18 @@ services:
       - "8081:8081"
     depends_on:
       mysql_users:
-         condition: service_healthy
+        condition: service_healthy
+    networks:
+      - parking-network
+
+  core-service:
+    build: ./core-service
+    container_name: core-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql_core:
+        condition: service_healthy
     networks:
       - parking-network
 
@@ -37,11 +68,13 @@ services:
       - "8080:8080"
     depends_on:
       - user-service
+      - core-service
     networks:
       - parking-network
 
 volumes:
   mysql_users_data:
+  mysql_core_data:
 
 networks:
   parking-network:
