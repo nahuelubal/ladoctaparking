@@ -1,0 +1,24 @@
+<div class="edit-user-form">
+  <h3>Editar Usuario</h3>
+  <form (ngSubmit)="onSave()">
+    <label>Nombre</label>
+    <input type="text" [(ngModel)]="editedUser.nombre" name="nombre" required />
+
+    <label>Email</label>
+    <input type="email" [(ngModel)]="editedUser.email" name="email" required />
+
+    <div *ngIf="editableRole">
+      <label>Rol</label>
+      <select [(ngModel)]="editedUser.rol" name="rol">
+        <option value="ADMIN">Administrador</option>
+        <option value="CLIENTE">Cliente</option>
+        <option value="EMPLEADO">Empleado</option>
+      </select>
+    </div>
+
+    <div class="buttons">
+      <button type="submit">Guardar</button>
+      <button type="button" (click)="onCancel()">Cancelar</button>
+    </div>
+  </form>
+</div>

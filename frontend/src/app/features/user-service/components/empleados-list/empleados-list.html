@@ -1,0 +1,72 @@
+<div class="empleados-list">
+  <h2>Lista de Empleados</h2>
+
+  <table mat-table [dataSource]="empleados" class="mat-elevation-z8">
+
+    <!-- Nombre -->
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef> Nombre </th>
+      <td mat-cell *matCellDef="let empleado">
+        <ng-container *ngIf="editingUser !== empleado; else editNombre">
+          {{ empleado.nombre }}
+        </ng-container>
+        <ng-template #editNombre>
+          <input [(ngModel)]="editingUser.nombre" placeholder="Nombre">
+        </ng-template>
+      </td>
+    </ng-container>
+
+    <!-- Email -->
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef> Email </th>
+      <td mat-cell *matCellDef="let empleado">
+        <ng-container *ngIf="editingUser !== empleado; else editEmail">
+          {{ empleado.email }}
+        </ng-container>
+        <ng-template #editEmail>
+          <input [(ngModel)]="editingUser.email" placeholder="Email">
+        </ng-template>
+      </td>
+    </ng-container>
+
+    <!-- Rol -->
+    <ng-container matColumnDef="rol">
+      <th mat-header-cell *matHeaderCellDef> Rol </th>
+      <td mat-cell *matCellDef="let empleado">
+        {{ empleado.rol }}
+      </td>
+    </ng-container>
+
+    <!-- Acciones -->
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef> Acciones </th>
+      <td mat-cell *matCellDef="let empleado">
+        <ng-container *ngIf="editingUser !== empleado; else editarAcciones">
+          <button mat-icon-button color="primary" (click)="editarEmpleado(empleado)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="bajaEmpleado(empleado)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </ng-container>
+        <ng-template #editarAcciones>
+          <button mat-button color="primary" (click)="guardarCambios(editingUser!)">Guardar</button>
+          <button mat-button color="warn" (click)="cancelarEdicion()">Cancelar</button>
+        </ng-template>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+  </table>
+
+
+  <!-- Formulario de edición -->
+  <app-edit-user
+    *ngIf="editingUser"
+    [user]="editingUser"
+    [editableRole]="false"
+    (save)="guardarCambios($event)"
+    (cancel)="cancelarEdicion()"
+  ></app-edit-user>
+</div>
