@@ -7,6 +7,4 @@ import { Component } from '@angular/core';
   standalone: true,
   styleUrls: ['./configuracion-component.css']  // corregido
 })
-export class ConfiguracionComponent {
-
-}
+export class ConfiguracionComponent { }
