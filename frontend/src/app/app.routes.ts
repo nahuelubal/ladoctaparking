@@ -4,7 +4,9 @@ import { CreateUserComponent } from './features/user-service/components/create-u
 import { CreateEmployeeComponent } from './features/user-service/components/create-employee/create-employee.component';
 import { ConfiguracionComponent } from './configuracion-component/configuracion-component';
 import { DashboardComponent } from './dashboard-component/dashboard-component';
+
 import { EmpleadosListComponent } from './features/user-service/components/empleados-list/empleados-list';
+
 
 export const routes: Routes = [
   { path: '', component: LoginComponent },
@@ -12,5 +14,7 @@ export const routes: Routes = [
   { path: 'crear-empleado', component: CreateEmployeeComponent },
   { path: 'dashboard', component: DashboardComponent },
   { path: 'configuracion', component: ConfiguracionComponent },
+
   { path: 'empleados', component: EmpleadosListComponent },
+
 ];
