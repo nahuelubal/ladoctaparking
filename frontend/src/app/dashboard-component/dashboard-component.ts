@@ -1,3 +1,4 @@
+
 import { Component, OnInit } from '@angular/core';
 import { EmpleadosListComponent } from '../features/user-service/components/empleados-list/empleados-list';
 import { ClientesListComponent } from '../features/user-service/components/clientes-list/clientes-list';
@@ -12,6 +13,7 @@ interface NavItem {
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard-component.html',
+
   standalone: true,
   imports: [
     EmpleadosListComponent,
@@ -20,19 +22,23 @@ interface NavItem {
   styleUrls: ['./dashboard-component.css']
 })
 export class DashboardComponent implements OnInit {
+
   activeSection = 'dashboard';
   userRole = '';
   userEmail = '';
   sidebarCollapsed = false;
 
+
   // controla cuál menú está expandido (null = ninguno)
   expandedMenu: string | null = null;
 
   navItems: NavItem[] = [
+
     { id: 'dashboard', label: 'Dashboard', icon: 'fas fa-chart-line' },
     { id: 'spaces', label: 'Espacios', icon: 'fas fa-parking' },
     { id: 'vehicles', label: 'Vehículos Activos', icon: 'fas fa-car' },
     { id: 'revenue', label: 'Ingresos', icon: 'fas fa-dollar-sign' },
+
     {
       id: 'users',
       label: 'Usuarios',
@@ -76,6 +82,7 @@ export class DashboardComponent implements OnInit {
   getActiveLabel() {
     const allItems = this.navItems.flatMap(i => i.subItems || [i]);
     return allItems.find(i => i.id === this.activeSection)?.label || 'Dashboard';
+
   }
 
   logout() {

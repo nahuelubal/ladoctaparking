@@ -60,9 +60,7 @@ export class CreateUserComponent implements AfterViewInit {
     }
     
     const { nombre, email, password } = this.userForm.value;
-
     const user: CreateUserDto = { nombre, email, password };
-
     this.userService.createUser(user).subscribe({
       next: () => {
         this.snackBar.open('Usuario creado correctamente. Inicie sesión para ingresar.', 'Cerrar', {
