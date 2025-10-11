@@ -1,8 +1,6 @@
 <div class="login-container">
   <div class="login-card">
-    <div class="icon">
-      🚗
-    </div>
+    <div class="icon">🚗</div>
     <h2>La Docta Parking</h2>
     <p class="subtitle">Ingresa tus credenciales para acceder al sistema</p>
 
@@ -10,43 +8,33 @@
       <div class="form-group">
         <label>Email</label>
         <input type="email" formControlName="email" placeholder="tu@email.com" />
-        
-        @if (loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched) {
-        <div class="error">
+
+        <div class="error" *ngIf="loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched">
           El email es obligatorio
         </div>
-        }
-        
-        @if (loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched) {
-          <div class="error">
-            Ingrese un email válido (ej: usuario@correo.com)
-          </div>
-        }
+
+        <div class="error" *ngIf="loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched">
+          Ingrese un email válido (ej: usuario&#64;correo.com)
+        </div>
       </div>
 
       <div class="form-group">
         <label>Contraseña</label>
         <input type="password" formControlName="password" placeholder="********" />
-        @if (loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched) {
-          <div class="error">
-            La contraseña es obligatoria
-          </div>
-        }
+        <div class="error" *ngIf="loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched">
+          La contraseña es obligatoria
+        </div>
       </div>
 
       <button type="submit" class="btn-primary">Iniciar Sesión</button>
-      
-      @if (successMessage) {
-        <div class="success-box">
-          {{ successMessage }}
-        </div>
-      }
 
-      @if (errorMessage) {
-        <div class="error-box">
-          {{ errorMessage }}
-        </div>
-      }
+      <div class="success-box" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+
+      <div class="error-box" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
     </form>
 
     <div class="divider">o</div>

@@ -201,7 +201,7 @@ h2 {
     font-weight: bold;
 
     &:hover {
-      background-color: adjust-color(#004d4d, $lightness: -10%);
+      background-color: darken(#004d4d, 10%);
     }
   }
 }

@@ -1,42 +1,33 @@
-<table mat-table [dataSource]="clientes" class="mat-elevation-z8">
+<div class="clientes-list-container">
+  <h2>Clientes</h2>
 
-  <!-- ID -->
-  <ng-container matColumnDef="id">
-    <th mat-header-cell *matHeaderCellDef> ID </th>
-    <td mat-cell *matCellDef="let cliente"> {{cliente.id}} </td>
-  </ng-container>
+  <table>
+    <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Email</th>
+      <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let cliente of clientes">
+      <td *ngIf="editingCliente?.id !== cliente.id">{{ cliente.nombre }}</td>
+      <td *ngIf="editingCliente?.id === cliente.id">
+        <input [(ngModel)]="editingCliente!.nombre" placeholder="Nombre">
+      </td>
 
-  <!-- Nombre -->
-  <ng-container matColumnDef="nombre">
-    <th mat-header-cell *matHeaderCellDef> Nombre </th>
-    <td mat-cell *matCellDef="let cliente"> {{cliente.nombre}} </td>
-  </ng-container>
+      <td *ngIf="editingCliente?.id !== cliente.id">{{ cliente.email }}</td>
+      <td *ngIf="editingCliente?.id === cliente.id">
+        <input [(ngModel)]="editingCliente!.email" placeholder="Email">
+      </td>
 
-  <!-- Email -->
-  <ng-container matColumnDef="email">
-    <th mat-header-cell *matHeaderCellDef> Email </th>
-    <td mat-cell *matCellDef="let cliente"> {{cliente.email}} </td>
-  </ng-container>
-
-  <!-- Teléfono -->
-  <ng-container matColumnDef="telefono">
-    <th mat-header-cell *matHeaderCellDef> Teléfono </th>
-    <td mat-cell *matCellDef="let cliente"> {{cliente.telefono}} </td>
-  </ng-container>
-
-  <!-- Acciones -->
-  <ng-container matColumnDef="acciones">
-    <th mat-header-cell *matHeaderCellDef> Acciones </th>
-    <td mat-cell *matCellDef="let cliente">
-      <button mat-icon-button color="primary" (click)="editar(cliente)">
-        <mat-icon>edit</mat-icon>
-      </button>
-      <button mat-icon-button color="warn" (click)="eliminar(cliente)">
-        <mat-icon>delete</mat-icon>
-      </button>
-    </td>
-  </ng-container>
-
-  <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-  <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
-</table>
+      <td>
+        <button *ngIf="editingCliente?.id !== cliente.id" (click)="editar(cliente)">Editar</button>
+        <button *ngIf="editingCliente?.id === cliente.id" (click)="guardar()">Guardar</button>
+        <button *ngIf="editingCliente?.id === cliente.id" (click)="cancelar()">Cancelar</button>
+        <button (click)="baja(cliente)">Baja</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

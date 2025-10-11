@@ -1,63 +1,61 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
-// Angular Material
-import { MatTableModule } from '@angular/material/table';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-
-interface Empleado {
-  id: number;
-  nombre: string;
-  email: string;
-  rol: string;
-  activo: boolean;
-}
+import { EmpleadoService } from '../services/empleado.service';
+import { Empleado } from '../models/empleado.model';
 
 @Component({
   selector: 'app-empleados-list',
   standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './empleados-list.html',
-  styleUrls: ['./empleados-list.scss'],
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatTableModule,
-    MatIconModule,
-    MatButtonModule,
-  ],
+  styleUrls: ['./empleados-list.scss']
 })
 export class EmpleadosListComponent implements OnInit {
+
   empleados: Empleado[] = [];
-  columnas = ['nombre', 'rol', 'acciones'];
-  editingUser: Empleado | null = null;
+  editingEmpleado: Empleado | null = null;
 
-  ngOnInit() {
-    this.empleados = [
-      { id: 1, nombre: 'Ana López', email: 'ana@empresa.com', rol: 'Administrativa', activo: true },
-      { id: 2, nombre: 'Juan Pérez', email: 'juan@empresa.com', rol: 'Seguridad', activo: true },
-      { id: 3, nombre: 'María Gómez', email: 'maria@empresa.com', rol: 'Supervisor', activo: false },
-    ];
+  constructor(private empleadoService: EmpleadoService) { }
+
+  ngOnInit(): void {
+    this.cargarEmpleados();
   }
 
-  editarEmpleado(empleado: Empleado) {
-    this.editingUser = { ...empleado };
+  cargarEmpleados(): void {
+    this.empleadoService.getEmpleados().subscribe({
+      next: (data) => this.empleados = data,
+      error: (err) => console.error('Error al cargar empleados', err)
+    });
   }
 
-  bajaEmpleado(empleado: Empleado) {
-    empleado.activo = false;
+  editar(empleado: Empleado): void {
+    this.editingEmpleado = { ...empleado };
   }
 
-  guardarCambios(userEditado: Empleado) {
-    const index = this.empleados.findIndex(e => e.id === userEditado.id);
-    if (index >= 0) {
-      this.empleados[index] = { ...userEditado };
-    }
-    this.editingUser = null;
+  guardar(): void {
+    if (!this.editingEmpleado) return;
+
+    this.empleadoService.editarEmpleado(this.editingEmpleado.id!, this.editingEmpleado)
+      .subscribe({
+        next: () => {
+          this.cargarEmpleados();
+          this.editingEmpleado = null;
+        },
+        error: (err) => console.error('Error al guardar empleado', err)
+      });
   }
 
-  cancelarEdicion() {
-    this.editingUser = null;
+  cancelar(): void {
+    this.editingEmpleado = null;
+  }
+
+  baja(empleado: Empleado): void {
+    if (!confirm(`¿Desea dar de baja a ${empleado.nombre}?`)) return;
+
+    this.empleadoService.bajaEmpleado(empleado.id!).subscribe({
+      next: () => this.cargarEmpleados(),
+      error: (err) => console.error('Error al dar baja', err)
+    });
   }
 }
