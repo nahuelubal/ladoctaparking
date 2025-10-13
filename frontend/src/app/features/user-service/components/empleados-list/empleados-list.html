@@ -1,0 +1,33 @@
+<div class="empleados-list-container">
+  <h2>Empleados</h2>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Email</th>
+      <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let empleado of empleados">
+      <td *ngIf="editingEmpleado?.id !== empleado.id">{{ empleado.nombre }}</td>
+      <td *ngIf="editingEmpleado?.id === empleado.id">
+        <input [(ngModel)]="editingEmpleado!.nombre" placeholder="Nombre">
+      </td>
+
+      <td *ngIf="editingEmpleado?.id !== empleado.id">{{ empleado.email }}</td>
+      <td *ngIf="editingEmpleado?.id === empleado.id">
+        <input [(ngModel)]="editingEmpleado!.email" placeholder="Email">
+      </td>
+
+      <td>
+        <button *ngIf="editingEmpleado?.id !== empleado.id" (click)="editar(empleado)">Editar</button>
+        <button *ngIf="editingEmpleado?.id === empleado.id" (click)="guardar()">Guardar</button>
+        <button *ngIf="editingEmpleado?.id === empleado.id" (click)="cancelar()">Cancelar</button>
+        <button (click)="baja(empleado)">Baja</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

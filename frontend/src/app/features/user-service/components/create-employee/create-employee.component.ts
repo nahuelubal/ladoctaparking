@@ -1,45 +1,78 @@
 import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { EmpleadoService } from '../services/empleado.service';
+import { Empleado } from '../models/empleado.model';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
-  selector: 'app-create-employee',
+  selector: 'app-create-empleado',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatSnackBarModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatSelectModule
+  ],
   templateUrl: './create-employee.component.html',
   styleUrls: ['./create-employee.component.scss']
 })
-export class CreateEmployeeComponent {
+export class CreateEmpleadoComponent {
+  empleadoForm: FormGroup;
 
-  // 📌 Modelo del empleado
-  empleado = {
-    firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    role: 'EMPLOYEE'
-  };
+  roles = ['ADMIN', 'USER', 'MANAGER']; // lista de roles posibles
 
-  // 📌 Variables para mostrar mensajes en la vista
-  errorMessage: string | null = null;
-  successMessage: string | null = null;
-
-  // 📌 Acción al enviar formulario
-  onSubmit() {
-    if (!this.empleado.firstName || !this.empleado.lastName || !this.empleado.email || !this.empleado.password) {
-      this.errorMessage = 'Todos los campos son obligatorios';
-      this.successMessage = null;
-    } else {
-      this.successMessage = `Empleado ${this.empleado.firstName} ${this.empleado.lastName} creado con éxito`;
-      this.errorMessage = null;
-      // acá después vas a llamar a tu servicio HTTP para crear empleado
-    }
+  constructor(
+    private fb: FormBuilder,
+    private empleadoService: EmpleadoService,
+    private snackBar: MatSnackBar,
+    private router: Router
+  ) {
+    this.empleadoForm = this.fb.group({
+      nombre: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      telefono: ['', Validators.required],
+      rol: ['', Validators.required],
+      password: ['', Validators.required]
+    });
   }
 
-  // 📌 Acción para el botón Cancelar
+  onSubmit() {
+    if (this.empleadoForm.invalid) return;
+
+    const nuevoEmpleado: Empleado = {
+      ...this.empleadoForm.value,
+      id: 0,
+      activo: true
+    };
+
+    this.empleadoService.crearEmpleado(nuevoEmpleado).subscribe({
+      next: () => {
+        this.snackBar.open('Empleado creado correctamente', 'Cerrar', {
+          duration: 3000,
+          panelClass: ['success-snackbar']
+        });
+        this.router.navigate(['/empleados']);
+      },
+      error: (err) => {
+        console.error(err);
+        this.snackBar.open('Error al crear el empleado', 'Cerrar', {
+          duration: 3000,
+          panelClass: ['error-snackbar']
+        });
+      }
+    });
+  }
+
   cancelar() {
-    this.empleado = { firstName: '', lastName: '', email: '', password: '', role: 'EMPLOYEE' };
-    this.errorMessage = null;
-    this.successMessage = null;
+    this.router.navigate(['/empleados']);
   }
 }

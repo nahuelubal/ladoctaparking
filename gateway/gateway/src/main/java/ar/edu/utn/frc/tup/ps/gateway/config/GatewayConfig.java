@@ -16,10 +16,17 @@ public class GatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                // Rutas hacia user-service
-                .route("user-service-users", r -> r.path("/api/users/**")
-                        .filters(f -> f.stripPrefix(0))
+                // Rutas hacia user-service - clientes
+                .route("user-service-clientes", r -> r.path("/api/users/clientes/**")
+                        .filters(f -> f.stripPrefix(0)
+                                .addRequestHeader("Authorization", "#{request.headers['Authorization']}"))
                         .uri("http://user-service:8081"))
+                // Rutas hacia user-service - empleados
+                .route("user-service-empleados", r -> r.path("/api/users/empleados/**")
+                        .filters(f -> f.stripPrefix(0)
+                                .addRequestHeader("Authorization", "#{request.headers['Authorization']}"))
+                        .uri("http://user-service:8081"))
+                // Rutas hacia autenticación
                 .route("user-service-auth", r -> r.path("/api/auth/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://user-service:8081"))

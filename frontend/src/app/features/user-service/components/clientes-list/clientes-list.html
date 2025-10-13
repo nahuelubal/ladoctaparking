@@ -1,0 +1,33 @@
+<div class="clientes-list-container">
+  <h2>Clientes</h2>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Email</th>
+      <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let cliente of clientes">
+      <td *ngIf="editingCliente?.id !== cliente.id">{{ cliente.nombre }}</td>
+      <td *ngIf="editingCliente?.id === cliente.id">
+        <input [(ngModel)]="editingCliente!.nombre" placeholder="Nombre">
+      </td>
+
+      <td *ngIf="editingCliente?.id !== cliente.id">{{ cliente.email }}</td>
+      <td *ngIf="editingCliente?.id === cliente.id">
+        <input [(ngModel)]="editingCliente!.email" placeholder="Email">
+      </td>
+
+      <td>
+        <button *ngIf="editingCliente?.id !== cliente.id" (click)="editar(cliente)">Editar</button>
+        <button *ngIf="editingCliente?.id === cliente.id" (click)="guardar()">Guardar</button>
+        <button *ngIf="editingCliente?.id === cliente.id" (click)="cancelar()">Cancelar</button>
+        <button (click)="baja(cliente)">Baja</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

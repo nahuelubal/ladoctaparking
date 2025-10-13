@@ -4,8 +4,9 @@ import { Component } from '@angular/core';
   selector: 'app-configuracion-component',
   imports: [],
   templateUrl: './configuracion-component.html',
-  styleUrl: './configuracion-component.css'
-})
-export class ConfiguracionComponent {
+  standalone: true,
 
-}
+  styleUrls: ['./configuracion-component.css']  // corregido
+
+})
+export class ConfiguracionComponent { }

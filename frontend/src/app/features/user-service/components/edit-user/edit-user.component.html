@@ -1,0 +1,13 @@
+<div class="edit-user-form">
+  <h3>Editar Empleado</h3>
+  <form (ngSubmit)="onSave()">
+    <label>Nombre:</label>
+    <input [(ngModel)]="user.nombre" name="nombre" required />
+
+    <label>Rol:</label>
+    <input [(ngModel)]="user.rol" name="rol" required />
+
+    <button type="submit">Guardar</button>
+    <button type="button" (click)="onCancel()">Cancelar</button>
+  </form>
+</div>
