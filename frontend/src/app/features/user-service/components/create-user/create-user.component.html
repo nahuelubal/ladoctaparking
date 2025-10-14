@@ -1,7 +1,7 @@
 <div class="login-container">
   <div class="login-card">
     <div class="icon">
-      👤
+      <mat-icon style="font-size: 32px;">person_add</mat-icon>
     </div>
     <h2>Registrar Usuario</h2>
     <p class="subtitle">Completa tus datos para crear una cuenta</p>
@@ -10,58 +10,46 @@
       <div class="form-group">
         <label for="nombre">Nombre completo</label>
         <input #inputField type="text" id="nombre" formControlName="nombre" placeholder="Tu nombre completo" />
-        @if (userForm.get('nombre')?.hasError('required') && userForm.get('nombre')?.touched) {
-          <div class="error-box">El nombre es obligatorio</div>
-        }
+        <div class="error-box" *ngIf="userForm.get('nombre')?.hasError('required') && userForm.get('nombre')?.touched">
+          El nombre es obligatorio
+        </div>
       </div>
-
       <div class="form-group">
         <label for="email">Correo electrónico</label>
         <input #inputField type="email" id="email" formControlName="email" placeholder="tu@email.com" />
-         @if (userForm.get('email')?.hasError('required') && userForm.get('email')?.touched) {
-          <div class="error-box">El email es obligatorio</div>
-        }
-        @if (userForm.get('email')?.hasError('email') && userForm.get('email')?.touched) {
-          <div class="error-box">Ingrese un email válido (ej: usuario@correo.com)</div>
-        }
+        <div class="error-box" *ngIf="userForm.get('email')?.hasError('required') && userForm.get('email')?.touched">
+          El email es obligatorio
+        </div>
+        <div class="error-box" *ngIf="userForm.get('email')?.hasError('email') && userForm.get('email')?.touched">
+          Ingrese un email válido
+        </div>
       </div>
-
       <div class="form-group">
         <label for="password">Contraseña</label>
         <input #inputField type="password" id="password" formControlName="password" placeholder="********" />
-        @if (userForm.get('password')?.hasError('required') && userForm.get('password')?.touched) {
-          <div class="error-box">La contraseña es obligatoria</div>
-        }
-        @if (userForm.get('password')?.hasError('minlength') && userForm.get('password')?.touched) {
-          <div class="error-box">La contraseña debe tener al menos 6 caracteres</div>
-        }
+        <div class="error-box" *ngIf="userForm.get('password')?.hasError('required') && userForm.get('password')?.touched">
+          La contraseña es obligatoria
+        </div>
+        <div class="error-box" *ngIf="userForm.get('password')?.hasError('minlength') && userForm.get('password')?.touched">
+          La contraseña debe tener al menos 6 caracteres
+        </div>
       </div>
 
       <div class="form-group">
         <label for="confirmPassword">Confirmar contraseña</label>
         <input #inputField type="password" id="confirmPassword" formControlName="confirmPassword" placeholder="********" />
-        @if (userForm.get('confirmPassword')?.hasError('required') && userForm.get('confirmPassword')?.touched) {
-          <div class="error-box">Debe confirmar la contraseña</div>
-        }
+        <div class="error-box" *ngIf="userForm.get('confirmPassword')?.hasError('required') && userForm.get('confirmPassword')?.touched">
+          Debe confirmar la contraseña
+        </div>
       </div>
 
       <button type="submit" class="btn-primary">Registrarse</button>
 
-      
-      @if (successMessage) {
-        <div class="success-box">
-          {{ successMessage }}
-        </div>
-      }
-      @if (errorMessage) {
-        <div class="error-box">
-          {{ errorMessage }}
-        </div>
-      }
+      <div class="success-box" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="error-box" *ngIf="errorMessage">{{ errorMessage }}</div>
     </form>
 
     <div class="divider">o</div>
-
     <button class="btn-secondary" (click)="volver()">Volver</button>
   </div>
 </div>
