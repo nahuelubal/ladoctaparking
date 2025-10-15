@@ -89,3 +89,32 @@ CREATE TABLE abonos_mensuales (
     FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
     FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
 );
+INSERT INTO tipo_vehiculos (nombre)
+VALUES
+    ('Auto'),
+    ('Moto'),
+    ('Camioneta');
+
+-- TARIFAS (asociadas a cada tipo de vehículo)
+-- Supone IDs: 1=Auto, 2=Moto, 3=Camioneta
+INSERT INTO tarifas (tipo_vehiculo_id, monto_por_hora, monto_por_dia, monto_mensual, activo, fecha_inicio)
+VALUES
+    (1, 800.00, 4500.00, 70000.00, TRUE, NOW()),  -- Auto
+    (2, 400.00, 2500.00, 40000.00, TRUE, NOW()),  -- Moto
+    (3, 1000.00, 5500.00, 85000.00, TRUE, NOW()); -- Camioneta
+
+--  ESPACIOS DISPONIBLES
+INSERT INTO espacios (codigo, ocupado, reservado, tipo_vehiculo_id)
+VALUES
+    ('A1', FALSE, FALSE, 1),  -- Auto
+    ('A2', FALSE, FALSE, 1),  -- Auto
+    ('M1', FALSE, FALSE, 2),  -- Moto
+    ('C1', FALSE, FALSE, 3);  -- Camioneta
+
+--  VEHÍCULO DE PRUEBA (usuario_id=1 como ejemplo)
+
+--  MÉTODOS DE PAGO
+INSERT INTO metodos_pago (nombre)
+VALUES
+    ('Efectivo'),
+    ('Mercado Pago');
