@@ -31,10 +31,7 @@ export class ConfiguracionComponent implements OnInit {
   constructor(private fb: FormBuilder, private http: HttpClient) {}
 
   ngOnInit(): void {
-    const userData = {
-      nombre: 'Juan Pérez',
-      email: 'juanperez@mail.com'
-    };
+    const userData = this.getUserDataFromToken();
 
     this.userForm = this.fb.group({
       nombre: [userData.nombre, [Validators.required]],
@@ -55,12 +52,26 @@ export class ConfiguracionComponent implements OnInit {
   togglePasswordChange(): void {
     this.showPasswordChange = !this.showPasswordChange;
   }
+  getUserDataFromToken() {
+  const token = localStorage.getItem('token');
+  if (!token) return { nombre: '', email: '' };
+
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return {
+      nombre: payload.name || '',
+      email: payload.email || ''
+    };
+  } catch (error) {
+    console.error('Error al decodificar token:', error);
+    return { nombre: '', email: '' };
+  }
+}
 
   onSubmit(): void {
     if (this.userForm.valid) {
       const updatedData = this.userForm.value;
-      // Reemplazar por tu endpoint real
-      this.http.put('http://localhost:8080/api/usuarios/actualizar', updatedData)
+      this.http.put('http://localhost:8080/api/users/cliente/actualizar', updatedData)
         .subscribe({
           next: () => alert('✅ Datos actualizados correctamente'),
           error: () => alert('❌ Error al actualizar los datos')
@@ -76,8 +87,7 @@ export class ConfiguracionComponent implements OnInit {
         alert('Las contraseñas no coinciden ⚠️');
         return;
       }
-      // Endpoint para cambiar contraseña
-      this.http.put('http://localhost:8080/api/usuarios/cambiar-password', { password })
+      this.http.put('http://localhost:8080/api/users/cliente/password', { password })
         .subscribe({
           next: () => {
             alert('🔐 Contraseña actualizada correctamente');

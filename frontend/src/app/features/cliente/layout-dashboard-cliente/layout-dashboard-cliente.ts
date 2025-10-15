@@ -27,7 +27,7 @@ export class LayoutDashboardClienteComponent {
   screenWidth = window.innerWidth;
 
   navItems = [
-    { icon: 'dashboard', label: 'Inicio', route: '' },
+    { icon: 'dashboard', label: 'Inicio', route: 'dashboard' },
     { icon: 'event', label: 'Reservas', route: 'reservas' },
     { icon: 'payments', label: 'Abonos', route: 'abonos' },
     { icon: 'settings', label: 'Configuración', route: 'configuracion' }

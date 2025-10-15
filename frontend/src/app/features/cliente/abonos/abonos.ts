@@ -6,6 +6,6 @@ import { Component } from '@angular/core';
   templateUrl: './abonos.html',
   styleUrl: './abonos.css'
 })
-export class Abonos {
+export class AbonosComponent {
 
 }

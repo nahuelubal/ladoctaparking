@@ -5,6 +5,8 @@ import { LayoutDashboardClienteComponent } from './features/cliente/layout-dashb
 import { DashboardClienteComponent } from './features/cliente/dashboardCliente-component/dashboard-component';
 import { ConfiguracionComponent } from './features/cliente/configuracion-component/configuracion-component';
 import { authGuard } from './core/guards/auth.guard';
+import { ReservasComponent } from './features/cliente/reservas/reservas';
+import { AbonosComponent } from './features/cliente/abonos/abonos';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -15,12 +17,14 @@ export const routes: Routes = [
 
   // Dashboard Cliente (layout + subrutas)
   {
-    path: 'dashboard',
+    path: 'inicio',
     component: LayoutDashboardClienteComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', component: DashboardClienteComponent, canActivate: [authGuard] }, // Página principal
-      { path: 'configuracion', component: ConfiguracionComponent, canActivate: [authGuard] }
+      { path: 'dashboard', component: DashboardClienteComponent },
+      { path: 'reservas', component: ReservasComponent },
+      { path: 'abonos', component: AbonosComponent },    
+      { path: 'configuracion', component: ConfiguracionComponent }
     ]
   },
 
