@@ -66,7 +66,7 @@ export class ConfiguracionComponent implements OnInit {
     console.error('Error al decodificar token:', error);
     return { nombre: '', email: '' };
   }
-}
+  }
 
   onSubmit(): void {
     if (this.userForm.valid) {

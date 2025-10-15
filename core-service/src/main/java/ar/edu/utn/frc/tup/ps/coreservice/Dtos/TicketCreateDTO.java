@@ -10,6 +10,4 @@ import lombok.NoArgsConstructor;
 public class TicketCreateDTO {
     private String patente;
     private Long tipoVehiculoId;
-    private Long espacioId;
-    private Long tarifaId;
 }

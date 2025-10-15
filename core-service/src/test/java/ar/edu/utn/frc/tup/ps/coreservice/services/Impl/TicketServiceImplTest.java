@@ -1,21 +1,18 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
 
 import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
-import org.mockito.Mockito;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -55,7 +52,7 @@ class TicketServiceImplTest {
         when(espacioRepository.findById(1L)).thenReturn(Optional.of(espacio));
         when(ticketRepository.save(any(Ticket.class))).thenAnswer(i -> i.getArgument(0));
 
-        TicketDTO result = ticketService.registrarEntrada(dto);
+        TicketEntradaDto result = ticketService.registrarEntrada(dto);
 
         assertNotNull(result.getCodigoUnico());
         assertEquals("ABC123", result.getPatente());
@@ -102,7 +99,7 @@ class TicketServiceImplTest {
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
         when(ticketRepository.save(any(Ticket.class))).thenAnswer(i -> i.getArgument(0));
 
-        TicketDTO result = ticketService.registrarSalida(1L);
+        TicketEntradaDto result = ticketService.registrarSalida(1L);
 
         assertEquals(EstadoTicket.PAGADO, ticket.getEstado());
         assertEquals(Espacio.EstadoEspacio.LIBRE, espacio.getEstado());
@@ -122,7 +119,7 @@ class TicketServiceImplTest {
 
         when(ticketRepository.findByEstado(EstadoTicket.ACTIVO)).thenReturn(List.of(t1, t2));
 
-        List<TicketDTO> result = ticketService.listarTicketsActivos();
+        List<TicketEntradaDto> result = ticketService.listarTicketsActivos();
 
         assertEquals(2, result.size());
     }
@@ -134,7 +131,7 @@ class TicketServiceImplTest {
 
         when(ticketRepository.findByCodigoUnico("ABC123")).thenReturn(Optional.of(ticket));
 
-        Optional<TicketDTO> result = ticketService.buscarPorCodigo("ABC123");
+        Optional<TicketEntradaDto> result = ticketService.buscarPorCodigo("ABC123");
 
         assertTrue(result.isPresent());
         assertEquals("ABC123", result.get().getCodigoUnico());
@@ -146,7 +143,7 @@ class TicketServiceImplTest {
         Ticket t2 = new Ticket();
         when(ticketRepository.findAll()).thenReturn(List.of(t1, t2));
 
-        List<TicketDTO> result = ticketService.historialTickets();
+        List<TicketEntradaDto> result = ticketService.historialTickets();
 
         assertEquals(2, result.size());
     }

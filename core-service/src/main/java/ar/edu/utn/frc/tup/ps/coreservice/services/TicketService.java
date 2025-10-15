@@ -1,17 +1,16 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services;
 import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
 import java.util.List;
-import java.math.BigDecimal;
 import java.util.Optional;
 
 
 public interface TicketService {
-    TicketDTO registrarEntrada(TicketCreateDTO dto);
-    TicketDTO registrarSalida(Long ticketId);
-    List<TicketDTO> listarTicketsActivos();
-    Optional<TicketDTO> buscarPorCodigo(String codigoUnico);
-    List<TicketDTO> historialTickets(); // todos los tickets
+    TicketEntradaDto registrarEntrada(TicketCreateDTO dto);
+    TicketEntradaDto registrarSalida(Long ticketId);
+    List<TicketEntradaDto> listarTicketsActivos();
+    Optional<TicketEntradaDto> buscarPorCodigo(String codigoUnico);
+    List<TicketEntradaDto> historialTickets(); // todos los tickets
 }
 
 

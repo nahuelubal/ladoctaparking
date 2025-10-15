@@ -1,0 +1,62 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.collapsed]="!sidebarOpen">
+    <!-- Logo -->
+    <div class="logo">
+      <div class="icon">
+        <mat-icon>local_parking</mat-icon>
+      </div>
+      <span *ngIf="sidebarOpen" class="logo-text">LaDoctaParking</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav-list">
+      <a
+        *ngFor="let item of navItems"
+        matRipple
+        (click)="navegar(item.route)"
+        routerLinkActive="active-link"
+        class="nav-item"
+      >
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span *ngIf="sidebarOpen">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <!-- Bottom section -->
+    <div class="bottom-section">
+      <div class="empleado-info">
+        <div class="empleado-avatar">{{ empleado.nombre.charAt(0) }}</div>
+        <div class="empleado-data" *ngIf="sidebarOpen">
+          <p class="nombre">{{ empleado.nombre }}</p>
+          <p class="email">{{ empleado.email }}</p>
+        </div>
+      </div>
+
+      <button mat-button class="logout-btn" (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        <span *ngIf="sidebarOpen">Cerrar Sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content" [class.expanded]="sidebarOpen">
+    <!-- Header -->
+    <mat-toolbar class="header">
+      <button mat-icon-button (click)="toggleSidebar()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="header-title">{{ tituloActual }}</span>
+      <span class="spacer"></span>
+      <button mat-icon-button>
+        <mat-icon>notifications</mat-icon>
+        <span class="notif-dot"></span>
+      </button>
+    </mat-toolbar>
+
+    <div class="content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

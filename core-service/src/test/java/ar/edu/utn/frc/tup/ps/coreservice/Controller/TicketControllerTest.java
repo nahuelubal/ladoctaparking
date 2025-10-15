@@ -2,7 +2,7 @@ package ar.edu.utn.frc.tup.ps.coreservice.Controller;
 
 
 import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -47,11 +46,10 @@ class TicketControllerTest {
     @Test
     void registrarEntrada_retornaTicketDTO() throws Exception {
         TicketCreateDTO dto = new TicketCreateDTO();
-        dto.setEspacioId(1L);
         dto.setPatente("ABC123");
         dto.setTipoVehiculoId(1L);
 
-        TicketDTO ticketDTO = new TicketDTO();
+        TicketEntradaDto ticketDTO = new TicketEntradaDto();
         ticketDTO.setPatente("ABC123");
 
         when(ticketService.registrarEntrada(any(TicketCreateDTO.class))).thenReturn(ticketDTO);
@@ -65,7 +63,7 @@ class TicketControllerTest {
 
     @Test
     void registrarSalida_retornaTicketDTO() throws Exception {
-        TicketDTO ticketDTO = new TicketDTO();
+        TicketEntradaDto ticketDTO = new TicketEntradaDto();
         ticketDTO.setPatente("XYZ999");
 
         when(ticketService.registrarSalida(1L)).thenReturn(ticketDTO);
@@ -77,9 +75,9 @@ class TicketControllerTest {
 
     @Test
     void listarActivos_retornaLista() throws Exception {
-        TicketDTO t1 = new TicketDTO();
+        TicketEntradaDto t1 = new TicketEntradaDto();
         t1.setPatente("AAA111");
-        TicketDTO t2 = new TicketDTO();
+        TicketEntradaDto t2 = new TicketEntradaDto();
         t2.setPatente("BBB222");
 
         when(ticketService.listarTicketsActivos()).thenReturn(List.of(t1, t2));
@@ -93,7 +91,7 @@ class TicketControllerTest {
 
     @Test
     void buscarPorCodigo_ticketEncontrado() throws Exception {
-        TicketDTO ticketDTO = new TicketDTO();
+        TicketEntradaDto ticketDTO = new TicketEntradaDto();
         ticketDTO.setCodigoUnico("ABC123");
 
         when(ticketService.buscarPorCodigo("ABC123")).thenReturn(Optional.of(ticketDTO));
@@ -113,9 +111,9 @@ class TicketControllerTest {
 
     @Test
     void historial_retornaTodosLosTickets() throws Exception {
-        TicketDTO t1 = new TicketDTO();
+        TicketEntradaDto t1 = new TicketEntradaDto();
         t1.setPatente("AAA111");
-        TicketDTO t2 = new TicketDTO();
+        TicketEntradaDto t2 = new TicketEntradaDto();
         t2.setPatente("BBB222");
 
         when(ticketService.historialTickets()).thenReturn(List.of(t1, t2));

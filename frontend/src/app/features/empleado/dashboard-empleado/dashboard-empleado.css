@@ -1,0 +1,35 @@
+.cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.card {
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  mat-icon {
+    font-size: 40px;
+    color: #0a2342;
+  }
+
+  h3 {
+    margin-top: 1rem;
+    font-weight: 600;
+    color: #0a2342;
+  }
+
+  p {
+    font-size: 0.9rem;
+    color: #555;
+  }
+}
