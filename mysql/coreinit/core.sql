@@ -111,7 +111,6 @@ VALUES
     ('M1', FALSE, FALSE, 2),  -- Moto
     ('C1', FALSE, FALSE, 3);  -- Camioneta
 
---  VEHÍCULO DE PRUEBA (usuario_id=1 como ejemplo)
 
 --  MÉTODOS DE PAGO
 INSERT INTO metodos_pago (nombre)

@@ -3,6 +3,7 @@ package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
 
 import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TipoVehiculoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +27,7 @@ public class TicketServiceImpl implements TicketService {
     private final TarifaRepository tarifaRepository;
     private final EspacioRepository espacioRepository;
     private final VehiculoRepository vehiculoRepository;
-    private final ModelMapper modelMapper; // Inyección por constructor
+    private final ModelMapper modelMapper;
     private final TipoVehiculoRepository tipoVehiculoRepository;
 
     @Override
@@ -112,6 +114,13 @@ public class TicketServiceImpl implements TicketService {
     public List<TicketEntradaDto> historialTickets() {
         return ticketRepository.findAll()
                 .stream().map(t -> modelMapper.map(t, TicketEntradaDto.class))
+                .toList();
+    }
+
+    @Override
+    public List<TipoVehiculoDTO> obtenerTiposVehiculos() {
+        return tipoVehiculoRepository.findAll().stream()
+                .map(tipo -> modelMapper.map(tipo, TipoVehiculoDTO.class))
                 .toList();
     }
 }

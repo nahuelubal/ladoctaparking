@@ -32,6 +32,9 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
 
+        if ("OPTIONS".equalsIgnoreCase(String.valueOf(request.getMethod()))) {
+            return chain.filter(exchange); // Deja pasar los preflight sin validar token
+        }
         // 🔓 Rutas públicas que no requieren autenticación
         if (isPublicPath(path)) {
             log.debug("➡️ Ruta pública: {}", path);

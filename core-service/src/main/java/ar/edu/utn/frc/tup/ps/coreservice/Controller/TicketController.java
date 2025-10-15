@@ -2,6 +2,7 @@ package ar.edu.utn.frc.tup.ps.coreservice.Controller;
 
 import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TipoVehiculoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +42,10 @@ public class TicketController {
     @GetMapping("/historial")
     public ResponseEntity<List<TicketEntradaDto>> historial() {
         return ResponseEntity.ok(ticketService.historialTickets());
+    }
+    @GetMapping("/tipos-vehiculos")
+    public ResponseEntity<List<TipoVehiculoDTO>> getAllTiposVehiculos() {
+        return ResponseEntity.ok(ticketService.obtenerTiposVehiculos());
     }
 }
 

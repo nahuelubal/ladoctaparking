@@ -11,6 +11,8 @@ logging:
       springframework:
         cloud:
           gateway: DEBUG
+          route:
+            RouteDefinitionRouteLocator: TRACE
         web: DEBUG
         security: DEBUG
 
