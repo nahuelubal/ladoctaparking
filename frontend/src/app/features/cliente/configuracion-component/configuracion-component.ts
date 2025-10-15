@@ -6,7 +6,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
+import { UserService } from '../../../core/services/user.service';
+
+
 @Component({
   selector: 'app-configuracion',
   templateUrl: './configuracion-component.html',
@@ -28,10 +31,10 @@ export class ConfiguracionComponent implements OnInit {
   editMode = false;
   showPasswordChange = false;
 
-  constructor(private fb: FormBuilder, private http: HttpClient) {}
+  constructor(private fb: FormBuilder, private userService: UserService) {}
 
   ngOnInit(): void {
-    const userData = this.getUserDataFromToken();
+    const userData = this.userService.getUserDataFromToken();
 
     this.userForm = this.fb.group({
       nombre: [userData.nombre, [Validators.required]],
@@ -52,30 +55,19 @@ export class ConfiguracionComponent implements OnInit {
   togglePasswordChange(): void {
     this.showPasswordChange = !this.showPasswordChange;
   }
-  getUserDataFromToken() {
-  const token = localStorage.getItem('token');
-  if (!token) return { nombre: '', email: '' };
-
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    return {
-      nombre: payload.name || '',
-      email: payload.email || ''
-    };
-  } catch (error) {
-    console.error('Error al decodificar token:', error);
-    return { nombre: '', email: '' };
-  }
-  }
 
   onSubmit(): void {
     if (this.userForm.valid) {
       const updatedData = this.userForm.value;
-      this.http.put('http://localhost:8080/api/users/cliente/actualizar', updatedData)
-        .subscribe({
-          next: () => alert('✅ Datos actualizados correctamente'),
-          error: () => alert('❌ Error al actualizar los datos')
-        });
+
+      this.userService.updateUser(updatedData).subscribe({
+        next: () => alert('✅ Datos actualizados correctamente'),
+        error: (err) => {
+          console.error(err);
+          alert('❌ Error al actualizar los datos');
+        }
+      });
+
       this.editMode = false;
     }
   }
@@ -83,19 +75,23 @@ export class ConfiguracionComponent implements OnInit {
   onChangePassword(): void {
     if (this.passwordForm.valid) {
       const { password, confirmPassword } = this.passwordForm.value;
+
       if (password !== confirmPassword) {
         alert('Las contraseñas no coinciden ⚠️');
         return;
       }
-      this.http.put('http://localhost:8080/api/users/cliente/password', { password })
-        .subscribe({
-          next: () => {
-            alert('🔐 Contraseña actualizada correctamente');
-            this.passwordForm.reset();
-            this.showPasswordChange = false;
-          },
-          error: () => alert('❌ Error al cambiar la contraseña')
-        });
+
+      this.userService.changePassword(password).subscribe({
+        next: () => {
+          alert('🔐 Contraseña actualizada correctamente');
+          this.passwordForm.reset();
+          this.showPasswordChange = false;
+        },
+        error: (err) => {
+          console.error(err);
+          alert('❌ Error al cambiar la contraseña');
+        }
+      });
     }
   }
 }

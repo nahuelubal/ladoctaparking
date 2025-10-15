@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.ps.coreservice.Controller;
+package ar.edu.utn.frc.tup.ps.coreservice.controller;
 
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Tarifa;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TarifaService;

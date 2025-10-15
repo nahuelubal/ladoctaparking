@@ -5,8 +5,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 import { TicketDialogComponent } from '../ticket-dialog/ticket-dialog';
+import { TicketService } from '../../../core/services/ticket.service';
 
 
 @Component({
@@ -31,8 +32,8 @@ export class GenerarTicketComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private http: HttpClient,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private ticketService: TicketService
   ) {}
 
   ngOnInit() {
@@ -41,7 +42,8 @@ export class GenerarTicketComponent implements OnInit {
       tipoVehiculo: ['', Validators.required]
     });
 
-    this.http.get<any[]>('http://localhost:8080/api/tickets/tipos-vehiculos').subscribe({
+    // ✅ Llamada al service para cargar tipos de vehículo
+    this.ticketService.getTiposVehiculos().subscribe({
       next: (data) => (this.tiposVehiculo = data),
       error: (err) => console.error('Error al cargar tipos de vehículo', err)
     });
@@ -51,7 +53,9 @@ export class GenerarTicketComponent implements OnInit {
     if (this.form.invalid) return;
 
     this.cargando = true;
-    this.http.post<any>('http://localhost:8080/api/tickets/entrada', this.form.value).subscribe({
+
+    // ✅ Usamos el service en lugar del HttpClient directo
+    this.ticketService.registrarEntrada(this.form.value).subscribe({
       next: (ticket) => {
         this.cargando = false;
         this.dialog.open(TicketDialogComponent, {

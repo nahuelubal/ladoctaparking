@@ -47,7 +47,6 @@ class TicketServiceImplTest {
         espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
 
         TicketCreateDTO dto = new TicketCreateDTO();
-        dto.setEspacioId(1L);
         dto.setPatente("ABC123");
         dto.setTipoVehiculoId(1L);
 
@@ -72,7 +71,6 @@ class TicketServiceImplTest {
         when(espacioRepository.findById(1L)).thenReturn(Optional.of(espacio));
 
         TicketCreateDTO dto = new TicketCreateDTO();
-        dto.setEspacioId(1L);
         dto.setPatente("XYZ999");
         dto.setTipoVehiculoId(1L);
 

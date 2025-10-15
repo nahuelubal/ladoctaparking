@@ -1,11 +1,9 @@
-package ar.edu.utn.frc.tup.ps.coreservice.Controller;
+package ar.edu.utn.frc.tup.ps.coreservice.controller;
 
 
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Tarifa;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.TipoVehiculo;
-import ar.edu.utn.frc.tup.ps.coreservice.services.Impl.TarifaServiceImpl;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TarifaService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
