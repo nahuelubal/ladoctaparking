@@ -1,0 +1,75 @@
+import { Component, HostListener } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule, Router } from '@angular/router';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { TokenserviceService } from '../../../core/services/tokenservice.service';
+
+interface NavItem {
+  id: string;
+  label: string;
+  icon: string;
+  route: string;
+}
+
+@Component({
+  selector: 'app-layout-dashboard-empleado',
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatSidenavModule,
+    MatToolbarModule,
+    MatListModule,
+    MatIconModule,
+    MatButtonModule
+  ],
+  templateUrl: './layout-dashboard-empleado.html',
+  styleUrls: ['./layout-dashboard-empleado.css']
+})
+export class LayoutDashboardEmpleadoComponent {
+  sidebarOpen = true;
+  screenWidth = window.innerWidth;
+  empleado = { nombre: '', email: '' };
+  ngOnInit(): void {
+    this.empleado = {
+      nombre: this.tokenService.getUserName(),
+      email: this.tokenService.getUserEmail()
+    };
+  }
+
+  navItems: NavItem[] = [
+    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard' },
+    { id: 'entrada', label: 'Entrada de Vehículos', icon: 'directions_car', route: 'entrada-vehiculo' },
+    { id: 'tickets', label: 'Buscar Tickets', icon: 'search', route: 'tickets' },
+    { id: 'mapa', label: 'Mapa del Parking', icon: 'map', route: 'mapa' }
+    
+  ];
+
+  toggleSidebar() {
+    this.sidebarOpen = !this.sidebarOpen;
+  }
+
+  navegar(ruta: string) {
+    this.router.navigate([`/empleado/${ruta}`]);
+  }
+
+  cerrarSesion() {
+    console.log('Sesión cerrada');
+    this.router.navigate(['/login']);
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event: any) {
+    this.screenWidth = event.target.innerWidth;
+  }
+  get tituloActual(): string {
+  const item = this.navItems.find(i => this.router.url.includes(i.route));
+  return item ? item.label : 'Panel del Empleado';
+  }
+  constructor(private router: Router,private tokenService: TokenserviceService) {}
+  
+}

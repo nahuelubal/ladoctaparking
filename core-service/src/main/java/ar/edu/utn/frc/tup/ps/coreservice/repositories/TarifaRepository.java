@@ -25,5 +25,7 @@ public interface TarifaRepository extends JpaRepository<Tarifa, Long> {
         """)
     Optional<Tarifa> findVigenteByTipoVehiculo(@Param("tipoVehiculo") TipoVehiculo tipoVehiculo,
                                                @Param("fecha") LocalDateTime fecha);
+
+    Optional<Tarifa> findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(TipoVehiculo tipoVehiculo);
 }
 

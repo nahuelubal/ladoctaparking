@@ -1,6 +1,5 @@
 package ar.edu.utn.frc.tup.ps.coreservice.Dtos;
 
-import ar.edu.utn.frc.tup.ps.coreservice.entities.Ticket;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,17 +11,15 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class TicketDTO {
+public class TicketEntradaDto {
     private Long id;
     private String codigoUnico;
     private String patente;
-    private Long tipoVehiculoId;
-    private Long espacioId;
-    private Long tarifaId;
+    private String tipoVehiculo;
+    private String espacioCodigo;
     private LocalDateTime horaEntrada;
-    private LocalDateTime horaSalida;
-    private BigDecimal montoTotal;
     private String estado;
+    private BigDecimal montoPorHora;
 }
 
 

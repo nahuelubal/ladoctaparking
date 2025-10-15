@@ -1,47 +1,64 @@
-<mat-sidenav-container class="dashboard-container">
+<div class="dashboard-container">
   <!-- Sidebar -->
-  <mat-sidenav
-    #sidenav
-    [mode]="screenWidth <= 768 ? 'over' : 'side'"
-    [(opened)]="sidebarOpen"
-    class="sidebar"
-  >
+  <aside class="sidebar" [class.collapsed]="!sidebarOpen">
+    <!-- Logo -->
     <div class="logo">
       <div class="icon">
-        <mat-icon style="font-size: 30px;">local_parking</mat-icon>
+        <mat-icon>local_parking</mat-icon>
       </div>
+      <span *ngIf="sidebarOpen" class="logo-text">LaDoctaParking</span>
     </div>
 
-    <mat-nav-list>
+    <!-- Navigation -->
+    <nav class="nav-list">
       <a
-        mat-list-item
         *ngFor="let item of navItems"
-        [routerLink]="[item.route]"
+        matRipple
+        (click)="navegar(item.route)"
         routerLinkActive="active-link"
-        (click)="screenWidth <= 768 ? sidenav.close() : null"
+        class="nav-item"
       >
         <mat-icon>{{ item.icon }}</mat-icon>
-        <span>{{ item.label }}</span>
+        @if (sidebarOpen) {
+        <span >{{ item.label }}</span>
+        }
       </a>
-    </mat-nav-list>
-  </mat-sidenav>
+    </nav>
 
-  <!-- Contenido principal -->
-  <mat-sidenav-content class="main-content">
-    <mat-toolbar class="header" color="primary">
+    <!-- Bottom section -->
+    <div class="bottom-section">
+      <div class="empleado-info">
+        <div class="empleado-avatar">{{ cliente.nombre.charAt(0) }}</div>
+        <div class="empleado-data" *ngIf="sidebarOpen">
+          <p class="nombre">{{ cliente.nombre }}</p>
+          <p class="email">{{ cliente.email }}</p>
+        </div>
+      </div>
+
+      <button mat-button class="logout-btn" (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        <span *ngIf="sidebarOpen">Cerrar Sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content" [class.expanded]="sidebarOpen">
+    <!-- Header -->
+    <mat-toolbar class="header">
       <button mat-icon-button (click)="toggleSidebar()">
         <mat-icon>menu</mat-icon>
       </button>
-      <span>Panel del Cliente</span>
+      <span class="header-title">{{ tituloActual }}</span>
       <span class="spacer"></span>
       <button mat-icon-button>
-        <mat-icon>account_circle</mat-icon>
+        <mat-icon>notifications</mat-icon>
+        <span class="notif-dot"></span>
       </button>
     </mat-toolbar>
 
-    <!-- 🧠 Aquí se cargan las subrutas -->
     <div class="content">
       <router-outlet></router-outlet>
     </div>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </main>
+</div>

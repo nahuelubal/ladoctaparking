@@ -2,7 +2,7 @@ package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
 
 
 import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
@@ -26,34 +26,49 @@ public class TicketServiceImpl implements TicketService {
     private final EspacioRepository espacioRepository;
     private final VehiculoRepository vehiculoRepository;
     private final ModelMapper modelMapper; // Inyección por constructor
+    private final TipoVehiculoRepository tipoVehiculoRepository;
 
     @Override
-    public TicketDTO registrarEntrada(TicketCreateDTO dto) {
-        Espacio espacio = espacioRepository.findById(dto.getEspacioId())
-                .orElseThrow(() -> new RuntimeException("Espacio no encontrado"));
+    public TicketEntradaDto registrarEntrada(TicketCreateDTO dto) {
 
-        if (espacio.getEstado() != Espacio.EstadoEspacio.LIBRE) {
-            throw new RuntimeException("El espacio no está libre");
-        }
+        TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(dto.getTipoVehiculoId())
+                .orElseThrow(() -> new RuntimeException("Tipo de vehículo no encontrado"));
+
+        Espacio espacioLibre = espacioRepository.findFirstByTipoVehiculoAndEstado(
+                tipoVehiculo,
+                Espacio.EstadoEspacio.LIBRE
+        ).orElseThrow(() -> new RuntimeException("No hay espacios disponibles para este tipo de vehículo"));
+        Tarifa tarifaActiva = tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipoVehiculo)
+                .orElseThrow(() -> new RuntimeException("No hay tarifa activa para este tipo de vehículo"));
 
         Ticket ticket = new Ticket();
         ticket.setCodigoUnico(UUID.randomUUID().toString());
         ticket.setPatente(dto.getPatente());
-        ticket.setTipoVehiculo(new TipoVehiculo(dto.getTipoVehiculoId(), null));
-        ticket.setEspacio(espacio);
+        ticket.setTipoVehiculo(tipoVehiculo);
+        ticket.setEspacio(espacioLibre);
         ticket.setHoraEntrada(LocalDateTime.now());
         ticket.setEstado(EstadoTicket.ACTIVO);
+        ticket.setTarifaUsada(tarifaActiva);
 
-        // Marcar espacio como ocupado
-        espacio.setEstado(Espacio.EstadoEspacio.OCUPADO);
-        espacioRepository.save(espacio);
+
+        espacioLibre.setEstado(Espacio.EstadoEspacio.OCUPADO);
+        espacioRepository.save(espacioLibre);
 
         Ticket saved = ticketRepository.save(ticket);
-        return modelMapper.map(saved, TicketDTO.class);
+        TicketEntradaDto dtoResponse = new TicketEntradaDto();
+        dtoResponse.setId(saved.getId());
+        dtoResponse.setCodigoUnico(saved.getCodigoUnico());
+        dtoResponse.setPatente(saved.getPatente());
+        dtoResponse.setTipoVehiculo(saved.getTipoVehiculo().getNombre());
+        dtoResponse.setEspacioCodigo(saved.getEspacio().getCodigo());
+        dtoResponse.setHoraEntrada(saved.getHoraEntrada());
+        dtoResponse.setEstado(saved.getEstado().toString());
+        dtoResponse.setMontoPorHora(saved.getTarifaUsada().getMontoPorHora());
+        return dtoResponse;
     }
 
     @Override
-    public TicketDTO registrarSalida(Long ticketId) {
+    public TicketEntradaDto registrarSalida(Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
@@ -77,26 +92,26 @@ public class TicketServiceImpl implements TicketService {
         espacioRepository.save(espacio);
 
         Ticket saved = ticketRepository.save(ticket);
-        return modelMapper.map(saved, TicketDTO.class);
+        return modelMapper.map(saved,TicketEntradaDto.class);
     }
 
     @Override
-    public List<TicketDTO> listarTicketsActivos() {
+    public List<TicketEntradaDto> listarTicketsActivos() {
         return ticketRepository.findByEstado(EstadoTicket.ACTIVO)
-                .stream().map(t -> modelMapper.map(t, TicketDTO.class))
+                .stream().map(t -> modelMapper.map(t, TicketEntradaDto.class))
                 .toList();
     }
 
     @Override
-    public Optional<TicketDTO> buscarPorCodigo(String codigoUnico) {
+    public Optional<TicketEntradaDto> buscarPorCodigo(String codigoUnico) {
         return ticketRepository.findByCodigoUnico(codigoUnico)
-                .map(t -> modelMapper.map(t, TicketDTO.class));
+                .map(t -> modelMapper.map(t, TicketEntradaDto.class));
     }
 
     @Override
-    public List<TicketDTO> historialTickets() {
+    public List<TicketEntradaDto> historialTickets() {
         return ticketRepository.findAll()
-                .stream().map(t -> modelMapper.map(t, TicketDTO.class))
+                .stream().map(t -> modelMapper.map(t, TicketEntradaDto.class))
                 .toList();
     }
 }
