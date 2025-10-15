@@ -55,7 +55,16 @@ public class TicketServiceImpl implements TicketService {
         espacioRepository.save(espacioLibre);
 
         Ticket saved = ticketRepository.save(ticket);
-        return modelMapper.map(saved, TicketEntradaDto.class);
+        TicketEntradaDto dtoResponse = new TicketEntradaDto();
+        dtoResponse.setId(saved.getId());
+        dtoResponse.setCodigoUnico(saved.getCodigoUnico());
+        dtoResponse.setPatente(saved.getPatente());
+        dtoResponse.setTipoVehiculo(saved.getTipoVehiculo().getNombre());
+        dtoResponse.setEspacioCodigo(saved.getEspacio().getCodigo());
+        dtoResponse.setHoraEntrada(saved.getHoraEntrada());
+        dtoResponse.setEstado(saved.getEstado().toString());
+        dtoResponse.setMontoPorHora(saved.getTarifaUsada().getMontoPorHora());
+        return dtoResponse;
     }
 
     @Override
@@ -83,16 +92,7 @@ public class TicketServiceImpl implements TicketService {
         espacioRepository.save(espacio);
 
         Ticket saved = ticketRepository.save(ticket);
-        TicketEntradaDto dtoResponse = new TicketEntradaDto();
-        dtoResponse.setId(saved.getId());
-        dtoResponse.setCodigoUnico(saved.getCodigoUnico());
-        dtoResponse.setPatente(saved.getPatente());
-        dtoResponse.setTipoVehiculo(saved.getTipoVehiculo().getNombre());
-        dtoResponse.setEspacioCodigo(saved.getEspacio().getCodigo());
-        dtoResponse.setHoraEntrada(saved.getHoraEntrada());
-        dtoResponse.setEstado(saved.getEstado().toString());
-        dtoResponse.setMontoPorHora(saved.getTarifaUsada().getMontoPorHora());
-        return dtoResponse;
+        return modelMapper.map(saved,TicketEntradaDto.class);
     }
 
     @Override
