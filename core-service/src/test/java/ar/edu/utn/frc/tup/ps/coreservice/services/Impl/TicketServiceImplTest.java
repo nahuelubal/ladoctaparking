@@ -24,6 +24,7 @@ class TicketServiceImplTest {
     private EspacioRepository espacioRepository;
     private VehiculoRepository vehiculoRepository;
     private ModelMapper modelMapper;
+    private TipoVehiculoRepository tipoVehiculoRepository;
 
     private TicketServiceImpl ticketService;
 
@@ -33,9 +34,10 @@ class TicketServiceImplTest {
         tarifaRepository = mock(TarifaRepository.class);
         espacioRepository = mock(EspacioRepository.class);
         vehiculoRepository = mock(VehiculoRepository.class);
+        tipoVehiculoRepository = mock(TipoVehiculoRepository.class);
         modelMapper = new ModelMapper();
 
-        ticketService = new TicketServiceImpl(ticketRepository, tarifaRepository, espacioRepository, vehiculoRepository, modelMapper);
+        ticketService = new TicketServiceImpl(ticketRepository, tarifaRepository, espacioRepository, vehiculoRepository, modelMapper,tipoVehiculoRepository);
     }
 
     @Test
