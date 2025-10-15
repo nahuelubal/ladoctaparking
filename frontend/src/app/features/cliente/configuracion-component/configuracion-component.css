@@ -1,0 +1,101 @@
+.config-container {
+  max-width: 700px;
+  margin: 2rem auto;
+  padding: 1rem;
+}
+
+.config-container h2 {
+  text-align: center;
+  color: #0a2342;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.config-card {
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.form-field {
+  flex: 1;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-weight: 600;
+  color: #0a2342;
+  margin-bottom: 0.4rem;
+}
+
+input {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+}
+
+input:focus {
+  border-color: #0a74da;
+  box-shadow: 0 0 3px rgba(10, 116, 218, 0.3);
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+button {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-primary {
+  background-color: #0a74da;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #095bb5;
+}
+
+.btn-secondary {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.btn-secondary:hover {
+  background-color: #cfcfcf;
+}
+
+.password-form {
+  margin-top: 1rem;
+}
+
+h3 {
+  color: #0a2342;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+small {
+  color: red;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}

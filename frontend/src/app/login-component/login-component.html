@@ -1,6 +1,9 @@
 <div class="login-container">
   <div class="login-card">
-    <div class="icon">🚗</div>
+    <div class="icon">
+      <mat-icon style="font-size: 30px;">local_parking</mat-icon>
+    </div>
+
     <h2>La Docta Parking</h2>
     <p class="subtitle">Ingresa tus credenciales para acceder al sistema</p>
 
@@ -28,13 +31,8 @@
 
       <button type="submit" class="btn-primary">Iniciar Sesión</button>
 
-      <div class="success-box" *ngIf="successMessage">
-        {{ successMessage }}
-      </div>
-
-      <div class="error-box" *ngIf="errorMessage">
-        {{ errorMessage }}
-      </div>
+      <div class="success-box" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="error-box" *ngIf="errorMessage">{{ errorMessage }}</div>
     </form>
 
     <div class="divider">o</div>

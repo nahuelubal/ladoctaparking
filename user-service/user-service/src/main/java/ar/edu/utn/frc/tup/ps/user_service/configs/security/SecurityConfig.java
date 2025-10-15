@@ -27,8 +27,8 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtFilter jwtAuthenticationFilter;
     private final UserDetailsService userDetailsService;
+    private final JwtFilter jwtFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -48,15 +48,18 @@ public class SecurityConfig {
                         // Endpoints de autenticación
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/users/clientes").permitAll()
+                        .requestMatchers("/api/users/cliente/**").hasRole("CLIENTE")
                         .requestMatchers("/api/users/empleados").hasRole("ADMIN")
                         // Actuator endpoints para health checks
                         .requestMatchers("/api/health").permitAll()
                         // Cualquier otra petición requiere autenticación
                         .anyRequest().authenticated()
                 )
+
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .authenticationProvider(authenticationProvider());
+                .authenticationProvider(authenticationProvider())
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
 
         return http.build();
     }

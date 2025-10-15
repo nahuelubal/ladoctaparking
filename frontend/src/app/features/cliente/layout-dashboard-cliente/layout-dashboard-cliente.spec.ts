@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DashboardComponent } from './dashboard-component';
+import { LayoutDashboardCliente } from './layout-dashboard-cliente';
 
-describe('DashboardComponent', () => {
-  let component: DashboardComponent;
-  let fixture: ComponentFixture<DashboardComponent>;
+describe('LayoutDashboardCliente', () => {
+  let component: LayoutDashboardCliente;
+  let fixture: ComponentFixture<LayoutDashboardCliente>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DashboardComponent]
+      imports: [LayoutDashboardCliente]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(DashboardComponent);
+    fixture = TestBed.createComponent(LayoutDashboardCliente);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

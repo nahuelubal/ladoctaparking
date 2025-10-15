@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.ps.user_service.service.impl;
 
 import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
+import ar.edu.utn.frc.tup.ps.user_service.dto.UpdateUserRequest;
 import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
 import ar.edu.utn.frc.tup.ps.user_service.entities.Role;
 import ar.edu.utn.frc.tup.ps.user_service.entities.User;
@@ -168,7 +169,7 @@ class UserServiceImplTest {
     // --------------------------
     @Test
     void editarUsuario_exitoso() {
-        ClienteRegisterRequest request = new ClienteRegisterRequest("Ana", "ana@test.com", "pass");
+        UpdateUserRequest request = new UpdateUserRequest("Ana", "ana@test.com");
         User user = User.builder()
                 .id(1).nombre("Viejo").email("viejo@test.com").password("oldPass")
                 .rol(new Role(1, "CLIENTE")).activo(true).build();
@@ -185,7 +186,7 @@ class UserServiceImplTest {
 
     @Test
     void editarUsuario_usuarioNoExiste_lanzaExcepcion() {
-        ClienteRegisterRequest request = new ClienteRegisterRequest("Ana", "ana@test.com", "pass");
+        UpdateUserRequest request = new UpdateUserRequest("Ana", "ana@test.com");
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
         RuntimeException ex = assertThrows(RuntimeException.class, () -> userService.editarUsuario(99L, request));

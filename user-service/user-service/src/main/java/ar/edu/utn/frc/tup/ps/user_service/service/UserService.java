@@ -1,6 +1,8 @@
 package ar.edu.utn.frc.tup.ps.user_service.service;
 
 import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
+import ar.edu.utn.frc.tup.ps.user_service.dto.UpdatePasswordRequest;
+import ar.edu.utn.frc.tup.ps.user_service.dto.UpdateUserRequest;
 import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +17,8 @@ public interface UserService {
 
     List<UserDto> getAllEmpleadosActivos();
 
-    UserDto editarUsuario(Long id, ClienteRegisterRequest request);
+    UserDto editarUsuario(Long id, UpdateUserRequest request);
+    void editarPassword(Long id, UpdatePasswordRequest request);
 
     void bajaLogica(Long id);
 }

@@ -1,6 +1,8 @@
 package ar.edu.utn.frc.tup.ps.user_service.controller;
 
 import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
+import ar.edu.utn.frc.tup.ps.user_service.dto.UpdatePasswordRequest;
+import ar.edu.utn.frc.tup.ps.user_service.dto.UpdateUserRequest;
 import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
 import ar.edu.utn.frc.tup.ps.user_service.service.UserService;
 import jakarta.validation.Valid;
@@ -28,8 +30,11 @@ public class UserController {
     }
 
     @PostMapping("/empleados")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserDto> registrarEmpleado(@Valid @RequestBody ClienteRegisterRequest empleadoRegisterRequest) {
+    public ResponseEntity<UserDto> registrarEmpleado(@Valid @RequestBody ClienteRegisterRequest empleadoRegisterRequest,
+                                                     @RequestHeader("X-User-Role") String role) {
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         UserDto nuevoEmpleado = userService.crearEmpleado(empleadoRegisterRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoEmpleado);
     }
@@ -44,28 +49,34 @@ public class UserController {
         return userService.getAllEmpleadosActivos();
     }
 
-    @PutMapping("/clientes/{id}")
+    @PutMapping("/cliente/actualizar")
 
-    public UserDto editarCliente(@PathVariable Long id,
-                                 @RequestBody ClienteRegisterRequest request) {
-        return userService.editarUsuario(id, request);
+    public ResponseEntity<UserDto>  editarCliente(@RequestHeader("X-User-Id") Long userId,
+                                 @RequestBody UpdateUserRequest request) {
+        return ResponseEntity.ok(userService.editarUsuario(userId, request));
+    }
+    @PutMapping("/cliente/password")
+
+    public ResponseEntity<Void>  editarPassword(@RequestHeader("X-User-Id") Long userId,
+                                 @RequestBody UpdatePasswordRequest request) {
+        userService.editarPassword(userId, request);
+        return ResponseEntity.ok().build();
     }
 
     @PutMapping("/empleados/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public UserDto editarEmpleado(@PathVariable Long id,
-                                  @RequestBody ClienteRegisterRequest request) {
+                                  @RequestBody UpdateUserRequest request) {
         return userService.editarUsuario(id, request);
     }
 
-    @DeleteMapping("/clientes/{id}")
-    public ResponseEntity<Void> bajaCliente(@PathVariable Long id) {
-        userService.bajaLogica(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    @DeleteMapping("/empleados/{id}")
-    public ResponseEntity<Void> bajaEmpleado(@PathVariable Long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> bajaUsuario(
+            @PathVariable Long id,
+            @RequestHeader("X-User-Role") String role
+    ) {
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         userService.bajaLogica(id);
         return ResponseEntity.noContent().build();
     }

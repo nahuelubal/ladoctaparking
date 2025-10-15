@@ -1,0 +1,22 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+  padding: 1rem;
+}
+
+.card mat-card-title {
+  color: #0a2342;
+  font-weight: bold;
+}
+
+.card p {
+  color: #374151;
+}

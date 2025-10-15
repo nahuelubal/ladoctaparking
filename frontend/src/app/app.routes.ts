@@ -1,24 +1,33 @@
-// app.routes.ts
+import { Routes } from '@angular/router';
 import { LoginComponent } from './login-component/login-component';
 import { CreateUserComponent } from './features/user-service/components/create-user/create-user.component';
-
-
-import { ConfiguracionComponent } from './configuracion-component/configuracion-component';
-import { DashboardComponent } from './dashboard-component/dashboard-component';
-
-import { EmpleadosListComponent } from './features/user-service/components/empleados-list/empleados-list';
-import {Routes} from '@angular/router';
-import {CreateEmpleadoComponent} from './features/user-service/components/create-employee/create-employee.component';
-
+import { LayoutDashboardClienteComponent } from './features/cliente/layout-dashboard-cliente/layout-dashboard-cliente';
+import { DashboardClienteComponent } from './features/cliente/dashboardCliente-component/dashboard-component';
+import { ConfiguracionComponent } from './features/cliente/configuracion-component/configuracion-component';
+import { authGuard } from './core/guards/auth.guard';
+import { ReservasComponent } from './features/cliente/reservas/reservas';
+import { AbonosComponent } from './features/cliente/abonos/abonos';
 
 export const routes: Routes = [
-  { path: '', component: LoginComponent },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+
+  // Públicas
+  { path: 'login', component: LoginComponent },
   { path: 'crear-usuario', component: CreateUserComponent },
-  { path: 'crear-empleado', component: CreateEmpleadoComponent },
-  { path: 'dashboard', component: DashboardComponent },
 
-  { path: 'configuracion', component: ConfiguracionComponent },
+  // Dashboard Cliente (layout + subrutas)
+  {
+    path: 'inicio',
+    component: LayoutDashboardClienteComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: 'dashboard', component: DashboardClienteComponent },
+      { path: 'reservas', component: ReservasComponent },
+      { path: 'abonos', component: AbonosComponent },    
+      { path: 'configuracion', component: ConfiguracionComponent }
+    ]
+  },
 
-  { path: 'empleados', component: EmpleadosListComponent },
-
+  // Catch-all
+  { path: '**', redirectTo: 'login' }
 ];

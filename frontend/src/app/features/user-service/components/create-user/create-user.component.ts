@@ -1,9 +1,10 @@
 import { Component, QueryList, ViewChildren, ElementRef, AfterViewInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { MatIconModule } from '@angular/material/icon';
 
 interface UserClient {
   nombre: string;
@@ -14,7 +15,7 @@ interface UserClient {
 @Component({
   selector: 'app-create-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, MatSnackBarModule, MatIconModule],
   templateUrl: './create-user.component.html',
   styleUrls: ['./create-user.component.scss']
 })
@@ -23,6 +24,8 @@ export class CreateUserComponent implements AfterViewInit {
   successMessage: string = '';
   errorMessage: string = '';
   @ViewChildren('inputField') inputs!: QueryList<ElementRef>;
+
+  private baseUrl = 'http://localhost:8080';
 
   constructor(
     private fb: FormBuilder,
@@ -75,17 +78,17 @@ export class CreateUserComponent implements AfterViewInit {
       password: this.userForm.value.password
     };
 
-    this.http.post<UserClient>('/api/users/clientes', user).subscribe({
+    this.http.post(`${this.baseUrl}/api/users/clientes`, user).subscribe({
       next: () => {
         this.snackBar.open('Cliente creado correctamente.', 'Cerrar', {
-          duration: 4000,
+          duration: 3000,
           horizontalPosition: 'center',
           verticalPosition: 'top'
         });
         this.router.navigate(['']);
       },
       error: (err) => {
-        console.error(err);
+        console.error('Error al crear cliente:', err);
         this.errorMessage = err.error?.message || 'Error al crear cliente';
       }
     });
@@ -95,4 +98,3 @@ export class CreateUserComponent implements AfterViewInit {
     this.router.navigate(['']);
   }
 }
-

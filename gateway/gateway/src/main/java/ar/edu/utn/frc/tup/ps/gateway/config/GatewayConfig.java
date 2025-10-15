@@ -18,13 +18,11 @@ public class GatewayConfig {
         return builder.routes()
                 // Rutas hacia user-service - clientes
                 .route("user-service-clientes", r -> r.path("/api/users/clientes/**")
-                        .filters(f -> f.stripPrefix(0)
-                                .addRequestHeader("Authorization", "#{request.headers['Authorization']}"))
+                        .filters(f -> f.stripPrefix(0))
                         .uri("http://user-service:8081"))
                 // Rutas hacia user-service - empleados
                 .route("user-service-empleados", r -> r.path("/api/users/empleados/**")
-                        .filters(f -> f.stripPrefix(0)
-                                .addRequestHeader("Authorization", "#{request.headers['Authorization']}"))
+                        .filters(f -> f.stripPrefix(0))
                         .uri("http://user-service:8081"))
                 // Rutas hacia autenticación
                 .route("user-service-auth", r -> r.path("/api/auth/**")
