@@ -1,7 +1,13 @@
 package ar.edu.utn.frc.tup.ps.coreservice.entities;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "espacios")
 public class Espacio {
@@ -16,6 +22,7 @@ public class Espacio {
     @ManyToOne
     @JoinColumn(name = "tipo_vehiculo_id")
     private TipoVehiculo tipoVehiculo;
+
     public enum EstadoEspacio {
         LIBRE, OCUPADO, RESERVADO, MANTENIMIENTO
     }
