@@ -123,4 +123,52 @@ public class TicketServiceImpl implements TicketService {
                 .map(tipo -> modelMapper.map(tipo, TipoVehiculoDTO.class))
                 .toList();
     }
+
+    @Override
+    public Optional<TicketEntradaDto> buscarPorPatente(String patente) {
+        return ticketRepository.findAll().stream()
+                .filter(t -> t.getPatente().equalsIgnoreCase(patente))
+                .findFirst()
+                .map(t -> modelMapper.map(t, TicketEntradaDto.class));
+    }
+
+
+    @Override
+    public Optional<TicketEntradaDto> buscarPorId(Long id) {
+        return ticketRepository.findById(id)
+                .map(t -> modelMapper.map(t, TicketEntradaDto.class));
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarTodos() {
+        return ticketRepository.findAll()
+                .stream()
+                .map(t -> modelMapper.map(t, TicketEntradaDto.class))
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarActivos() {
+        return ticketRepository.findByEstado(EstadoTicket.ACTIVO)
+                .stream()
+                .map(t -> modelMapper.map(t, TicketEntradaDto.class))
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarPagados() {
+        return ticketRepository.findByEstado(EstadoTicket.PAGADO)
+                .stream()
+                .map(t -> modelMapper.map(t, TicketEntradaDto.class))
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarCancelados() {
+        return ticketRepository.findByEstado(EstadoTicket.CANCELADO)
+                .stream()
+                .map(t -> modelMapper.map(t, TicketEntradaDto.class))
+                .toList();
+    }
+
 }
