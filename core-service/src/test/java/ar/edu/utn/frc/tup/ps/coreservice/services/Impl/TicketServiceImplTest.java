@@ -1,7 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
 
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketCreateDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 

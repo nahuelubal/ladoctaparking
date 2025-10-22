@@ -1,35 +1,101 @@
-.cards-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
+/* ======== CONTENEDOR PRINCIPAL ======== */
+.dashboard-content {
   padding: 2rem;
+  text-align: center;
+  color: #0a2342;
 }
 
+/* ======== TÍTULO ======== */
+.dashboard-title {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  color: #0a2342;
+}
+
+/* ======== CONTENEDOR DE CARDS ======== */
+.cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  justify-items: center;
+  padding: 0 2rem 2rem; /* Padding más limpio */
+}
+
+/* ======== CARD ======== */
+.dashboard-card,
 .card {
+  background: #fff;
   padding: 1.5rem;
-  text-align: center;
-  cursor: pointer;
+  width: 100%;
+  max-width: 340px;
   border-radius: 12px;
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 200px;
+  transition: all 0.25s ease;
+}
 
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+/* ======== HOVER ======== */
+.dashboard-card:hover,
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+}
+
+/* ======== ICONO ======== */
+.card-icon,
+.card mat-icon {
+  font-size: 48px;
+  color: #0a2342;
+  margin-bottom: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  line-height: 56px;
+  overflow: visible;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+/* ======== HOVER ICONO ======== */
+.dashboard-card:hover .card-icon,
+.card:hover mat-icon {
+  color: #1565c0;
+  transform: scale(1.05);
+}
+
+/* ======== TÍTULO Y TEXTO ======== */
+.dashboard-card h3,
+.card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+  color: #0a2342;
+}
+
+.dashboard-card p,
+.card p {
+  font-size: 0.9rem;
+  color: #555;
+  margin: 0;
+  line-height: 1.3;
+}
+
+/* ======== RESPONSIVE ======== */
+@media (max-width: 768px) {
+  .cards-container {
+    grid-template-columns: 1fr;
   }
 
-  mat-icon {
-    font-size: 40px;
-    color: #0a2342;
-  }
-
-  h3 {
-    margin-top: 1rem;
-    font-weight: 600;
-    color: #0a2342;
-  }
-
-  p {
-    font-size: 0.9rem;
-    color: #555;
+  .dashboard-card,
+  .card {
+    max-width: 320px;
   }
 }

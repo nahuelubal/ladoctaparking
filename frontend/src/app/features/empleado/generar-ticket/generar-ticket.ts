@@ -42,7 +42,6 @@ export class GenerarTicketComponent implements OnInit {
       tipoVehiculo: ['', Validators.required]
     });
 
-    // ✅ Llamada al service para cargar tipos de vehículo
     this.ticketService.getTiposVehiculos().subscribe({
       next: (data) => (this.tiposVehiculo = data),
       error: (err) => console.error('Error al cargar tipos de vehículo', err)
@@ -54,8 +53,11 @@ export class GenerarTicketComponent implements OnInit {
 
     this.cargando = true;
 
-    // ✅ Usamos el service en lugar del HttpClient directo
-    this.ticketService.registrarEntrada(this.form.value).subscribe({
+    const data = {
+      patente: this.form.value.patente,
+      tipoVehiculoId: this.form.value.tipoVehiculo
+    };
+    this.ticketService.registrarEntrada(data).subscribe({
       next: (ticket) => {
         this.cargando = false;
         this.dialog.open(TicketDialogComponent, {

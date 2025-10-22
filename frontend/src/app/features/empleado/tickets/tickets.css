@@ -1,0 +1,134 @@
+/* ======== CONTENEDOR GENERAL ======== */
+.ticket-container {
+  padding: 2rem;
+  background-color: #f8fafc;
+  min-height: 100vh;
+}
+
+/* ======== CARD PRINCIPAL ======== */
+.filter-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem 2rem 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.filter-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+/* ======== CABECERA ======== */
+.filter-card-header {
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.8rem;
+}
+
+.filter-card-header h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0a2342;
+  margin: 0;
+}
+
+.filter-card-header p {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+/* ======== FILTROS ======== */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr; /* Distribución proporcionada */
+  align-items: end; /* Alinea los campos abajo (uniforme) */
+  gap: 2rem;
+}
+
+/* ======== ELEMENTOS DE FILTRO ======== */
+.filter-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-item label {
+  font-weight: 600;
+  color: #0a2342;
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+/* ======== CAMPOS ======== */
+mat-form-field,
+mat-select {
+  width: 100%;
+}
+
+mat-form-field {
+  background: #fff;
+  border-radius: 10px;
+  --mdc-filled-text-field-container-color: #fff;
+  --mdc-filled-text-field-focus-active-indicator-color: #1565c0;
+  --mdc-filled-text-field-label-text-color: #0a2342;
+  --mdc-filled-text-field-input-text-color: #0a2342;
+}
+
+mat-form-field .mat-mdc-form-field-infix {
+  padding: 0.4rem 0 !important;
+}
+
+mat-icon[matPrefix] {
+  color: #6b7280;
+  margin-right: 0.4rem;
+  margin-top: 0.1rem;
+}
+
+/* ======== SELECTS ======== */
+.mat-mdc-select-trigger {
+  height: 44px !important;
+  display: flex;
+  align-items: center;
+}
+
+/* ======== ENFOQUE: BORDE AZUL Y SOMBRA ======== */
+.mat-mdc-form-field-focus-overlay,
+.mat-mdc-select-panel:focus-within,
+.mat-mdc-form-field:focus-within {
+  outline: none;
+  border-radius: 10px;
+  transition: box-shadow 0.2s ease;
+}
+
+/* ======== INPUT DE BÚSQUEDA ======== */
+mat-form-field {
+  --mat-mdc-form-field-container-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.mat-mdc-form-field-infix input {
+  height: 44px;
+  padding-left: 4px;
+}
+
+/* ======== LISTA DE RESULTADOS (cuando haya datos o vacío) ======== */
+.results-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-top: 1.5rem;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+/* ======== RESPONSIVE ======== */
+@media (max-width: 950px) {
+  .filters {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+}

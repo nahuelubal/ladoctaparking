@@ -22,7 +22,7 @@ management:
       exposure:
         include: "*"
 
-  # JWT configuration
+# JWT configuration
 jwt:
   secret: 10df9c3909681d35c1ea87cf7bb928d4568d5944093c38b59d68ca9fd8f1f807
   expiration: 3600000

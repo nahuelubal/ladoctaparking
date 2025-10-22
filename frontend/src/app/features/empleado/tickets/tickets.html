@@ -1,1 +1,44 @@
-<p>tickets works!</p>
+<div class="ticket-container">
+  <div class="filter-card">
+    <div class="filter-card-header">
+      <h2>Buscar Tickets</h2>
+      <p>Busca tickets por ID, código único o patente del vehículo</p>
+    </div>
+
+    <div class="filters">
+      <div class="filter-item">
+        <label>Buscar por</label>
+        <mat-form-field appearance="outline">
+          <mat-select>
+            <mat-option value="id">ID de Ticket</mat-option>
+            <mat-option value="codigo">Código Único</mat-option>
+            <mat-option value="patente">Patente</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="filter-item">
+        <label>Término de búsqueda</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput placeholder="Buscar..." />
+        </mat-form-field>
+      </div>
+
+      <div class="filter-item">
+        <label>Estado</label>
+        <mat-form-field appearance="outline">
+          <mat-select>
+            <mat-option value="todos">Todos</mat-option>
+            <mat-option value="activos">Activos</mat-option>
+            <mat-option value="pagados">Pagados</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-card">
+    No se encontraron tickets con los criterios de búsqueda.
+  </div>
+</div>

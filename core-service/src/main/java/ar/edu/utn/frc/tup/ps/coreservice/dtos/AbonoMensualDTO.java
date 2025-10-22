@@ -1,9 +1,7 @@
-package ar.edu.utn.frc.tup.ps.coreservice.Dtos;
+package ar.edu.utn.frc.tup.ps.coreservice.dtos;
 
-import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;

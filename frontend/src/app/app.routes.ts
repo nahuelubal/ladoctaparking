@@ -9,7 +9,7 @@ import { ReservasComponent } from './features/cliente/reservas/reservas';
 import { AbonosComponent } from './features/cliente/abonos/abonos';
 import { LayoutDashboardEmpleadoComponent } from './features/empleado/layout-dashboard-empleado/layout-dashboard-empleado';
 import { DashboardEmpleadoComponent } from './features/empleado/dashboard-empleado/dashboard-empleado';
-import { TicketsComponent } from './features/empleado/tickets/tickets';
+import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
 import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
 import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
 
@@ -40,7 +40,7 @@ export const routes: Routes = [
   children: [
     { path: 'dashboard', component: DashboardEmpleadoComponent },    
     { path: 'entrada-vehiculo', component: GenerarTicketComponent }, 
-    { path: 'tickets', component: TicketsComponent },                
+    { path: 'tickets', component: TicketBuscarComponent },                
     { path: 'mapa', component: MapaParkingComponent },               
     { path: '**', redirectTo: 'dashboard' }
   ]

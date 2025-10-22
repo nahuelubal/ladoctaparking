@@ -1,9 +1,9 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
 
 
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TipoVehiculoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketCreateDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.dtos.TipoVehiculoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -103,6 +102,7 @@ public class TicketServiceImpl implements TicketService {
                 .stream().map(t -> modelMapper.map(t, TicketEntradaDto.class))
                 .toList();
     }
+
 
     @Override
     public Optional<TicketEntradaDto> buscarPorCodigo(String codigoUnico) {

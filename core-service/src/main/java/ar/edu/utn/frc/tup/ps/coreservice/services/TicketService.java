@@ -1,7 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TicketEntradaDto;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.TipoVehiculoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketCreateDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.dtos.TipoVehiculoDTO;
 
 import java.util.List;
 import java.util.Optional;

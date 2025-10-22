@@ -1,29 +1,30 @@
-<div class="dialog-container">
-  <div class="success-title">
-    <mat-icon color="primary">check_circle</mat-icon>
-    <span>Ticket Generado Exitosamente</span>
+<div class="ticket-dialog-container">
+  <div class="header">
+    <mat-icon class="success-icon">check_circle</mat-icon>
+    <h3>Ticket Generado Exitosamente</h3>
+    <p class="subtitle">Entrega este ticket al conductor</p>
   </div>
-  <p class="subtitle">Entrega este ticket al conductor</p>
 
-  <div class="ticket-box">
-    <h3>TICKET DE ENTRADA</h3>
-    <p class="sistema">Sistema de Parking</p>
+  <div class="ticket-card">
+    <h4 class="ticket-title">TICKET DE ENTRADA</h4>
+    <p class="system-name">La Docta Parking</p>
+
     <hr />
 
-    <div class="ticket-data">
-      <p><strong>Código:</strong> {{ data.codigoUnico }}</p>
-      <p><strong>ID Ticket:</strong> {{ data.id }}</p>
+    <div class="ticket-details">
+      <p><strong>Código:</strong> <span class="highlight">{{ data.codigoUnico }}</span></p>
+      <p><strong>ID Ticket:</strong> <span class="highlight">{{ data.id }}</span></p>
       <p><strong>Patente:</strong> {{ data.patente }}</p>
       <p><strong>Tipo:</strong> {{ data.tipoVehiculo }}</p>
-      <p><strong>Espacio:</strong> {{ data.espacioCodigo }}</p>
-      <p><strong>Entrada:</strong> {{ data.horaEntrada | date: 'dd/MM/yyyy, HH:mm:ss' }}</p>
+      <p><strong>Espacio:</strong> <span class="highlight">{{ data.espacioCodigo }}</span></p>
+      <p><strong>Entrada:</strong> {{ data.horaEntrada | date:'dd/MM/yyyy, HH:mm:ss' }}</p>
     </div>
   </div>
 
-  <div class="buttons">
-    <button mat-flat-button color="primary" (click)="imprimir()">
+  <div class="actions">
+    <button mat-flat-button color="primary" (click)="imprimirTicket()">
       <mat-icon>print</mat-icon> Imprimir
     </button>
-    <button mat-stroked-button (click)="cerrar()">Cerrar</button>
+    <button mat-stroked-button color="warn" (click)="cerrarDialogo()">Cerrar</button>
   </div>
 </div>

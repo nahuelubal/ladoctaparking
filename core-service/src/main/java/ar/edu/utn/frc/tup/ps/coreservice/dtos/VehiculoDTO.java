@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.ps.coreservice.Dtos;
+package ar.edu.utn.frc.tup.ps.coreservice.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,9 +7,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class EspacioDTO {
+public class VehiculoDTO {
     private Long id;
-    private String codigo;
-    private String estado;
+    private String patente;
     private Long tipoVehiculoId;
+    private Long usuarioId;
 }
