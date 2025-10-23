@@ -1,0 +1,37 @@
+package ar.edu.utn.frc.tup.ps.coreservice.services;
+
+import ar.edu.utn.frc.tup.ps.coreservice.Dtos.PagoCreacionDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.Dtos.PagoDTO;
+import com.mercadopago.exceptions.MPException;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface PagoService {
+
+    /**
+     * Crear un pago en el sistema y generar URL/QR de Mercado Pago si aplica
+     */
+    PagoDTO crearPago(PagoCreacionDTO dto);
+
+    /**
+     * Marcar un pago como completado (usualmente después de confirmación de Mercado Pago)
+     */
+    PagoDTO completarPago(Long pagoId);
+
+    /**
+     * Obtener todos los pagos de un ticket
+     */
+    List<PagoDTO> obtenerPagosPorTicket(Long ticketId);
+
+    /**
+     * Obtener todos los pagos (historial)
+     */
+    List<PagoDTO> obtenerTodosLosPagos();
+
+    /**
+     * Obtener un pago por ID
+     */
+    Optional<PagoDTO> obtenerPagoPorId(Long id);
+}
+
