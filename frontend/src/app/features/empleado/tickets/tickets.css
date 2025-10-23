@@ -132,3 +132,18 @@ mat-form-field {
     gap: 1.2rem;
   }
 }
+
+.ticket-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid #e0e0e0;
+}
+
+.ticket-actions button {
+  font-weight: 600;
+}
+

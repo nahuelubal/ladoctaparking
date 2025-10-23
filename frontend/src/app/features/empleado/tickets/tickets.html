@@ -37,6 +37,27 @@
       </div>
     </div>
   </div>
+  <!--TODO: esto agregue nahuel, para la api de mercado pago -->
+  <!-- ✅ Nuevo bloque para listar tickets activos -->
+ <!-- <div *ngIf="filteredTickets.length > 0" class="results-list">
+    <mat-card *ngFor="let ticket of filteredTickets" class="ticket-card">
+      <div class="ticket-info">
+        <p><strong>ID:</strong> {{ ticket.id }}</p>
+        <p><strong>Patente:</strong> {{ ticket.licensePlate }}</p>
+        <p><strong>Espacio:</strong> {{ ticket.parkingSpace }}</p>
+        <p><strong>Tipo:</strong> {{ ticket.vehicleType }}</p>
+        <p><strong>Entrada:</strong> {{ ticket.entryTime | date:'dd/MM/yyyy, HH:mm' }}</p>
+        <p><strong>Estado:</strong> {{ ticket.status }}</p>
+      </div>
+
+      <div class="ticket-actions">
+        <button mat-flat-button color="accent" (click)="pagar(ticket)">
+          <mat-icon>credit_card</mat-icon> Pagar
+        </button>
+      </div>
+    </mat-card>
+  </div> -->
+
 
   <div class="results-card">
     No se encontraron tickets con los criterios de búsqueda.

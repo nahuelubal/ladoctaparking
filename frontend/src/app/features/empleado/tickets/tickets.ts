@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TicketService } from '../../../core/services/ticket.service';
+import { PagoService } from '../../../core/services/pago.service';
 
 export interface Ticket {
   id: string;
@@ -48,6 +49,7 @@ export class TicketBuscarComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private ticketService: TicketService,
+    private pagoService: PagoService,
     private dialog: MatDialog
   ) {}
 
@@ -107,4 +109,31 @@ export class TicketBuscarComponent implements OnInit {
   }
 */
 }
+         //TODO: esto agregue nahuel, para la api de mercado pago
+  // =============================================
+  // NUEVO MÉTODO: Pagar Ticket con Mercado Pago
+  // =============================================
+ /*
+  pagar(ticket: Ticket) {
+    const pagoRequest = {
+      ticketId: ticket.id,
+      metodoPagoId: 2, // Mercado Pago
+      monto: ticket.amount || 0
+    };
+
+    this.pagoService.crearPago(pagoRequest).subscribe({
+      next: (response) => {
+        if (response.qrUrl) {
+          window.open(response.qrUrl, '_blank'); // abre Checkout Pro
+        } else {
+          alert('Pago registrado correctamente (efectivo)');
+        }
+      },
+      error: (err) => {
+        console.error('Error generando el pago', err);
+        alert('No se pudo generar el pago.');
+      }
+    });
+  }
+     */
 }
