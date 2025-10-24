@@ -12,15 +12,15 @@ import { TicketService } from '../../../core/services/ticket.service';
 import { PagoService } from '../../../core/services/pago.service';
 
 export interface Ticket {
-  id: string;
-  uniqueCode: string;
-  licensePlate: string;
-  vehicleType: string;
-  parkingSpace: string;
-  entryTime: string;
-  exitTime?: string;
-  amount?: number;
-  status: 'ACTIVO' | 'PAGADO' | 'CERRADO';
+  id: number;
+  codigoUnico: string;
+  patente: string;
+  tipoVehiculo: string;
+  espacioCodigo: string;
+  horaEntrada: string;
+  horaSalida?: string;
+  montoTotal?: number;
+  estado: 'ACTIVO' | 'PAGADO' | 'CANCELADO';
 }
 
 @Component({
@@ -54,21 +54,21 @@ export class TicketBuscarComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.form = this.fb.group({
-      searchType: ['id'],
-      searchTerm: [''],
-      status: ['all']
-    });
-/*
-    this.cargarTickets();
+  this.form = this.fb.group({
+    searchType: ['id'],
+    searchTerm: [''],
+    status: ['all']
+  });
 
-    this.form.valueChanges.subscribe(() => {
-      this.filtrarTickets();
-    });
-  }
+  this.cargarTickets();
+
+  this.form.valueChanges.subscribe(() => {
+    this.filtrarTickets();
+  });
+}
 
   cargarTickets() {
-    this.ticketService.getTickets().subscribe({
+    this.ticketService.getAllTickets().subscribe({
       next: (data) => {
         this.tickets = data;
         this.filteredTickets = data;
@@ -78,62 +78,54 @@ export class TicketBuscarComponent implements OnInit {
   }
 
   filtrarTickets() {
-    const { searchType, searchTerm, status } = this.form.value;
+  const { searchType, searchTerm, status } = this.form.value;
+  const term = searchTerm.trim();
 
-    this.filteredTickets = this.tickets.filter((t) => {
-      const term = searchTerm.toLowerCase();
-      const matchesType =
-        searchType === 'id'
-          ? t.id.toLowerCase().includes(term)
-          : searchType === 'code'
-          ? t.uniqueCode.toLowerCase().includes(term)
-          : t.licensePlate.toLowerCase().includes(term);
+  if (term) {
+    if (searchType === 'id') {
+      this.ticketService.buscarPorId(Number(term)).subscribe({
+        next: (ticket) => this.filteredTickets = ticket ? [ticket] : [],
+        error: () => this.filteredTickets = []
+      });
+    } else if (searchType === 'codigo') {
+      this.ticketService.buscarPorCodigo(term).subscribe({
+        next: (ticket) => this.filteredTickets = ticket ? [ticket] : [],
+        error: () => this.filteredTickets = []
+      });
+    } else if (searchType === 'patente') {
+      this.ticketService.buscarPorPatente(term).subscribe({
+        next: (tickets) => this.filteredTickets = tickets ?? [],
+        error: () => this.filteredTickets = []
+      });
+    }
+    return;
+  }
 
-      const matchesStatus = status === 'all' || t.status === status;
-      return matchesType && matchesStatus;
-    });
+  // 🔹 Filtros por estado
+  switch (status) {
+    case 'all':
+      this.ticketService.getAllTickets().subscribe(data => this.filteredTickets = data);
+      break;
+    case 'ACTIVO':
+      this.ticketService.getActivos().subscribe(data => this.filteredTickets = data);
+      break;
+    case 'PAGADO':
+      this.ticketService.getPagados().subscribe(data => this.filteredTickets = data);
+      break;
+    case 'CANCELADO':
+      this.ticketService.getCancelados().subscribe(data => this.filteredTickets = data);
+      break;
+    }
+  }
+  calcularDuracion(entrada: string, salida?: string): string {
+  const start = new Date(entrada);
+  const end = salida ? new Date(salida) : new Date();
+  const horas = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60));
+  return `${horas}h`;
   }
 
   abrirDialogSalida(ticket: Ticket) {
-    this.dialog.open(TicketSalidaDialogComponent, {
-      width: '600px',
-      data: ticket
-    });
+    console.log('Abrir diálogo para procesar salida:', ticket);
   }
 
-  calcularDuracion(entrada: string, salida?: string): string {
-    const start = new Date(entrada);
-    const end = salida ? new Date(salida) : new Date();
-    const horas = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60));
-    return `${horas}h`;
-  }
-*/
-}
-         //TODO: esto agregue nahuel, para la api de mercado pago
-  // =============================================
-  // NUEVO MÉTODO: Pagar Ticket con Mercado Pago
-  // =============================================
- /*
-  pagar(ticket: Ticket) {
-    const pagoRequest = {
-      ticketId: ticket.id,
-      metodoPagoId: 2, // Mercado Pago
-      monto: ticket.amount || 0
-    };
-
-    this.pagoService.crearPago(pagoRequest).subscribe({
-      next: (response) => {
-        if (response.qrUrl) {
-          window.open(response.qrUrl, '_blank'); // abre Checkout Pro
-        } else {
-          alert('Pago registrado correctamente (efectivo)');
-        }
-      },
-      error: (err) => {
-        console.error('Error generando el pago', err);
-        alert('No se pudo generar el pago.');
-      }
-    });
-  }
-     */
 }

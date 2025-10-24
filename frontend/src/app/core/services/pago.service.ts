@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class PagoService {
 
-  private baseUrl = 'http://localhost:8082/api/pagos';
+  private baseUrl = 'http://localhost:8080/api/pagos';
 
   constructor(private http: HttpClient) {}
 

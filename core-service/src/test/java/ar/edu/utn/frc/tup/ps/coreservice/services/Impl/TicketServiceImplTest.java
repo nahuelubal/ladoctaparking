@@ -1,7 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
 
-import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketCreateDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 
@@ -37,11 +37,10 @@ class TicketServiceImplTest {
         espacioRepository = mock(EspacioRepository.class);
         vehiculoRepository = mock(VehiculoRepository.class);
         tipoVehiculoRepository = mock(TipoVehiculoRepository.class);
-        modelMapper = new ModelMapper();
 
         ticketService = new TicketServiceImpl(
                 ticketRepository, tarifaRepository, espacioRepository,
-                vehiculoRepository, modelMapper, tipoVehiculoRepository
+                vehiculoRepository, tipoVehiculoRepository
         );
     }
 
@@ -139,29 +138,6 @@ class TicketServiceImplTest {
     }
 
     // -------------------- LISTADOS --------------------
-    @Test
-    void listarTicketsActivos_retornaSoloActivos() {
-        Ticket t1 = new Ticket();
-        t1.setEstado(EstadoTicket.ACTIVO);
-        Ticket t2 = new Ticket();
-        t2.setEstado(EstadoTicket.ACTIVO);
-
-        when(ticketRepository.findByEstado(EstadoTicket.ACTIVO)).thenReturn(List.of(t1, t2));
-
-        List<TicketEntradaDto> result = ticketService.listarTicketsActivos();
-        assertEquals(2, result.size());
-    }
-
-    @Test
-    void historialTickets_retornaTodos() {
-        Ticket t1 = new Ticket();
-        Ticket t2 = new Ticket();
-
-        when(ticketRepository.findAll()).thenReturn(List.of(t1, t2));
-
-        List<TicketEntradaDto> result = ticketService.historialTickets();
-        assertEquals(2, result.size());
-    }
 
     // -------------------- BUSQUEDAS --------------------
     @Test
@@ -192,9 +168,9 @@ class TicketServiceImplTest {
 
         when(ticketRepository.findAll()).thenReturn(List.of(ticket));
 
-        Optional<TicketEntradaDto> result = ticketService.buscarPorPatente("AAA111");
-        assertTrue(result.isPresent());
-        assertEquals("AAA111", result.get().getPatente());
+        List<TicketEntradaDto> result = ticketService.buscarPorPatente("AAA111");
+        assertFalse(result.isEmpty());
+        assertEquals("AAA111", result.get(0).getPatente());
     }
 
     @Test
@@ -202,7 +178,7 @@ class TicketServiceImplTest {
         lenient().when(ticketRepository.findAll()).thenReturn(List.of());
 
 
-        Optional<TicketEntradaDto> result = ticketService.buscarPorPatente("ZZZ999");
+        List<TicketEntradaDto> result = ticketService.buscarPorPatente("ZZZ999");
         assertTrue(result.isEmpty());
     }
 
@@ -284,7 +260,7 @@ class TicketServiceImplTest {
 
         when(tipoVehiculoRepository.findAll()).thenReturn(List.of(tipo));
 
-        List<ar.edu.utn.frc.tup.ps.coreservice.dtos.TipoVehiculoDTO> result = ticketService.obtenerTiposVehiculos();
+        List<ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO> result = ticketService.obtenerTiposVehiculos();
         assertEquals(1, result.size());
         assertEquals("Auto", result.get(0).getNombre());
     }

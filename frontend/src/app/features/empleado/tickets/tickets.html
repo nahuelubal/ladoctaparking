@@ -1,4 +1,4 @@
-<div class="ticket-container">
+<div class="ticket-container" [formGroup]="form">
   <div class="filter-card">
     <div class="filter-card-header">
       <h2>Buscar Tickets</h2>
@@ -9,7 +9,7 @@
       <div class="filter-item">
         <label>Buscar por</label>
         <mat-form-field appearance="outline">
-          <mat-select>
+          <mat-select formControlName="searchType">
             <mat-option value="id">ID de Ticket</mat-option>
             <mat-option value="codigo">Código Único</mat-option>
             <mat-option value="patente">Patente</mat-option>
@@ -21,45 +21,66 @@
         <label>Término de búsqueda</label>
         <mat-form-field appearance="outline">
           <mat-icon matPrefix>search</mat-icon>
-          <input matInput placeholder="Buscar..." />
+          <input matInput placeholder="Buscar..." formControlName="searchTerm" />
         </mat-form-field>
       </div>
 
       <div class="filter-item">
         <label>Estado</label>
         <mat-form-field appearance="outline">
-          <mat-select>
-            <mat-option value="todos">Todos</mat-option>
-            <mat-option value="activos">Activos</mat-option>
-            <mat-option value="pagados">Pagados</mat-option>
+          <mat-select formControlName="status">
+            <mat-option value="all">Todos</mat-option>
+            <mat-option value="ACTIVO">Activos</mat-option>
+            <mat-option value="PAGADO">Pagados</mat-option>
+            <mat-option value="CANCELADO">Cancelados</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
     </div>
   </div>
-  <!--TODO: esto agregue nahuel, para la api de mercado pago -->
-  <!-- ✅ Nuevo bloque para listar tickets activos -->
- <!-- <div *ngIf="filteredTickets.length > 0" class="results-list">
-    <mat-card *ngFor="let ticket of filteredTickets" class="ticket-card">
-      <div class="ticket-info">
-        <p><strong>ID:</strong> {{ ticket.id }}</p>
-        <p><strong>Patente:</strong> {{ ticket.licensePlate }}</p>
-        <p><strong>Espacio:</strong> {{ ticket.parkingSpace }}</p>
-        <p><strong>Tipo:</strong> {{ ticket.vehicleType }}</p>
-        <p><strong>Entrada:</strong> {{ ticket.entryTime | date:'dd/MM/yyyy, HH:mm' }}</p>
-        <p><strong>Estado:</strong> {{ ticket.status }}</p>
+
+  @if (filteredTickets.length > 0) {
+    @for (ticket of filteredTickets; track ticket.id) {
+      <div class="ticket-card">
+        <div class="ticket-header">
+          <div class="ticket-info">
+            <h3>{{ ticket.patente }}</h3>
+            <span class="estado" [ngClass]="ticket.estado">{{ ticket.estado }}</span>
+            <span class="vehiculo">{{ ticket.tipoVehiculo }}</span>
+          </div>
+
+          @if(ticket.montoTotal){
+            <div class="ticket-monto">
+              <p class="label">Monto estimado</p>
+              <h4>${{ ticket.montoTotal }}</h4>
+            </div>
+          }
+          
+        </div>
+
+        <div class="ticket-details">
+          <p><strong>ID:</strong> {{ ticket.id }}</p>
+          <p><strong>Código:</strong> {{ ticket.codigoUnico }}</p>
+          <p><strong>Espacio:</strong> {{ ticket.espacioCodigo }}</p>
+          <p><strong>Entrada:</strong> {{ ticket.horaEntrada | date: 'dd/MM/yyyy, HH:mm' }}</p>
+          @if (ticket.horaSalida) {
+            <p><strong>Salida:</strong> {{ ticket.horaSalida | date: 'dd/MM/yyyy, HH:mm' }}</p>
+          }
+          <p><strong>Duración:</strong> {{ calcularDuracion(ticket.horaEntrada, ticket.horaSalida) }}</p>
+        </div>
+
+        @if (ticket.estado === 'ACTIVO') {
+          <div class="ticket-actions">
+            <button mat-flat-button color="primary" (click)="abrirDialogSalida(ticket)">
+              Procesar Salida
+            </button>
+          </div>
+        }
       </div>
-
-      <div class="ticket-actions">
-        <button mat-flat-button color="accent" (click)="pagar(ticket)">
-          <mat-icon>credit_card</mat-icon> Pagar
-        </button>
-      </div>
-    </mat-card>
-  </div> -->
-
-
-  <div class="results-card">
-    No se encontraron tickets con los criterios de búsqueda.
-  </div>
+    }
+  } @else {
+    <div class="results-card">
+      No se encontraron tickets con los criterios de búsqueda.
+    </div>
+  }
 </div>

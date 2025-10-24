@@ -13,7 +13,6 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
-
 .filter-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
@@ -25,14 +24,12 @@
   margin-bottom: 1.5rem;
   padding-bottom: 0.8rem;
 }
-
 .filter-card-header h2 {
   font-size: 1.3rem;
   font-weight: 700;
   color: #0a2342;
   margin: 0;
 }
-
 .filter-card-header p {
   color: #6b7280;
   font-size: 0.9rem;
@@ -42,17 +39,14 @@
 /* ======== FILTROS ======== */
 .filters {
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr; /* Distribución proporcionada */
-  align-items: end; /* Alinea los campos abajo (uniforme) */
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: end;
   gap: 2rem;
 }
-
-/* ======== ELEMENTOS DE FILTRO ======== */
 .filter-item {
   display: flex;
   flex-direction: column;
 }
-
 .filter-item label {
   font-weight: 600;
   color: #0a2342;
@@ -65,7 +59,6 @@ mat-form-field,
 mat-select {
   width: 100%;
 }
-
 mat-form-field {
   background: #fff;
   border-radius: 10px;
@@ -74,46 +67,78 @@ mat-form-field {
   --mdc-filled-text-field-label-text-color: #0a2342;
   --mdc-filled-text-field-input-text-color: #0a2342;
 }
-
-mat-form-field .mat-mdc-form-field-infix {
-  padding: 0.4rem 0 !important;
-}
-
 mat-icon[matPrefix] {
   color: #6b7280;
   margin-right: 0.4rem;
   margin-top: 0.1rem;
 }
-
-/* ======== SELECTS ======== */
 .mat-mdc-select-trigger {
   height: 44px !important;
   display: flex;
   align-items: center;
 }
 
-/* ======== ENFOQUE: BORDE AZUL Y SOMBRA ======== */
-.mat-mdc-form-field-focus-overlay,
-.mat-mdc-select-panel:focus-within,
-.mat-mdc-form-field:focus-within {
-  outline: none;
-  border-radius: 10px;
-  transition: box-shadow 0.2s ease;
+/* ======== RESULTADOS ======== */
+.ticket-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem 2rem;
+  margin-top: 1.2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-
-/* ======== INPUT DE BÚSQUEDA ======== */
-mat-form-field {
-  --mat-mdc-form-field-container-height: 44px;
+.ticket-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+}
+.ticket-header {
   display: flex;
+  justify-content: space-between;
   align-items: center;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.8rem;
+  margin-bottom: 1rem;
 }
-
-.mat-mdc-form-field-infix input {
-  height: 44px;
-  padding-left: 4px;
+.ticket-info h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #0a2342;
+  font-weight: 600;
 }
-
-/* ======== LISTA DE RESULTADOS (cuando haya datos o vacío) ======== */
+.ticket-info .estado {
+  background: #0a2342;
+  color: #fff;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  padding: 0.2rem 0.6rem;
+  margin-left: 0.5rem;
+  text-transform: uppercase;
+}
+.ticket-info .estado.PAGADO {
+  background: #1565c0;
+}
+.ticket-info .estado.CANCELADO {
+  background: #e53935;
+}
+.ticket-info .vehiculo {
+  border: 1px solid #ccc;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  padding: 0.2rem 0.6rem;
+  margin-left: 0.5rem;
+}
+.ticket-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.5rem 1rem;
+  color: #444;
+  font-size: 0.9rem;
+}
+.ticket-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
 .results-card {
   background: #fff;
   border-radius: 14px;
@@ -124,26 +149,3 @@ mat-form-field {
   color: #6b7280;
   font-size: 0.95rem;
 }
-
-/* ======== RESPONSIVE ======== */
-@media (max-width: 950px) {
-  .filters {
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
-  }
-}
-
-.ticket-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 1rem;
-  padding: 1rem;
-  border-radius: 10px;
-  border: 1px solid #e0e0e0;
-}
-
-.ticket-actions button {
-  font-weight: 600;
-}
-

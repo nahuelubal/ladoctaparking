@@ -18,10 +18,12 @@ spring:
     init:
       mode: always
       continue-on-error: true
+  jackson:
+    time-zone: America/Argentina/Buenos_Aires
 
-  mercadopago:
-    access-token: TEST-APP_USR-1667432894641088-102218-1c0eb0e8075ce014d4e8722f85cfdfad-2941945189
-    public-key: TEST-APP_USR-b9454225-a5ab-49f6-9c78-206650af6546
+mercadopago:
+  access-token: TEST-APP_USR-1667432894641088-102218-1c0eb0e8075ce014d4e8722f85cfdfad-2941945189
+  public-key: TEST-APP_USR-b9454225-a5ab-49f6-9c78-206650af6546
 
 
 

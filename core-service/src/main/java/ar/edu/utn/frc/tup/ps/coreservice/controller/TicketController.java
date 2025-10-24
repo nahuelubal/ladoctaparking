@@ -1,12 +1,18 @@
 package ar.edu.utn.frc.tup.ps.coreservice.controller;
 
-import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketEntradaDto;
-import ar.edu.utn.frc.tup.ps.coreservice.dtos.TipoVehiculoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketCreateDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+
 
 import java.util.List;
 
@@ -28,22 +34,18 @@ public class TicketController {
         return ResponseEntity.ok(ticketService.registrarSalida(id));
     }
 
-    @GetMapping("/activos")
-    public ResponseEntity<List<TicketEntradaDto>> listarActivos() {
-        return ResponseEntity.ok(ticketService.listarTicketsActivos());
+    @GetMapping("/filtrar-todos")
+    public ResponseEntity<List<TicketEntradaDto>> filtrarTodos() {
+        return ResponseEntity.ok(ticketService.filtrarTodos());
     }
 
-    @GetMapping("/{codigo}")
+    @GetMapping("/codigo/{codigo}")
     public ResponseEntity<TicketEntradaDto> buscarPorCodigo(@PathVariable String codigo) {
         return ticketService.buscarPorCodigo(codigo)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/historial")
-    public ResponseEntity<List<TicketEntradaDto>> historial() {
-        return ResponseEntity.ok(ticketService.historialTickets());
-    }
 
     @GetMapping("/tipos-vehiculos")
     public ResponseEntity<List<TipoVehiculoDTO>> getAllTiposVehiculos() {
@@ -53,11 +55,13 @@ public class TicketController {
     // 🔹 Nuevos endpoints
 
     @GetMapping("/patente/{patente}")
-    public ResponseEntity<TicketEntradaDto> buscarPorPatente(@PathVariable String patente) {
-        return ticketService.buscarPorPatente(patente)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<List<TicketEntradaDto>> buscarPorPatente(@PathVariable String patente) {
+        List<TicketEntradaDto> resultados = ticketService.buscarPorPatente(patente);
+        return resultados.isEmpty()
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.ok(resultados);
     }
+
 
     @GetMapping("/id/{id}")
     public ResponseEntity<TicketEntradaDto> buscarPorId(@PathVariable Long id) {
@@ -66,22 +70,19 @@ public class TicketController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/filtrar/todos")
-    public ResponseEntity<List<TicketEntradaDto>> filtrarTodos() {
-        return ResponseEntity.ok(ticketService.filtrarTodos());
-    }
 
-    @GetMapping("/filtrar/activos")
+
+    @GetMapping("/filtrar-activos")
     public ResponseEntity<List<TicketEntradaDto>> filtrarActivos() {
         return ResponseEntity.ok(ticketService.filtrarActivos());
     }
 
-    @GetMapping("/filtrar/pagados")
+    @GetMapping("/filtrar-pagados")
     public ResponseEntity<List<TicketEntradaDto>> filtrarPagados() {
         return ResponseEntity.ok(ticketService.filtrarPagados());
     }
 
-    @GetMapping("/filtrar/cancelados")
+    @GetMapping("/filtrar-cancelados")
     public ResponseEntity<List<TicketEntradaDto>> filtrarCancelados() {
         return ResponseEntity.ok(ticketService.filtrarCancelados());
     }

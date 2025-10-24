@@ -61,9 +61,9 @@ services:
     networks:
       - parking-network
 
-  gateway:
+  gateway-service:
     build: ./gateway
-    container_name: gateway
+    container_name: gateway-service
     ports:
       - "8080:8080"
     depends_on:

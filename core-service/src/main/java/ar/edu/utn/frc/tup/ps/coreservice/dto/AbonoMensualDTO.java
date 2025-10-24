@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.ps.coreservice.dtos;
+package ar.edu.utn.frc.tup.ps.coreservice.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

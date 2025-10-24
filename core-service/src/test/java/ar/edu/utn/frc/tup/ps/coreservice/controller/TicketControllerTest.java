@@ -1,8 +1,8 @@
 package ar.edu.utn.frc.tup.ps.coreservice.controller;
 
 
-import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketCreateDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.dtos.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketCreateDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -74,21 +74,6 @@ class TicketControllerTest {
                 .andExpect(jsonPath("$.patente").value("XYZ999"));
     }
 
-    @Test
-    void listarActivos_retornaLista() throws Exception {
-        TicketEntradaDto t1 = new TicketEntradaDto();
-        t1.setPatente("AAA111");
-        TicketEntradaDto t2 = new TicketEntradaDto();
-        t2.setPatente("BBB222");
-
-        when(ticketService.listarTicketsActivos()).thenReturn(List.of(t1, t2));
-
-        mockMvc.perform(get("/api/tickets/activos"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].patente").value("AAA111"))
-                .andExpect(jsonPath("$[1].patente").value("BBB222"));
-    }
 
     @Test
     void buscarPorCodigo_ticketEncontrado() throws Exception {
@@ -110,29 +95,15 @@ class TicketControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    @Test
-    void historial_retornaTodosLosTickets() throws Exception {
-        TicketEntradaDto t1 = new TicketEntradaDto();
-        t1.setPatente("AAA111");
-        TicketEntradaDto t2 = new TicketEntradaDto();
-        t2.setPatente("BBB222");
 
-        when(ticketService.historialTickets()).thenReturn(List.of(t1, t2));
-
-        mockMvc.perform(get("/api/tickets/historial"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].patente").value("AAA111"))
-                .andExpect(jsonPath("$[1].patente").value("BBB222"));
-    }
 
     @Test
     void getAllTiposVehiculos_retornaLista() throws Exception {
-        ar.edu.utn.frc.tup.ps.coreservice.dtos.TipoVehiculoDTO tipo1 = new ar.edu.utn.frc.tup.ps.coreservice.dtos.TipoVehiculoDTO();
+        ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO tipo1 = new ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO();
         tipo1.setId(1L);
         tipo1.setNombre("Auto");
 
-        ar.edu.utn.frc.tup.ps.coreservice.dtos.TipoVehiculoDTO tipo2 = new ar.edu.utn.frc.tup.ps.coreservice.dtos.TipoVehiculoDTO();
+        ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO tipo2 = new ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO();
         tipo2.setId(2L);
         tipo2.setNombre("Moto");
 
@@ -152,7 +123,7 @@ class TicketControllerTest {
         TicketEntradaDto ticket = new TicketEntradaDto();
         ticket.setPatente("PAT123");
 
-        when(ticketService.buscarPorPatente("PAT123")).thenReturn(Optional.of(ticket));
+        when(ticketService.buscarPorPatente("PAT123")).thenReturn(List.of(ticket));
 
         mockMvc.perform(get("/api/tickets/patente/PAT123"))
                 .andExpect(status().isOk())
@@ -161,7 +132,7 @@ class TicketControllerTest {
 
     @Test
     void buscarPorPatente_retornaNotFoundSiNoExiste() throws Exception {
-        when(ticketService.buscarPorPatente("NOPAT")).thenReturn(Optional.empty());
+        when(ticketService.buscarPorPatente("NOPAT")).thenReturn(List.of());
 
         mockMvc.perform(get("/api/tickets/patente/NOPAT"))
                 .andExpect(status().isNotFound());

@@ -18,8 +18,7 @@ CREATE TABLE tarifas (
 CREATE TABLE espacios (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     codigo VARCHAR(20) NOT NULL UNIQUE,
-    ocupado BOOLEAN DEFAULT FALSE,
-    reservado BOOLEAN DEFAULT FALSE,
+    estado ENUM('LIBRE', 'OCUPADO', 'RESERVADO', 'MANTENIMIENTO') DEFAULT 'LIBRE',
     tipo_vehiculo_id BIGINT,
     FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id)
 );
@@ -42,7 +41,7 @@ CREATE TABLE tickets (
     hora_entrada DATETIME NOT NULL,
     hora_salida DATETIME,
     monto_total DECIMAL(10,2),
-    estado ENUM('ACTIVO', 'PAGADO', 'CERRADO', 'CANCELADO') DEFAULT 'ACTIVO',
+    estado ENUM('ACTIVO', 'PAGADO', 'CANCELADO') DEFAULT 'ACTIVO',
     FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
     FOREIGN KEY (espacio_id) REFERENCES espacios(id),
     FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
@@ -99,17 +98,10 @@ VALUES
 -- Supone IDs: 1=Auto, 2=Moto, 3=Camioneta
 INSERT INTO tarifas (tipo_vehiculo_id, monto_por_hora, monto_por_dia, monto_mensual, activo, fecha_inicio)
 VALUES
-    (1, 800.00, 4500.00, 70000.00, TRUE, NOW()),  -- Auto
-    (2, 400.00, 2500.00, 40000.00, TRUE, NOW()),  -- Moto
-    (3, 1000.00, 5500.00, 85000.00, TRUE, NOW()); -- Camioneta
+    (1, 1500.00, 8000.00, 70000.00, TRUE, NOW()),  -- Auto
+    (2, 1000.00, 5000.00, 40000.00, TRUE, NOW()),  -- Moto
+    (3, 1800.00, 9000.00, 85000.00, TRUE, NOW()); -- Camioneta
 
---  ESPACIOS DISPONIBLES
-INSERT INTO espacios (codigo, ocupado, reservado, tipo_vehiculo_id)
-VALUES
-    ('A1', FALSE, FALSE, 1),  -- Auto
-    ('A2', FALSE, FALSE, 1),  -- Auto
-    ('M1', FALSE, FALSE, 2),  -- Moto
-    ('C1', FALSE, FALSE, 3);  -- Camioneta
 
 
 --  MÉTODOS DE PAGO
@@ -119,25 +111,25 @@ VALUES
     ('Mercado Pago');
 -- ESPACIOS PARA AUTOS
 INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-                                                            ('A1','LIBRE',1), ('A2','LIBRE',1), ('A3','LIBRE',1), ('A4','LIBRE',1), ('A5','LIBRE',1),
-                                                            ('A6','LIBRE',1), ('A7','LIBRE',1), ('A8','LIBRE',1), ('A9','LIBRE',1), ('A10','LIBRE',1),
-                                                            ('A11','LIBRE',1), ('A12','LIBRE',1), ('A13','LIBRE',1), ('A14','LIBRE',1), ('A15','LIBRE',1),
-                                                            ('A16','LIBRE',1), ('A17','LIBRE',1), ('A18','LIBRE',1), ('A19','LIBRE',1), ('A20','LIBRE',1),
-                                                            ('A21','LIBRE',1), ('A22','LIBRE',1), ('A23','LIBRE',1), ('A24','LIBRE',1), ('A25','LIBRE',1),
-                                                            ('A26','LIBRE',1), ('A27','LIBRE',1), ('A28','LIBRE',1), ('A29','LIBRE',1), ('A30','LIBRE',1),
-                                                            ('A31','LIBRE',1), ('A32','LIBRE',1), ('A33','LIBRE',1), ('A34','LIBRE',1), ('A35','LIBRE',1),
-                                                            ('A36','LIBRE',1), ('A37','LIBRE',1), ('A38','LIBRE',1), ('A39','LIBRE',1), ('A40','LIBRE',1),
-                                                            ('A41','LIBRE',1), ('A42','LIBRE',1), ('A43','LIBRE',1), ('A44','LIBRE',1), ('A45','LIBRE',1),
-                                                            ('A46','LIBRE',1), ('A47','LIBRE',1), ('A48','LIBRE',1), ('A49','LIBRE',1), ('A50','LIBRE',1);
+    ('A1','LIBRE',1), ('A2','LIBRE',1), ('A3','LIBRE',1), ('A4','LIBRE',1), ('A5','LIBRE',1),
+    ('A6','LIBRE',1), ('A7','LIBRE',1), ('A8','LIBRE',1), ('A9','LIBRE',1), ('A10','LIBRE',1),
+    ('A11','LIBRE',1), ('A12','LIBRE',1), ('A13','LIBRE',1), ('A14','LIBRE',1), ('A15','LIBRE',1),
+    ('A16','LIBRE',1), ('A17','LIBRE',1), ('A18','LIBRE',1), ('A19','LIBRE',1), ('A20','LIBRE',1),
+    ('A21','LIBRE',1), ('A22','LIBRE',1), ('A23','LIBRE',1), ('A24','LIBRE',1), ('A25','LIBRE',1),
+    ('A26','LIBRE',1), ('A27','LIBRE',1), ('A28','LIBRE',1), ('A29','LIBRE',1), ('A30','LIBRE',1),
+    ('A31','LIBRE',1), ('A32','LIBRE',1), ('A33','LIBRE',1), ('A34','LIBRE',1), ('A35','LIBRE',1),
+    ('A36','LIBRE',1), ('A37','LIBRE',1), ('A38','LIBRE',1), ('A39','LIBRE',1), ('A40','LIBRE',1),
+    ('A41','LIBRE',1), ('A42','LIBRE',1), ('A43','LIBRE',1), ('A44','LIBRE',1), ('A45','LIBRE',1),
+    ('A46','LIBRE',1), ('A47','LIBRE',1), ('A48','LIBRE',1), ('A49','LIBRE',1), ('A50','LIBRE',1);
 
 -- ESPACIOS PARA MOTOS
 INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-                                                            ('M1','LIBRE',2), ('M2','LIBRE',2), ('M3','LIBRE',2), ('M4','LIBRE',2), ('M5','LIBRE',2),
-                                                            ('M6','LIBRE',2), ('M7','LIBRE',2), ('M8','LIBRE',2), ('M9','LIBRE',2), ('M10','LIBRE',2),
-                                                            ('M11','LIBRE',2), ('M12','LIBRE',2), ('M13','LIBRE',2), ('M14','LIBRE',2), ('M15','LIBRE',2),
-                                                            ('M16','LIBRE',2), ('M17','LIBRE',2), ('M18','LIBRE',2), ('M19','LIBRE',2), ('M20','LIBRE',2);
+    ('M1','LIBRE',2), ('M2','LIBRE',2), ('M3','LIBRE',2), ('M4','LIBRE',2), ('M5','LIBRE',2),
+    ('M6','LIBRE',2), ('M7','LIBRE',2), ('M8','LIBRE',2), ('M9','LIBRE',2), ('M10','LIBRE',2),
+    ('M11','LIBRE',2), ('M12','LIBRE',2), ('M13','LIBRE',2), ('M14','LIBRE',2), ('M15','LIBRE',2),
+    ('M16','LIBRE',2), ('M17','LIBRE',2), ('M18','LIBRE',2), ('M19','LIBRE',2), ('M20','LIBRE',2);
 
 -- ESPACIOS PARA CAMIONETAS
 INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-                                                            ('C1','LIBRE',3), ('C2','LIBRE',3), ('C3','LIBRE',3), ('C4','LIBRE',3), ('C5','LIBRE',3),
-                                                            ('C6','LIBRE',3), ('C7','LIBRE',3), ('C8','LIBRE',3), ('C9','LIBRE',3), ('C10','LIBRE',3);
+    ('C1','LIBRE',3), ('C2','LIBRE',3), ('C3','LIBRE',3), ('C4','LIBRE',3), ('C5','LIBRE',3),
+    ('C6','LIBRE',3), ('C7','LIBRE',3), ('C8','LIBRE',3), ('C9','LIBRE',3), ('C10','LIBRE',3);
