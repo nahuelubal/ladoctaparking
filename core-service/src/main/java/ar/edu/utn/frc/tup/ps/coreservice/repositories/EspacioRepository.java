@@ -12,4 +12,5 @@ import java.util.Optional;
 public interface EspacioRepository extends JpaRepository<Espacio, Long> {
     List<Espacio> findByEstado(Espacio.EstadoEspacio estado);
     Optional<Espacio> findFirstByTipoVehiculoAndEstado(TipoVehiculo tipoVehiculo, Espacio.EstadoEspacio estado);
+    List<Espacio> findAllByOrderByCodigoAsc();
 }
