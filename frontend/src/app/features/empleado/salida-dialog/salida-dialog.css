@@ -1,0 +1,213 @@
+/* ======== ESTRUCTURA GENERAL ======== */
+:host {
+  display: block;
+  background-color: #f3f4f6; /* Fondo gris suave */
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.mat-mdc-dialog-surface {
+  background-color: #f3f4f6 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important; /* ❌ saca el scroll */
+  max-height: none !important;
+}
+
+/* ======== HEADER ======== */
+.dialog-header {
+  text-align: left;
+  padding: 1.8rem 1.8rem 0.5rem 1.8rem;
+}
+
+.dialog-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0a2342;
+  margin-bottom: 0.3rem;
+}
+
+.dialog-header p {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* ======== CONTENIDO ======== */
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 0 1.8rem 1.5rem 1.8rem;
+  overflow: hidden; /* evita scroll interno */
+}
+
+/* ======== CARD DETALLE ======== */
+.detalle-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #374151;
+  margin-bottom: 0.4rem;
+}
+
+.total {
+  border-top: 1px solid #e5e7eb;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+}
+
+.monto {
+  color: #001f3f;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* ======== MÉTODO DE PAGO ======== */
+.metodo-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #0a2342;
+  margin-bottom: 0.3rem;
+}
+
+.metodo-container {
+  display: flex;
+  gap: 0.6rem;
+  background: #e5e7eb;
+  padding: 0.4rem;
+  border-radius: 8px;
+}
+
+.metodo-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  padding: 0.6rem;
+  transition: 0.25s ease;
+  cursor: pointer;
+  background: transparent;
+  color: #0a2342;
+}
+
+.metodo-btn:hover {
+  background: rgba(10, 35, 66, 0.08);
+}
+
+.metodo-btn.active {
+  background: #001f3f;
+  color: #fff;
+}
+
+/* ======== INFO BOX ======== */
+.info-box {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.qr-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.qr-image {
+  width: 140px;
+  height: 140px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.qr-placeholder {
+  width: 140px;
+  height: 140px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alias {
+  font-weight: 700;
+  font-family: monospace;
+  color: #0a2342;
+  margin: 0;
+}
+
+/* ======== BOTONES ======== */
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem; /* separación entre ambos */
+  padding: 1.2rem 1.8rem;
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+/* Botón CANCELAR */
+.btn-cancelar {
+  background-color: #f3f4f6 !important; /* gris claro */
+  color: #0a2342 !important; /* texto azul oscuro */
+  border: none !important;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.55rem 1.4rem;
+  box-shadow: none !important;
+  transition: background 0.2s ease, transform 0.15s ease;
+  outline: none !important;
+}
+
+.btn-cancelar:hover {
+  background-color: #e5e7eb !important;
+  transform: translateY(-1px);
+}
+
+.btn-cancelar:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Botón CONFIRMAR */
+.btn-confirmar {
+  background-color: #001f3f !important; /* azul oscuro */
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.55rem 1.6rem;
+  border: none !important;
+  transition: background 0.2s ease, transform 0.15s ease;
+  box-shadow: none !important;
+}
+
+.btn-confirmar:hover {
+  background-color: #002b63 !important;
+  transform: translateY(-1px);
+}
+
+.btn-confirmar:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}

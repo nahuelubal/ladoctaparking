@@ -1,0 +1,64 @@
+<div class="dialog-header">
+  <h2>Procesar Salida de Vehículo</h2>
+  <p>Confirma los detalles y selecciona el método de pago</p>
+</div>
+
+<mat-dialog-content class="dialog-content">
+  <div class="detalle-card">
+    <div class="row"><span>Patente:</span> <strong>{{ data.patente }}</strong></div>
+    <div class="row"><span>Espacio:</span> <strong>{{ data.espacioCodigo }}</strong></div>
+    <div class="row"><span>Entrada:</span> {{ data.horaEntrada | date: 'dd/MM/yyyy, HH:mm:ss' }}</div>
+    <div class="row"><span>Salida:</span> {{ data.horaSalida | date: 'dd/MM/yyyy, HH:mm:ss' }}</div>
+    <div class="row"><span>Tiempo:</span> {{ calcularDuracion(data.horaEntrada, data.horaSalida) }}</div>
+    <div class="row"><span>Tarifa/hora:</span> $150</div>
+
+    <div class="total">
+      <span><strong>TOTAL:</strong></span>
+      <strong class="monto">${{ calcularMonto() }}</strong>
+    </div>
+  </div>
+
+  <h3 class="metodo-label">Método de Pago</h3>
+  <div class="metodo-container">
+    <button
+      [class.active]="metodoPago === 'efectivo'"
+      (click)="cambiarMetodo('efectivo')"
+      class="metodo-btn"
+    >
+      <mat-icon>attach_money</mat-icon>
+      Efectivo
+    </button>
+    <button
+      [class.active]="metodoPago === 'mercadopago'"
+      (click)="cambiarMetodo('mercadopago')"
+      class="metodo-btn"
+    >
+      <mat-icon>credit_card</mat-icon>
+      Mercado Pago
+    </button>
+  </div>
+
+  <div class="info-box">
+    <p *ngIf="metodoPago === 'efectivo'">
+      El conductor pagará en efectivo al empleado
+    </p>
+
+    <div *ngIf="metodoPago === 'mercadopago'" class="qr-section">
+      <div *ngIf="qrUrl; else loadingQr">
+        <img [src]="qrUrl" alt="QR Mercado Pago" class="qr-image" />
+      </div>
+      <ng-template #loadingQr>
+        <div class="qr-placeholder">
+          <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+        </div>
+      </ng-template>
+      <p>Escanea para pagar o usa el alias:</p>
+      <p class="alias">parking.sistema.mp</p>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-flat-button class="btn-cancelar" (click)="cancelar()">Cancelar</button>
+  <button mat-flat-button class="btn-confirmar" (click)="confirmar()">Confirmar y Cerrar Ticket</button>
+</mat-dialog-actions>

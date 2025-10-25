@@ -10,6 +10,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TicketService } from '../../../core/services/ticket.service';
 import { PagoService } from '../../../core/services/pago.service';
+import { SalidaDialog } from '../salida-dialog/salida-dialog';
 
 export interface Ticket {
   id: number;
@@ -124,8 +125,42 @@ export class TicketBuscarComponent implements OnInit {
   return `${horas}h`;
   }
 
-  abrirDialogSalida(ticket: Ticket) {
-    console.log('Abrir diálogo para procesar salida:', ticket);
+  abrirDialogSalida(ticket: any) {
+    const dialogRef = this.dialog.open(SalidaDialog, {
+      width: '550px',
+      data: ticket,
+      autoFocus: false,
+      panelClass: 'dialog-rounded'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.confirmado) {
+        console.log('Ticket cerrado:', result);
+        // 🔹 Podés agregar llamada al backend aquí
+      }
+    });
   }
+  calcularMonto(ticket: any): number {
+  if (!ticket || !ticket.horaEntrada) return 0;
+
+  const ahora = ticket.horaSalida ? new Date(ticket.horaSalida) : new Date();
+  const entrada = new Date(ticket.horaEntrada);
+
+  // Diferencia en horas redondeada hacia arriba (mínimo 1h)
+  const diffHoras = Math.max(
+    1,
+    Math.ceil((ahora.getTime() - entrada.getTime()) / (1000 * 60 * 60))
+  );
+
+  // Tarifas por tipo de vehículo (puedes ajustarlas)
+  const TARIFAS = {
+    Auto: 150,
+    Moto: 80,
+    Camioneta: 200
+  };
+
+  const tarifa = TARIFAS.Auto;
+  return diffHoras * tarifa;
+}
 
 }

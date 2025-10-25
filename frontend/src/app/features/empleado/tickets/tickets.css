@@ -1,52 +1,50 @@
 /* ======== CONTENEDOR GENERAL ======== */
 .ticket-container {
-  padding: 2rem;
-  background-color: #f8fafc;
-  min-height: 100vh;
+  background-color: #f7f9fc;
+  padding: 2rem 2.5rem;
+  height: calc(100vh - 64px); /* Ajuste según toolbar superior */
+  overflow-y: auto;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
 }
 
-/* ======== CARD PRINCIPAL ======== */
+/* ======== CARD DE BÚSQUEDA ======== */
 .filter-card {
   background: #fff;
-  border-radius: 14px;
-  padding: 1.5rem 2rem 2rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.25s ease, transform 0.25s ease;
-}
-.filter-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  padding: 1.8rem 2rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  margin-bottom: 1.8rem;
 }
 
-/* ======== CABECERA ======== */
-.filter-card-header {
-  border-bottom: 1px solid #e5e7eb;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.8rem;
-}
-.filter-card-header h2 {
-  font-size: 1.3rem;
+.filter-card h2 {
+  font-size: 1.4rem;
   font-weight: 700;
   color: #0a2342;
-  margin: 0;
-}
-.filter-card-header p {
-  color: #6b7280;
-  font-size: 0.9rem;
-  margin-top: 0.3rem;
+  margin-bottom: 0.3rem;
 }
 
-/* ======== FILTROS ======== */
+.filter-card .subtitle {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin-bottom: 1.6rem;
+}
+
+
+/* ======== CONTENEDOR DE FILTROS ======== */
 .filters {
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
+  gap: 1.5rem;
   align-items: end;
-  gap: 2rem;
 }
+
 .filter-item {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
 }
+
 .filter-item label {
   font-weight: 600;
   color: #0a2342;
@@ -54,98 +52,180 @@
   margin-bottom: 0.4rem;
 }
 
-/* ======== CAMPOS ======== */
-mat-form-field,
-mat-select {
+/* Ajuste visual de inputs Angular Material */
+mat-form-field {
   width: 100%;
 }
-mat-form-field {
-  background: #fff;
-  border-radius: 10px;
-  --mdc-filled-text-field-container-color: #fff;
-  --mdc-filled-text-field-focus-active-indicator-color: #1565c0;
-  --mdc-filled-text-field-label-text-color: #0a2342;
-  --mdc-filled-text-field-input-text-color: #0a2342;
-}
+
 mat-icon[matPrefix] {
   color: #6b7280;
   margin-right: 0.4rem;
   margin-top: 0.1rem;
 }
-.mat-mdc-select-trigger {
-  height: 44px !important;
+
+
+/* ======== LISTA DE TICKETS ======== */
+.tickets-list {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 2rem;
 }
 
-/* ======== RESULTADOS ======== */
+/* ======== CARD DE TICKET ======== */
 .ticket-card {
-  background: #fff;
-  border-radius: 14px;
+  background: #ffffff;
+  border-radius: 10px;
   padding: 1.5rem 2rem;
-  margin-top: 1.2rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  transition: all 0.25s ease;
 }
+
 .ticket-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
-.ticket-header {
+
+/* ======== CONTENIDO PRINCIPAL ======== */
+.ticket-main {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+/* ======== INFO IZQUIERDA ======== */
+.ticket-info {
+  flex: 1;
+  min-width: 60%;
+}
+
+.ticket-title {
+  display: flex;
   align-items: center;
-  border-bottom: 1px solid #e5e7eb;
-  padding-bottom: 0.8rem;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   margin-bottom: 1rem;
 }
-.ticket-info h3 {
+
+.ticket-title h3 {
   margin: 0;
   font-size: 1.1rem;
+  font-weight: 700;
   color: #0a2342;
-  font-weight: 600;
 }
-.ticket-info .estado {
-  background: #0a2342;
+
+.estado {
+  background-color: #0a2342;
   color: #fff;
-  font-size: 0.8rem;
-  border-radius: 8px;
-  padding: 0.2rem 0.6rem;
-  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
   text-transform: uppercase;
 }
-.ticket-info .estado.PAGADO {
-  background: #1565c0;
+
+.estado.PAGADO {
+  background-color: #1565c0;
 }
-.ticket-info .estado.CANCELADO {
-  background: #e53935;
+
+.estado.CERRADO {
+  background-color: #6b7280;
 }
-.ticket-info .vehiculo {
-  border: 1px solid #ccc;
-  font-size: 0.8rem;
-  border-radius: 8px;
-  padding: 0.2rem 0.6rem;
-  margin-left: 0.5rem;
-}
-.ticket-details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 0.5rem 1rem;
-  color: #444;
-  font-size: 0.9rem;
-}
-.ticket-actions {
+
+.vehiculo {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
   display: flex;
-  justify-content: flex-end;
-  margin-top: 1.5rem;
+  align-items: center;
+  gap: 0.2rem;
+  color: #334155;
 }
+
+.ticket-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  color: #475569;
+  font-size: 0.9rem;
+  margin-bottom: 0.8rem;
+}
+
+.ticket-data mat-icon {
+  font-size: 1rem;
+  color: #475569;
+  vertical-align: middle;
+}
+
+.ticket-extra {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* ======== LADO DERECHO ======== */
+.ticket-side {
+  text-align: right;
+  min-width: 200px;
+}
+
+.monto-label {
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.monto-valor {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #001f3f;
+}
+
+/* ======== BOTÓN ======== */
+.ticket-side button {
+  background-color: #001f3f !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  transition: background 0.25s;
+}
+
+.ticket-side button:hover {
+  background-color: #002b63 !important;
+}
+
+/* ======== SIN RESULTADOS ======== */
 .results-card {
   background: #fff;
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 2rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  margin-top: 1.5rem;
   text-align: center;
   color: #6b7280;
   font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* ======== RESPONSIVE ======== */
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-main {
+    flex-direction: column;
+  }
+
+  .ticket-side {
+    width: 100%;
+    text-align: left;
+  }
+
+  .ticket-side button {
+    width: 100%;
+  }
 }
