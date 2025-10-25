@@ -2,7 +2,7 @@
 .ticket-container {
   background-color: #f7f9fc;
   padding: 2rem 2.5rem;
-  height: calc(100vh - 64px); /* Ajuste según toolbar superior */
+  height: calc(100vh - 64px);
   overflow-y: auto;
   box-sizing: border-box;
   scroll-behavior: smooth;
@@ -30,7 +30,6 @@
   margin-bottom: 1.6rem;
 }
 
-
 /* ======== CONTENEDOR DE FILTROS ======== */
 .filters {
   display: grid;
@@ -52,7 +51,6 @@
   margin-bottom: 0.4rem;
 }
 
-/* Ajuste visual de inputs Angular Material */
 mat-form-field {
   width: 100%;
 }
@@ -62,7 +60,6 @@ mat-icon[matPrefix] {
   margin-right: 0.4rem;
   margin-top: 0.1rem;
 }
-
 
 /* ======== LISTA DE TICKETS ======== */
 .tickets-list {
@@ -131,8 +128,12 @@ mat-icon[matPrefix] {
   background-color: #1565c0;
 }
 
-.estado.CERRADO {
+.estado.CANCELADO {
   background-color: #6b7280;
+}
+
+.estado.ACTIVO {
+  background-color: #10b951;
 }
 
 .vehiculo {
@@ -145,7 +146,14 @@ mat-icon[matPrefix] {
   gap: 0.2rem;
   color: #334155;
 }
-
+.vehiculo mat-icon {
+  font-size: 1.1rem;
+  height: 1.1rem;
+  width: 1.1rem;
+  vertical-align: middle;
+  margin-right: 0.2rem;
+  color: #0a2342;
+}
 .ticket-data {
   display: flex;
   flex-wrap: wrap;
@@ -185,7 +193,6 @@ mat-icon[matPrefix] {
   color: #001f3f;
 }
 
-/* ======== BOTÓN ======== */
 .ticket-side button {
   background-color: #001f3f !important;
   color: #fff !important;

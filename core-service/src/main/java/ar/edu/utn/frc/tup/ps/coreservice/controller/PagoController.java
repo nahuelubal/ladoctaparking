@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.controller;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.PagoCreacionDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.PagoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.entities.MetodoPago;
 import ar.edu.utn.frc.tup.ps.coreservice.services.PagoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,14 +17,14 @@ public class PagoController {
     private final PagoService pagoService;
 
     // 🔹 Crear un nuevo pago (genera el link de Mercado Pago si corresponde)
-    @PostMapping
+    @PostMapping("/post")
     public ResponseEntity<PagoDTO> crearPago(@RequestBody PagoCreacionDTO dto) {
         PagoDTO pago = pagoService.crearPago(dto);
         return ResponseEntity.ok(pago);
     }
 
     // 🔹 Marcar un pago como completado (cuando Mercado Pago redirige a éxito)
-    @PutMapping("/{pagoId}/completar")
+    @PutMapping("/completar/{pagoId}")
     public ResponseEntity<PagoDTO> completarPago(@PathVariable Long pagoId) {
         PagoDTO pago = pagoService.completarPago(pagoId);
         return ResponseEntity.ok(pago);
@@ -47,5 +48,9 @@ public class PagoController {
     @GetMapping("/ticket/{ticketId}")
     public ResponseEntity<List<PagoDTO>> obtenerPorTicket(@PathVariable Long ticketId) {
         return ResponseEntity.ok(pagoService.obtenerPagosPorTicket(ticketId));
+    }
+    @GetMapping("/metodospago")
+    public ResponseEntity<List<MetodoPago>> obtenerMetodosPago() {
+        return ResponseEntity.ok(pagoService.obtenerMetodosPago());
     }
 }

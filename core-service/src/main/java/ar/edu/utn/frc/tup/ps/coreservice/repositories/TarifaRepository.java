@@ -15,7 +15,6 @@ import java.util.Optional;
 public interface TarifaRepository extends JpaRepository<Tarifa, Long> {
 
     List<Tarifa> findByActivoTrue();
-
     @Query("""
         SELECT t FROM Tarifa t
         WHERE t.tipoVehiculo = :tipoVehiculo

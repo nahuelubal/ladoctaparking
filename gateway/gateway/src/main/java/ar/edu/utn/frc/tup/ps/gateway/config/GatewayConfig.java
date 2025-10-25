@@ -27,6 +27,12 @@ public class GatewayConfig {
                 .route("core-service-ticket", r -> r.path("/api/tickets/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
+                .route("core-service-pagos", r -> r.path("/api/pagos/**")
+                        .filters(f -> f.stripPrefix(0))
+                        .uri("http://core-service:8082"))
+                .route("core-service-tarifas", r -> r.path("/api/tarifas/**")
+                        .filters(f -> f.stripPrefix(0))
+                        .uri("http://core-service:8082"))
                 .build();
     }
     @Bean

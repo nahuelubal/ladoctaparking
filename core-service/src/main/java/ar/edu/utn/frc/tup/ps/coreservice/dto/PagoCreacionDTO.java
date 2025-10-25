@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.ps.coreservice.Dtos;
+package ar.edu.utn.frc.tup.ps.coreservice.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,5 +12,4 @@ import java.math.BigDecimal;
 public class PagoCreacionDTO {
     private Long ticketId;
     private Long metodoPagoId;
-    private BigDecimal monto;
 }

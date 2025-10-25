@@ -39,22 +39,27 @@
   </div>
 
   <div class="info-box">
-    <p *ngIf="metodoPago === 'efectivo'">
-      El conductor pagará en efectivo al empleado
-    </p>
+    @if (metodoPago === 'efectivo') {
+      <p>
+        El conductor pagará en efectivo al empleado
+      </p>
+    }
+    
 
-    <div *ngIf="metodoPago === 'mercadopago'" class="qr-section">
-      <div *ngIf="qrUrl; else loadingQr">
-        <img [src]="qrUrl" alt="QR Mercado Pago" class="qr-image" />
+    @if (metodoPago === 'mercadopago') {
+      <div class="qr-section">
+        @if (qrUrl) {
+          <img [src]="qrUrl" alt="QR Mercado Pago" class="qr-image" />
+        } @else {
+          <div class="qr-placeholder">
+            <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+          </div>
+        }
+        <p>Escanea para pagar o usa el alias:</p>
+        <p class="alias">parking.sistema.mp</p>
       </div>
-      <ng-template #loadingQr>
-        <div class="qr-placeholder">
-          <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
-        </div>
-      </ng-template>
-      <p>Escanea para pagar o usa el alias:</p>
-      <p class="alias">parking.sistema.mp</p>
-    </div>
+    }
+    
   </div>
 </mat-dialog-content>
 

@@ -12,14 +12,17 @@ export class PagoService {
   constructor(private http: HttpClient) {}
 
   crearPago(pago: any): Observable<any> {
-    return this.http.post<any>(this.baseUrl, pago);
+    return this.http.post<any>(this.baseUrl, pago, { withCredentials: true });
   }
 
   completarPago(id: number): Observable<any> {
-    return this.http.put<any>(`${this.baseUrl}/${id}/completar`, {});
+    return this.http.put<any>(`${this.baseUrl}/${id}/completar`, {}, { withCredentials: true });
   }
 
   obtenerPorTicket(ticketId: number): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/ticket/${ticketId}`);
+    return this.http.get<any[]>(`${this.baseUrl}/ticket/${ticketId}`, { withCredentials: true });
+  }
+  getMetodos(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/metodospago`, { withCredentials: true });
   }
 }

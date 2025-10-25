@@ -57,6 +57,6 @@ export class TicketService {
 
   /** 🔹 Registra la salida de un vehículo */
   registrarSalida(id: number): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/salida/${id}`, {}, { withCredentials: true });
+    return this.http.put<any>(`${this.apiUrl}/salida/${id}`, {}, { withCredentials: true });
   }
 }

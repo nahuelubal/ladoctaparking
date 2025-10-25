@@ -1,6 +1,7 @@
 <div class="ticket-container" [formGroup]="form">
+  <!-- FILTROS -->
   <div class="filter-card">
-    <h2>Buscar Tickets</h2>
+    <h2>Gestión de Tickets</h2>
     <p class="subtitle">Busca tickets por ID, código único o patente del vehículo</p>
 
     <div class="filters">
@@ -30,50 +31,68 @@
             <mat-option value="all">Todos</mat-option>
             <mat-option value="ACTIVO">Activos</mat-option>
             <mat-option value="PAGADO">Pagados</mat-option>
-            <mat-option value="CERRADO">Cerrados</mat-option>
+            <mat-option value="CANCELADO">Cancelados</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
     </div>
   </div>
 
-  <div class="tickets-list" *ngIf="filteredTickets.length > 0; else noResults">
-    <div class="ticket-card" *ngFor="let ticket of filteredTickets">
-      <div class="ticket-main">
-        <div class="ticket-info">
-          <div class="ticket-title">
-            <h3>{{ ticket.patente }}</h3>
-            <span class="estado" [ngClass]="ticket.estado">{{ ticket.estado }}</span>
-            <span class="vehiculo"><mat-icon>directions_car</mat-icon> {{ ticket.tipoVehiculo }}</span>
-          </div>
+  <!-- LISTA DE TICKETS -->
+  @if (filteredTickets.length > 0) {
+    <div class="tickets-list">
+      @for (ticket of filteredTickets; track ticket.id) {
+        <div class="ticket-card">
+          <div class="ticket-main">
+            <div class="ticket-info">
+              <div class="ticket-title">
+                <h3>{{ ticket.patente }}</h3>
+                <span class="estado" [ngClass]="ticket.estado">{{ ticket.estado }}</span>
+                <span class="vehiculo">
+                  <mat-icon>
+                    {{
+                      ticket.tipoVehiculo === 'Moto'
+                        ? 'two_wheeler'
+                        : ticket.tipoVehiculo === 'Camioneta'
+                        ? 'airport_shuttle'
+                        : 'directions_car'
+                    }}
+                  </mat-icon>
+                  {{ ticket.tipoVehiculo }}
+                </span>
+              </div>
 
-          <div class="ticket-data">
-            <div><strong>ID:</strong> {{ ticket.id }}</div>
-            <div><strong>Código:</strong> {{ ticket.codigoUnico }}</div>
-            <div><mat-icon>location_on</mat-icon> {{ ticket.espacioCodigo }}</div>
-            <div><mat-icon>schedule</mat-icon> {{ calcularDuracion(ticket.horaEntrada, ticket.horaSalida) }}</div>
-          </div>
+              <div class="ticket-data">
+                <div><strong>ID:</strong> {{ ticket.id }}</div>
+                <div><strong>Código:</strong> {{ ticket.codigoUnico }}</div>
+                <div><mat-icon>location_on</mat-icon> {{ ticket.espacioCodigo }}</div>
+                <div><mat-icon>schedule</mat-icon> {{ calcularDuracion(ticket.horaEntrada, ticket.horaSalida) }}</div>
+              </div>
 
-          <div class="ticket-extra">
-            <p>Entrada: {{ ticket.horaEntrada | date: 'dd/MM/yyyy, HH:mm:ss' }}</p>
-            @if (ticket.horaSalida) {
-              <p>Salida: {{ ticket.horaSalida | date: 'dd/MM/yyyy, HH:mm:ss' }}</p>
+              <div class="ticket-extra">
+                <p>Entrada: {{ ticket.horaEntrada | date: 'dd/MM/yyyy, HH:mm:ss' }}</p>
+                @if (ticket.horaSalida) {
+                  <p>Salida: {{ ticket.horaSalida | date: 'dd/MM/yyyy, HH:mm:ss' }}</p>
+                }
+              </div>
+            </div>
+
+            @if (ticket.estado === 'ACTIVO') {
+              <div class="ticket-side">
+                <p class="monto-label">Monto estimado</p>
+                <p class="monto-valor">${{ ticket.montoTotal || calcularMonto(ticket) }}</p>
+                <button mat-flat-button color="primary" (click)="abrirDialogSalida(ticket)">
+                  Procesar Salida
+                </button>
+              </div>
             }
           </div>
         </div>
-
-        <div class="ticket-side" *ngIf="ticket.estado === 'ACTIVO'">
-          <p class="monto-label">Monto estimado</p>
-          <p class="monto-valor">${{ ticket.montoTotal || calcularMonto(ticket) }}</p>
-          <button mat-flat-button color="primary" (click)="abrirDialogSalida(ticket)">Procesar Salida</button>
-        </div>
-      </div>
+      }
     </div>
-  </div>
-
-  <ng-template #noResults>
+  } @else {
     <div class="results-card">
       No se encontraron tickets con los criterios de búsqueda.
     </div>
-  </ng-template>
+  }
 </div>

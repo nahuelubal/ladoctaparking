@@ -1,7 +1,8 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services;
 
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.PagoCreacionDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.PagoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.entities.MetodoPago;
 import com.mercadopago.exceptions.MPException;
 
 import java.util.List;
@@ -33,5 +34,9 @@ public interface PagoService {
      * Obtener un pago por ID
      */
     Optional<PagoDTO> obtenerPagoPorId(Long id);
+    /**
+     * Obtener todos los metodos de pagos
+     */
+    List<MetodoPago>obtenerMetodosPago();
 }
 

@@ -1,7 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
 
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.PagoCreacionDTO;
-import ar.edu.utn.frc.tup.ps.coreservice.Dtos.PagoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.MetodoPagoRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.PagoRepository;
@@ -43,27 +43,26 @@ public class PagoServiceImpl implements PagoService {
 
         MetodoPago metodoPago = metodoPagoRepository.findById(dto.getMetodoPagoId())
                 .orElseThrow(() -> new RuntimeException("Método de pago no encontrado"));
-
+        if (ticket.getMontoTotal() == null) {
+            throw new RuntimeException("No se puede crear el pago sin monto.");
+        }
+        String qrUrl = null;
         Pago pago = new Pago();
         pago.setTicket(ticket);
         pago.setMetodoPago(metodoPago);
-        pago.setMonto(dto.getMonto() != null ? dto.getMonto() : ticket.getMontoTotal());
-        pago.setFechaPago(LocalDateTime.now());
-        pago.setEstado(EstadoPago.PENDIENTE);
-
+        pago.setMonto(ticket.getMontoTotal());
+        if ("Efectivo".equalsIgnoreCase(metodoPago.getNombre())) {
+            pago.setEstado(EstadoPago.COMPLETADO);
+            pago.setFechaPago(LocalDateTime.now());
+        } else if ("Mercado Pago".equalsIgnoreCase(metodoPago.getNombre())) {
+            qrUrl = generarLinkMercadoPago(pago);
+            pago.setEstado(EstadoPago.PENDIENTE);
+        }
         pago = pagoRepository.save(pago);
 
-        String qrUrl = null;
-
-        if ("Mercado Pago".equalsIgnoreCase(metodoPago.getNombre())) {
-            qrUrl = generarLinkMercadoPago(pago);
-        }
-
-        PagoDTO dtoResponse = modelMapper.map(pago, PagoDTO.class);
-        dtoResponse.setMetodoPagoNombre(metodoPago.getNombre());
-        dtoResponse.setQrUrl(qrUrl);
-
-        return dtoResponse;
+        PagoDTO pagoDTOResponse = mapToDto(pago);
+        pagoDTOResponse.setQrUrl(qrUrl);
+        return pagoDTOResponse;
     }
 
     @Override
@@ -74,8 +73,8 @@ public class PagoServiceImpl implements PagoService {
         pago.setEstado(EstadoPago.COMPLETADO);
         pago.setFechaPago(LocalDateTime.now());
 
-        pagoRepository.save(pago);
-        return modelMapper.map(pago, PagoDTO.class);
+        Pago saved = pagoRepository.save(pago);
+        return mapToDto(saved);
     }
 
     @Override
@@ -110,6 +109,12 @@ public class PagoServiceImpl implements PagoService {
                 });
     }
 
+    @Override
+    public List<MetodoPago> obtenerMetodosPago() {
+        return metodoPagoRepository.findAll()
+                .stream().toList();
+    }
+
     private String generarLinkMercadoPago(Pago pago) {
         try {
             PreferenceClient client = new PreferenceClient();
@@ -131,6 +136,7 @@ public class PagoServiceImpl implements PagoService {
                     .items(List.of(item))
                     .backUrls(backUrls)
                     .autoReturn("approved")
+                    .externalReference(String.valueOf(pago.getId()))
                     .build();
 
             // 👇 El método devuelve un Preference, no PreferenceResponse
@@ -143,6 +149,16 @@ public class PagoServiceImpl implements PagoService {
         }
     }
 
+    private PagoDTO mapToDto(Pago pago) {
+        PagoDTO dto = new PagoDTO();
+        dto.setId(pago.getId());
+        dto.setTicketId(pago.getTicket() != null ? pago.getTicket().getId() : null);
+        dto.setMetodoPagoNombre(pago.getMetodoPago() != null ? pago.getMetodoPago().getNombre() : null);
+        dto.setMonto(pago.getMonto());
+        dto.setFechaPago(pago.getFechaPago());
+        dto.setEstado(pago.getEstado() != null ? pago.getEstado().name() : null);
+        return dto;
+    }
 
 }
 

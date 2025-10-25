@@ -66,6 +66,9 @@ public class TicketServiceImpl implements TicketService {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
+        if (ticket.getEstado() == EstadoTicket.PAGADO) {
+            throw new RuntimeException("El ticket ya fue abonado.");
+        }
         if (ticket.getHoraSalida() != null) {
             throw new RuntimeException("Ticket ya registrado como salida");
         }
@@ -74,8 +77,20 @@ public class TicketServiceImpl implements TicketService {
 
         Tarifa tarifa = ticket.getTarifaUsada();
         if (tarifa != null) {
-            long horas = Duration.between(ticket.getHoraEntrada(), ticket.getHoraSalida()).toHours();
-            BigDecimal monto = tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horas));
+            long minutos = Duration.between(ticket.getHoraEntrada(), ticket.getHoraSalida()).toMinutes();
+
+            long horasCompletas = minutos / 60;
+            long minutosRestantes = minutos % 60;
+
+            if (minutosRestantes > 10) {
+                horasCompletas++;
+            }
+
+            if (horasCompletas == 0) {
+                horasCompletas = 1;
+            }
+
+            BigDecimal monto = tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horasCompletas));
             ticket.setMontoTotal(monto);
         }
 

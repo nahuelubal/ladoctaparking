@@ -6,12 +6,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
 
 
 import java.util.List;
@@ -29,7 +24,7 @@ public class TicketController {
         return ResponseEntity.ok(ticketService.registrarEntrada(dto));
     }
 
-    @PostMapping("/salida/{id}")
+    @PutMapping("/salida/{id}")
     public ResponseEntity<TicketEntradaDto> registrarSalida(@PathVariable Long id) {
         return ResponseEntity.ok(ticketService.registrarSalida(id));
     }

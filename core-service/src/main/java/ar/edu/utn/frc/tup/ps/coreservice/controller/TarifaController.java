@@ -20,7 +20,7 @@ public class TarifaController {
         this.tarifaService = tarifaService;
     }
 
-    @GetMapping
+    @GetMapping("/todas")
     public ResponseEntity<List<Tarifa>> getAll() {
         return ResponseEntity.ok(tarifaService.getAll());
     }

@@ -11,18 +11,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { TicketService } from '../../../core/services/ticket.service';
 import { PagoService } from '../../../core/services/pago.service';
 import { SalidaDialog } from '../salida-dialog/salida-dialog';
-
-export interface Ticket {
-  id: number;
-  codigoUnico: string;
-  patente: string;
-  tipoVehiculo: string;
-  espacioCodigo: string;
-  horaEntrada: string;
-  horaSalida?: string;
-  montoTotal?: number;
-  estado: 'ACTIVO' | 'PAGADO' | 'CANCELADO';
-}
+import { TarifaService } from '../../../core/services/tarifa.service';
 
 @Component({
   selector: 'app-ticket-buscar',
@@ -44,29 +33,34 @@ export interface Ticket {
 })
 export class TicketBuscarComponent implements OnInit {
   form!: FormGroup;
-  tickets: Ticket[] = [];
-  filteredTickets: Ticket[] = [];
+  tickets: any[] = [];
+  filteredTickets: any[] = [];
+  tarifas: any[] = [];
 
   constructor(
     private fb: FormBuilder,
     private ticketService: TicketService,
-    private pagoService: PagoService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private tarifaService : TarifaService
   ) {}
 
   ngOnInit() {
-  this.form = this.fb.group({
-    searchType: ['id'],
-    searchTerm: [''],
-    status: ['all']
-  });
+    this.form = this.fb.group({
+      searchType: ['id'],
+      searchTerm: [''],
+      status: ['all']
+    });
 
-  this.cargarTickets();
+    this.cargarTickets();
 
-  this.form.valueChanges.subscribe(() => {
-    this.filtrarTickets();
+    this.form.valueChanges.subscribe(() => {
+      this.filtrarTickets();
+    });
+    this.tarifaService.getTarifas().subscribe({
+    next: (t) => this.tarifas = t,
+    error: (e) => console.error('Error al obtener tarifas activas', e)
   });
-}
+  }
 
   cargarTickets() {
     this.ticketService.getAllTickets().subscribe({
@@ -79,50 +73,43 @@ export class TicketBuscarComponent implements OnInit {
   }
 
   filtrarTickets() {
-  const { searchType, searchTerm, status } = this.form.value;
-  const term = searchTerm.trim();
+    const { searchType, searchTerm, status } = this.form.value;
+    const term = searchTerm.trim();
 
-  if (term) {
-    if (searchType === 'id') {
-      this.ticketService.buscarPorId(Number(term)).subscribe({
-        next: (ticket) => this.filteredTickets = ticket ? [ticket] : [],
-        error: () => this.filteredTickets = []
-      });
-    } else if (searchType === 'codigo') {
-      this.ticketService.buscarPorCodigo(term).subscribe({
-        next: (ticket) => this.filteredTickets = ticket ? [ticket] : [],
-        error: () => this.filteredTickets = []
-      });
-    } else if (searchType === 'patente') {
-      this.ticketService.buscarPorPatente(term).subscribe({
-        next: (tickets) => this.filteredTickets = tickets ?? [],
-        error: () => this.filteredTickets = []
-      });
+    if (term) {
+      if (searchType === 'id') {
+        this.ticketService.buscarPorId(Number(term)).subscribe({
+          next: (ticket) => (this.filteredTickets = ticket ? [ticket] : []),
+          error: () => (this.filteredTickets = [])
+        });
+      } else if (searchType === 'codigo') {
+        this.ticketService.buscarPorCodigo(term).subscribe({
+          next: (ticket) => (this.filteredTickets = ticket ? [ticket] : []),
+          error: () => (this.filteredTickets = [])
+        });
+      } else if (searchType === 'patente') {
+        this.ticketService.buscarPorPatente(term).subscribe({
+          next: (tickets) => (this.filteredTickets = tickets ?? []),
+          error: () => (this.filteredTickets = [])
+        });
+      }
+      return;
     }
-    return;
-  }
 
-  // 🔹 Filtros por estado
-  switch (status) {
-    case 'all':
-      this.ticketService.getAllTickets().subscribe(data => this.filteredTickets = data);
-      break;
-    case 'ACTIVO':
-      this.ticketService.getActivos().subscribe(data => this.filteredTickets = data);
-      break;
-    case 'PAGADO':
-      this.ticketService.getPagados().subscribe(data => this.filteredTickets = data);
-      break;
-    case 'CANCELADO':
-      this.ticketService.getCancelados().subscribe(data => this.filteredTickets = data);
-      break;
+    switch (status) {
+      case 'all':
+        this.ticketService.getAllTickets().subscribe((data) => (this.filteredTickets = data));
+        break;
+      case 'ACTIVO':
+        this.ticketService.getActivos().subscribe((data) => (this.filteredTickets = data));
+        break;
+      case 'PAGADO':
+        this.ticketService.getPagados().subscribe((data) => (this.filteredTickets = data));
+        break;
+      case 'CANCELADO':
+        this.ticketService.getCancelados().subscribe((data) => (this.filteredTickets = data));
+        break;
     }
-  }
-  calcularDuracion(entrada: string, salida?: string): string {
-  const start = new Date(entrada);
-  const end = salida ? new Date(salida) : new Date();
-  const horas = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60));
-  return `${horas}h`;
   }
 
   abrirDialogSalida(ticket: any) {
@@ -133,34 +120,43 @@ export class TicketBuscarComponent implements OnInit {
       panelClass: 'dialog-rounded'
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe((result) => {
       if (result?.confirmado) {
-        console.log('Ticket cerrado:', result);
-        // 🔹 Podés agregar llamada al backend aquí
+        this.cargarTickets();
       }
     });
   }
+
+  /** ✅ Calcula duración en horas redondeadas */
+  calcularDuracion(entrada: string, salida?: string): string {
+    const start = new Date(entrada);
+    const end = salida ? new Date(salida) : new Date();
+    const horas = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60));
+    return `${horas}h`;
+  }
+
   calcularMonto(ticket: any): number {
-  if (!ticket || !ticket.horaEntrada) return 0;
+  if (!ticket || !ticket.horaEntrada || !ticket.tipoVehiculo) return 0;
 
-  const ahora = ticket.horaSalida ? new Date(ticket.horaSalida) : new Date();
   const entrada = new Date(ticket.horaEntrada);
-
-  // Diferencia en horas redondeada hacia arriba (mínimo 1h)
+  const salida = new Date(ticket.horaSalida ?? new Date());
   const diffHoras = Math.max(
     1,
-    Math.ceil((ahora.getTime() - entrada.getTime()) / (1000 * 60 * 60))
+    Math.ceil((salida.getTime() - entrada.getTime()) / (1000 * 60 * 60))
   );
 
-  // Tarifas por tipo de vehículo (puedes ajustarlas)
-  const TARIFAS = {
-    Auto: 150,
-    Moto: 80,
-    Camioneta: 200
-  };
+  const tipoNombre =
+    typeof ticket.tipoVehiculo === 'string'
+      ? ticket.tipoVehiculo.toLowerCase()
+      : ticket.tipoVehiculo?.nombre?.toLowerCase() ?? '';
 
-  const tarifa = TARIFAS.Auto;
-  return diffHoras * tarifa;
+  const tarifa = this.tarifas.find(
+    (t) => t?.tipoVehiculo?.nombre?.toLowerCase() === tipoNombre
+  );
+
+  
+  const monto = diffHoras * tarifa.montoPorHora;
+
+  return monto;
 }
-
 }
