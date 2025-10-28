@@ -133,3 +133,4 @@ INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
 INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
     ('C1','LIBRE',3), ('C2','LIBRE',3), ('C3','LIBRE',3), ('C4','LIBRE',3), ('C5','LIBRE',3),
     ('C6','LIBRE',3), ('C7','LIBRE',3), ('C8','LIBRE',3), ('C9','LIBRE',3), ('C10','LIBRE',3);
+ALTER TABLE tickets ADD COLUMN usuario_id BIGINT NULL;

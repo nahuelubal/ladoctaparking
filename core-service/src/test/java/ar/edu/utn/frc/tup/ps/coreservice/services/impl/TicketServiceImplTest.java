@@ -1,10 +1,11 @@
-package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
+package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 
+import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,8 +26,9 @@ class TicketServiceImplTest {
     private TarifaRepository tarifaRepository;
     private EspacioRepository espacioRepository;
     private VehiculoRepository vehiculoRepository;
-    private ModelMapper modelMapper;
     private TipoVehiculoRepository tipoVehiculoRepository;
+    private UserServiceClient userServiceClient; // 👈 nuevo mock
+    private EmailService emailService; // 👈 nuevo mock
 
     private TicketServiceImpl ticketService;
 
@@ -37,13 +39,19 @@ class TicketServiceImplTest {
         espacioRepository = mock(EspacioRepository.class);
         vehiculoRepository = mock(VehiculoRepository.class);
         tipoVehiculoRepository = mock(TipoVehiculoRepository.class);
+        userServiceClient = mock(UserServiceClient.class); // nuevo
+        emailService = mock(EmailService.class); // nuevo
 
         ticketService = new TicketServiceImpl(
-                ticketRepository, tarifaRepository, espacioRepository,
-                vehiculoRepository, tipoVehiculoRepository
+                ticketRepository,
+                tarifaRepository,
+                espacioRepository,
+                vehiculoRepository,
+                tipoVehiculoRepository,
+                userServiceClient,
+                emailService // 👈 agregados
         );
     }
-
     // -------------------- ENTRADA --------------------
     @Test
     void registrarEntrada_espacioLibre_guardarTicket() {
@@ -134,7 +142,7 @@ class TicketServiceImplTest {
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> ticketService.registrarSalida(1L));
 
-        assertEquals("Ticket ya registrado como salida", ex.getMessage());
+        assertEquals("El ticket ya fue abonado.", ex.getMessage());
     }
 
     // -------------------- LISTADOS --------------------

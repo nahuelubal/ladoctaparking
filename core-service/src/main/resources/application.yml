@@ -8,6 +8,17 @@ spring:
     password: pass_core
     driver-class-name: com.mysql.cj.jdbc.Driver
 
+  mail:
+    host: live.smtp.mailtrap.io       # Host del SMTP de Mailtrap
+    port: 2525
+    username: 6d48a4f134fa41          # Tu usuario de Mailtrap
+    password: 70aa9a3a0fa1f0          # Tu contraseña de Mailtrap
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.transport.protocol: smtp
+      mail.debug: true
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -18,14 +29,13 @@ spring:
     init:
       mode: always
       continue-on-error: true
+
   jackson:
     time-zone: America/Argentina/Buenos_Aires
 
 mercadopago:
   access-token: TEST-APP_USR-1667432894641088-102218-1c0eb0e8075ce014d4e8722f85cfdfad-2941945189
   public-key: TEST-APP_USR-b9454225-a5ab-49f6-9c78-206650af6546
-
-
 
 server:
   port: 8082

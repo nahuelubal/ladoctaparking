@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
+package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Tarifa;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.TarifaRepository;

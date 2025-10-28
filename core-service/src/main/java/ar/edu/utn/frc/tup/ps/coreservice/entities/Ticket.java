@@ -46,4 +46,6 @@ public class Ticket {
 
     @Enumerated(EnumType.STRING)
     private EstadoTicket estado = EstadoTicket.ACTIVO;
+    @Column(name = "usuario_id")
+    private Long usuarioId;
 }

@@ -1,11 +1,11 @@
-package ar.edu.utn.frc.tup.ps.coreservice.services.Impl;
-
+package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
+import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,24 +27,27 @@ public class TicketServiceImpl implements TicketService {
     private final EspacioRepository espacioRepository;
     private final VehiculoRepository vehiculoRepository;
     private final TipoVehiculoRepository tipoVehiculoRepository;
+    private final UserServiceClient userServiceClient;
+    private final EmailService emailService;
 
     @Override
     public TicketEntradaDto registrarEntrada(TicketCreateDTO dto) {
-
+        // 1️⃣ Validar tipo de vehículo
         TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(dto.getTipoVehiculoId())
                 .orElseThrow(() -> new RuntimeException("Tipo de vehículo no encontrado"));
 
+        // 2️⃣ Buscar un espacio libre
         Espacio espacioLibre = espacioRepository.findFirstByTipoVehiculoAndEstado(
-                tipoVehiculo,
-                Espacio.EstadoEspacio.LIBRE
+                tipoVehiculo, Espacio.EstadoEspacio.LIBRE
         ).orElseThrow(() -> new RuntimeException("No hay espacios disponibles para este tipo de vehículo"));
+
+        // 3️⃣ Obtener la tarifa activa
         Tarifa tarifaActiva = tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipoVehiculo)
                 .orElseThrow(() -> new RuntimeException("No hay tarifa activa para este tipo de vehículo"));
 
-        String codigo = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-
+        // 4️⃣ Crear el ticket
         Ticket ticket = new Ticket();
-        ticket.setCodigoUnico(codigo);
+        ticket.setCodigoUnico(UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         ticket.setPatente(dto.getPatente());
         ticket.setTipoVehiculo(tipoVehiculo);
         ticket.setEspacio(espacioLibre);
@@ -52,20 +55,60 @@ public class TicketServiceImpl implements TicketService {
         ticket.setEstado(EstadoTicket.ACTIVO);
         ticket.setTarifaUsada(tarifaActiva);
 
+        // 5️⃣ Nuevo campo: asociar usuario si viene desde DTO
+        ticket.setUsuarioId(dto.getUsuarioId());
 
+        // 6️⃣ Marcar espacio como ocupado
         espacioLibre.setEstado(Espacio.EstadoEspacio.OCUPADO);
         espacioRepository.save(espacioLibre);
 
+        // 7️⃣ Guardar ticket
         Ticket saved = ticketRepository.save(ticket);
 
+        // 8️⃣ Si hay usuario, obtener sus datos desde user-service y enviar correo
+        if (saved.getUsuarioId() != null) {
+            var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
+            if (usuario != null && usuario.getEmail() != null) {
+                String body = String.format("""
+                Hola %s,
+
+                Se registró tu ingreso al estacionamiento.
+
+                🪪 Código de ticket: %s
+                🚗 Vehículo: %s
+                📍 Espacio: %s
+                🕒 Hora de entrada: %s
+
+                ¡Gracias por usar LaDoctaParking!
+                """,
+                        usuario.getNombre(),
+                        saved.getCodigoUnico(),
+                        saved.getTipoVehiculo().getNombre(),
+                        saved.getEspacio().getCodigo(),
+                        saved.getHoraEntrada()
+                );
+
+                emailService.sendEmail(
+                        usuario.getEmail(),
+                        "Ingreso registrado - LaDoctaParking",
+                        body
+                );
+            }
+        }
+
+        // 9️⃣ Devolver DTO
         return convertToDto(saved);
     }
 
+
+
     @Override
     public TicketEntradaDto registrarSalida(Long ticketId) {
+        // 1️⃣ Buscar ticket existente
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
+        // 2️⃣ Validar estados
         if (ticket.getEstado() == EstadoTicket.PAGADO) {
             throw new RuntimeException("El ticket ya fue abonado.");
         }
@@ -73,8 +116,10 @@ public class TicketServiceImpl implements TicketService {
             throw new RuntimeException("Ticket ya registrado como salida");
         }
 
-        ticket.setHoraSalida(LocalDateTime.now());
+        // 3️⃣ Registrar hora de salida
+        ticket.setHoraSalida(LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires")));
 
+        // 4️⃣ Calcular monto según la tarifa usada
         Tarifa tarifa = ticket.getTarifaUsada();
         if (tarifa != null) {
             long minutos = Duration.between(ticket.getHoraEntrada(), ticket.getHoraSalida()).toMinutes();
@@ -82,25 +127,54 @@ public class TicketServiceImpl implements TicketService {
             long horasCompletas = minutos / 60;
             long minutosRestantes = minutos % 60;
 
-            if (minutosRestantes > 10) {
-                horasCompletas++;
-            }
-
-            if (horasCompletas == 0) {
-                horasCompletas = 1;
-            }
+            if (minutosRestantes > 10) horasCompletas++;
+            if (horasCompletas == 0) horasCompletas = 1;
 
             BigDecimal monto = tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horasCompletas));
             ticket.setMontoTotal(monto);
         }
 
+        // 5️⃣ Cambiar estado del ticket
         ticket.setEstado(EstadoTicket.PAGADO);
 
+        // 6️⃣ Liberar el espacio
         Espacio espacio = ticket.getEspacio();
         espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
         espacioRepository.save(espacio);
 
+        // 7️⃣ Guardar ticket actualizado
         Ticket saved = ticketRepository.save(ticket);
+
+        // 8️⃣ Si hay usuario asociado, enviar correo de salida
+        if (saved.getUsuarioId() != null) {
+            var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
+            if (usuario != null && usuario.getEmail() != null) {
+                String body = String.format("""
+                Hola %s,
+
+                Tu salida ha sido registrada correctamente.
+
+                🪪 Código de ticket: %s
+                💰 Monto total: $%.2f
+                🕒 Hora de salida: %s
+
+                ¡Gracias por estacionar con nosotros!
+                """,
+                        usuario.getNombre(),
+                        saved.getCodigoUnico(),
+                        saved.getMontoTotal(),
+                        saved.getHoraSalida()
+                );
+
+                emailService.sendEmail(
+                        usuario.getEmail(),
+                        "Salida registrada - LaDoctaParking",
+                        body
+                );
+            }
+        }
+
+        // 9️⃣ Devolver DTO
         return convertToDto(saved);
     }
 
@@ -189,6 +263,7 @@ public class TicketServiceImpl implements TicketService {
         if (t.getTarifaUsada() != null) {
             dto.setMontoPorHora(t.getTarifaUsada().getMontoPorHora());
         }
+        dto.setUsuarioId(t.getUsuarioId());
 
         return dto;
     }
