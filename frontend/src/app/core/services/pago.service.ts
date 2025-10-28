@@ -12,7 +12,7 @@ export class PagoService {
   constructor(private http: HttpClient) {}
 
   crearPago(pago: any): Observable<any> {
-    return this.http.post<any>(this.baseUrl, pago, { withCredentials: true });
+    return this.http.post<any>(`${this.baseUrl}/post`, pago, { withCredentials: true });
   }
 
   completarPago(id: number): Observable<any> {

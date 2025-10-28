@@ -15,17 +15,23 @@ import com.mercadopago.client.preference.PreferenceRequest;
 
 import com.mercadopago.exceptions.MPApiException;
 import com.mercadopago.exceptions.MPException;
+import com.mercadopago.resources.preference.Preference;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PagoServiceImpl implements PagoService {
 
     private final PagoRepository pagoRepository;
@@ -37,6 +43,7 @@ public class PagoServiceImpl implements PagoService {
     private String mpAccessToken;
 
     @Override
+    @Transactional
     public PagoDTO crearPago(PagoCreacionDTO dto) {
         Ticket ticket = ticketRepository.findById(dto.getTicketId())
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
@@ -51,29 +58,40 @@ public class PagoServiceImpl implements PagoService {
         pago.setTicket(ticket);
         pago.setMetodoPago(metodoPago);
         pago.setMonto(ticket.getMontoTotal());
+        pago.setFechaPago(LocalDateTime.now());
         if ("Efectivo".equalsIgnoreCase(metodoPago.getNombre())) {
             pago.setEstado(EstadoPago.COMPLETADO);
-            pago.setFechaPago(LocalDateTime.now());
-        } else if ("Mercado Pago".equalsIgnoreCase(metodoPago.getNombre())) {
-            qrUrl = generarLinkMercadoPago(pago);
-            pago.setEstado(EstadoPago.PENDIENTE);
-        }
-        pago = pagoRepository.save(pago);
+            pago = pagoRepository.save(pago);
 
+            ticket.setEstado(EstadoTicket.PAGADO);
+            ticketRepository.save(ticket);
+        } else if ("Mercado Pago".equalsIgnoreCase(metodoPago.getNombre())) {
+            pago.setEstado(EstadoPago.PENDIENTE);
+            pago = pagoRepository.save(pago);
+            try {
+                qrUrl = generarLinkMercadoPago(pago);
+            } catch (Exception e) {
+                throw new RuntimeException("Error generando link de Mercado Pago: " + e.getMessage(), e);
+            }
+        }
         PagoDTO pagoDTOResponse = mapToDto(pago);
         pagoDTOResponse.setQrUrl(qrUrl);
         return pagoDTOResponse;
     }
 
     @Override
+    @Transactional
     public PagoDTO completarPago(Long pagoId) {
         Pago pago = pagoRepository.findById(pagoId)
                 .orElseThrow(() -> new RuntimeException("Pago no encontrado"));
 
         pago.setEstado(EstadoPago.COMPLETADO);
-        pago.setFechaPago(LocalDateTime.now());
-
         Pago saved = pagoRepository.save(pago);
+
+        Ticket ticket = pago.getTicket();
+        ticket.setEstado(EstadoTicket.PAGADO);
+        ticketRepository.save(ticket);
+
         return mapToDto(saved);
     }
 
@@ -117,19 +135,24 @@ public class PagoServiceImpl implements PagoService {
 
     private String generarLinkMercadoPago(Pago pago) {
         try {
+            log.info("🟢 Generando preferencia de Mercado Pago para Ticket #" + pago.getTicket().getCodigoUnico());
+            log.info("💰 Monto: " + pago.getMonto());
+
             PreferenceClient client = new PreferenceClient();
+
+            BigDecimal unitPrice = pago.getMonto().setScale(2, RoundingMode.HALF_UP);
 
             PreferenceItemRequest item = PreferenceItemRequest.builder()
                     .title("Pago Ticket #" + pago.getTicket().getCodigoUnico())
                     .quantity(1)
-                    .unitPrice(pago.getMonto())
+                    .unitPrice(unitPrice)
                     .currencyId("ARS")
                     .build();
 
             PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
-                    .success("http://localhost:4200/pago-exitoso")
-                    .failure("http://localhost:4200/pago-fallido")
-                    .pending("http://localhost:4200/pago-pendiente")
+                    .success("https://webhook.site/928ec0ef-1489-4e9f-a601-4ce5bbe70e48")
+                    .failure("https://webhook.site/928ec0ef-1489-4e9f-a601-4ce5bbe70e48")
+                    .pending("https://webhook.site/928ec0ef-1489-4e9f-a601-4ce5bbe70e48")
                     .build();
 
             PreferenceRequest request = PreferenceRequest.builder()
@@ -139,15 +162,34 @@ public class PagoServiceImpl implements PagoService {
                     .externalReference(String.valueOf(pago.getId()))
                     .build();
 
-            // 👇 El método devuelve un Preference, no PreferenceResponse
-            com.mercadopago.resources.preference.Preference preference = client.create(request);
+            // Log completo del request antes de enviarlo
+            log.info("📦 Request enviado a Mercado Pago:");
+            log.info("  • items: " + item);
+            log.info("  • backUrls: " + backUrls);
+            log.info("  • externalReference: " + pago.getId());
 
-            return preference.getInitPoint(); // URL del Checkout Pro
+            Preference preference = client.create(request);
+            log.info("✅ Preferencia creada correctamente. InitPoint: " + preference.getInitPoint());
 
-        } catch (MPException | MPApiException e) {
-            throw new RuntimeException("Error generando link de Mercado Pago", e);
+            return preference.getInitPoint();
+
+        } catch (MPApiException e) {
+            int status = e.getApiResponse() != null ? e.getApiResponse().getStatusCode() : -1;
+            String body = e.getApiResponse() != null ? e.getApiResponse().getContent() : "<sin cuerpo>";
+
+            log.info("❌ MercadoPago API Error ------------------------------");
+            log.info("HTTP Status: " + status);
+            log.info("Respuesta completa:");
+            log.info(body);
+            log.info("------------------------------------------------------");
+
+            throw new RuntimeException("Error generando link de Mercado Pago: " + body, e);
+        } catch (MPException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error generando link de Mercado Pago (MPException)", e);
         }
     }
+
 
     private PagoDTO mapToDto(Pago pago) {
         PagoDTO dto = new PagoDTO();

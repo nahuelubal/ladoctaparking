@@ -9,6 +9,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -103,6 +104,7 @@ public class TicketServiceImpl implements TicketService {
 
 
     @Override
+    @Transactional
     public TicketEntradaDto registrarSalida(Long ticketId) {
         // 1️⃣ Buscar ticket existente
         Ticket ticket = ticketRepository.findById(ticketId)
@@ -116,20 +118,14 @@ public class TicketServiceImpl implements TicketService {
             throw new RuntimeException("Ticket ya registrado como salida");
         }
 
-        // 3️⃣ Registrar hora de salida
-        ticket.setHoraSalida(LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires")));
+        ticket.setHoraSalida(LocalDateTime.now((ZoneId.of("America/Argentina/Buenos_Aires"))));
 
         // 4️⃣ Calcular monto según la tarifa usada
         Tarifa tarifa = ticket.getTarifaUsada();
         if (tarifa != null) {
             long minutos = Duration.between(ticket.getHoraEntrada(), ticket.getHoraSalida()).toMinutes();
 
-            long horasCompletas = minutos / 60;
-            long minutosRestantes = minutos % 60;
-
-            if (minutosRestantes > 10) horasCompletas++;
-            if (horasCompletas == 0) horasCompletas = 1;
-
+            long horasCompletas = Math.max(1, (minutos + 59) / 60); // redondeo
             BigDecimal monto = tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horasCompletas));
             ticket.setMontoTotal(monto);
         }
@@ -137,13 +133,15 @@ public class TicketServiceImpl implements TicketService {
         // 5️⃣ Cambiar estado del ticket
         ticket.setEstado(EstadoTicket.PAGADO);
 
+        ticket.setEstado(EstadoTicket.PENDIENTE_PAGO);
+
         // 6️⃣ Liberar el espacio
         Espacio espacio = ticket.getEspacio();
         espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
         espacioRepository.save(espacio);
 
         // 7️⃣ Guardar ticket actualizado
-        Ticket saved = ticketRepository.save(ticket);
+        Ticket saved = ticketRepository.saveAndFlush(ticket);
 
         // 8️⃣ Si hay usuario asociado, enviar correo de salida
         if (saved.getUsuarioId() != null) {
@@ -175,8 +173,11 @@ public class TicketServiceImpl implements TicketService {
         }
 
         // 9️⃣ Devolver DTO
+        // ✅ Forzar persistencia inmediata para que el monto se vea reflejado
+
         return convertToDto(saved);
     }
+
 
 
 

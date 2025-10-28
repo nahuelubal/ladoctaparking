@@ -8,62 +8,68 @@
     <div class="row"><span>Patente:</span> <strong>{{ data.patente }}</strong></div>
     <div class="row"><span>Espacio:</span> <strong>{{ data.espacioCodigo }}</strong></div>
     <div class="row"><span>Entrada:</span> {{ data.horaEntrada | date: 'dd/MM/yyyy, HH:mm:ss' }}</div>
-    <div class="row"><span>Salida:</span> {{ data.horaSalida | date: 'dd/MM/yyyy, HH:mm:ss' }}</div>
-    <div class="row"><span>Tiempo:</span> {{ calcularDuracion(data.horaEntrada, data.horaSalida) }}</div>
-    <div class="row"><span>Tarifa/hora:</span> $150</div>
+    <div class="row">
+      <span>Salida:</span>
+      <span>{{ data.horaSalida ? data.horaSalida : horaSalidaPreview | date: 'dd/MM/yyyy, HH:mm:ss' }}</span>
+    </div>
+    <div class="row">
+      <span>Tiempo:</span> {{ calcularDuracion(data.horaEntrada, data.horaSalida ? data.horaSalida : horaSalidaPreview) }}
+    </div>
+    <div class="row">
+      <span>Tarifa/hora:</span> ${{ tarifaActual?.montoPorHora || 0 }}
+    </div>
 
     <div class="total">
       <span><strong>TOTAL:</strong></span>
-      <strong class="monto">${{ calcularMonto() }}</strong>
+      <strong class="monto">${{ calcularMonto(data) }}</strong>
     </div>
   </div>
 
   <h3 class="metodo-label">Método de Pago</h3>
   <div class="metodo-container">
-    <button
-      [class.active]="metodoPago === 'efectivo'"
-      (click)="cambiarMetodo('efectivo')"
-      class="metodo-btn"
-    >
-      <mat-icon>attach_money</mat-icon>
-      Efectivo
+    <button [class.active]="metodoPago === 'efectivo'" (click)="cambiarMetodo('Efectivo')" class="metodo-btn">
+      <mat-icon>attach_money</mat-icon> Efectivo
     </button>
-    <button
-      [class.active]="metodoPago === 'mercadopago'"
-      (click)="cambiarMetodo('mercadopago')"
-      class="metodo-btn"
-    >
-      <mat-icon>credit_card</mat-icon>
-      Mercado Pago
+
+    <button [class.active]="metodoPago === 'mercadopago'" (click)="cambiarMetodo('Mercado Pago')" class="metodo-btn">
+      <mat-icon>credit_card</mat-icon> Mercado Pago
     </button>
   </div>
 
   <div class="info-box">
     @if (metodoPago === 'efectivo') {
-      <p>
-        El conductor pagará en efectivo al empleado
-      </p>
+      <p>💵 El conductor abonará en efectivo y se cerrará el ticket.</p>
     }
-    
 
     @if (metodoPago === 'mercadopago') {
       <div class="qr-section">
-        @if (qrUrl) {
-          <img [src]="qrUrl" alt="QR Mercado Pago" class="qr-image" />
-        } @else {
+        @if (cargandoQR) {
           <div class="qr-placeholder">
             <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
           </div>
+          <p>Generando enlace de pago...</p>
+        } @else if (qrUrl) {
+          <p>✅ Enlace generado. Si no se abrió automáticamente, podés abrirlo manualmente:</p>
+          <a [href]="qrUrl" target="_blank" class="alias-link">
+            👉 Abrir en Mercado Pago
+          </a>
+          <p>Una vez que el cliente confirme el pago, presioná <strong>“Marcar como pagado”</strong>.</p>
+        } @else {
+          <p>Presioná “Generar enlace de pago” para iniciar el proceso con Mercado Pago.</p>
         }
-        <p>Escanea para pagar o usa el alias:</p>
-        <p class="alias">parking.sistema.mp</p>
       </div>
     }
-    
   </div>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end" class="dialog-actions">
   <button mat-flat-button class="btn-cancelar" (click)="cancelar()">Cancelar</button>
-  <button mat-flat-button class="btn-confirmar" (click)="confirmar()">Confirmar y Cerrar Ticket</button>
+
+  <button mat-flat-button class="btn-confirmar" (click)="onPrimaryAction()">
+    {{
+      metodoPago === 'mercadopago'
+        ? (qrUrl ? 'Marcar como Pagado' : 'Generar Enlace de Pago')
+        : 'Confirmar y Cerrar Ticket'
+    }}
+  </button>
 </mat-dialog-actions>

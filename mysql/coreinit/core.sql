@@ -41,7 +41,7 @@ CREATE TABLE tickets (
     hora_entrada DATETIME NOT NULL,
     hora_salida DATETIME,
     monto_total DECIMAL(10,2),
-    estado ENUM('ACTIVO', 'PAGADO', 'CANCELADO') DEFAULT 'ACTIVO',
+    estado ENUM('ACTIVO', 'PAGADO', 'CANCELADO','PENDIENTE_PAGO') DEFAULT 'ACTIVO',
     FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
     FOREIGN KEY (espacio_id) REFERENCES espacios(id),
     FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
