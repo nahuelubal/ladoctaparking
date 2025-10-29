@@ -36,6 +36,9 @@ public class GatewayConfig {
                 .route("core-service-notificaciones", r -> r.path("/api/notificaciones/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
+                .route("core-service-espacios", r -> r.path("/api/v1/espacios/**")
+                        .filters(f -> f.stripPrefix(0))
+                        .uri("http://core-service:8082"))
 
                 .build();
     }

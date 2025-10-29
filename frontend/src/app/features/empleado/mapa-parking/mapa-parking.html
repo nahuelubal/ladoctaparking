@@ -1,1 +1,47 @@
-<p>mapa-parking works!</p>
+<mat-card class="mat-elevation-z4 p-4">
+  <div class="header">
+    <h2 class="title">Mapa de espacios</h2>
+    <button mat-stroked-button (click)="cargar()" [disabled]="loading()">Actualizar</button>
+  </div>
+
+  <!-- Leyenda simple -->
+  <div class="legend">
+    <div class="legend-item"><span class="dot libre"></span> Libres: {{ totalLibres() }}</div>
+    <div class="legend-item"><span class="dot ocupado"></span> Ocupados: {{ totalOcupados() }}</div>
+    <div class="legend-item"><span class="dot reservado"></span> Reservados: {{ totalReservados() }}</div>
+    <div class="legend-item" *ngIf="totalMantenimiento() > 0">
+      <span class="dot mantenimiento"></span> Mantenimiento: {{ totalMantenimiento() }}
+    </div>
+    <div class="legend-item total">Total: {{ total() }}</div>
+  </div>
+
+  <!-- Filtros básicos -->
+  <div class="filters">
+    <button mat-button [class.active]="filtro() === 'TODOS'" (click)="setFiltro('TODOS')">Todos</button>
+    <button mat-button [class.active]="filtro() === 'LIBRE'" (click)="setFiltro('LIBRE')">Libres</button>
+    <button mat-button [class.active]="filtro() === 'OCUPADO'" (click)="setFiltro('OCUPADO')">Ocupados</button>
+    <button mat-button [class.active]="filtro() === 'RESERVADO'" (click)="setFiltro('RESERVADO')">Reservados</button>
+    <button mat-button [class.active]="filtro() === 'MANTENIMIENTO'" (click)="setFiltro('MANTENIMIENTO')">Mantenimiento</button>
+  </div>
+
+  <!-- Grilla simple con scroll -->
+  <div class="grid-container" [class.loading]="loading()">
+    <ng-container *ngIf="!loading(); else skeleton">
+      <div class="slot"
+           *ngFor="let e of visibles()"
+           matTooltip="{{ estadoLabel(e) }}"
+           matTooltipPosition="above">
+        <div class="slot-code">{{ e.codigo }}</div>
+        <div [class]="estadoClass(e)">{{ e.estado }}</div>
+      </div>
+
+      <div *ngIf="visibles().length === 0" class="empty">
+        <mat-icon>info</mat-icon> No hay espacios para el filtro seleccionado.
+      </div>
+    </ng-container>
+
+    <ng-template #skeleton>
+      <div class="slot skeleton" *ngFor="let i of [].constructor(12)"></div>
+    </ng-template>
+  </div>
+</mat-card>

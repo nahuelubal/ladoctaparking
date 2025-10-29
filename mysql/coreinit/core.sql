@@ -110,29 +110,36 @@ VALUES
     ('Efectivo'),
     ('Mercado Pago');
 -- ESPACIOS PARA AUTOS
+-- ESPACIOS PARA AUTOS
+-- ESPACIOS PARA AUTOS
 INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-    ('A1','LIBRE',1), ('A2','LIBRE',1), ('A3','LIBRE',1), ('A4','LIBRE',1), ('A5','LIBRE',1),
-    ('A6','LIBRE',1), ('A7','LIBRE',1), ('A8','LIBRE',1), ('A9','LIBRE',1), ('A10','LIBRE',1),
-    ('A11','LIBRE',1), ('A12','LIBRE',1), ('A13','LIBRE',1), ('A14','LIBRE',1), ('A15','LIBRE',1),
-    ('A16','LIBRE',1), ('A17','LIBRE',1), ('A18','LIBRE',1), ('A19','LIBRE',1), ('A20','LIBRE',1),
-    ('A21','LIBRE',1), ('A22','LIBRE',1), ('A23','LIBRE',1), ('A24','LIBRE',1), ('A25','LIBRE',1),
-    ('A26','LIBRE',1), ('A27','LIBRE',1), ('A28','LIBRE',1), ('A29','LIBRE',1), ('A30','LIBRE',1),
-    ('A31','LIBRE',1), ('A32','LIBRE',1), ('A33','LIBRE',1), ('A34','LIBRE',1), ('A35','LIBRE',1),
-    ('A36','LIBRE',1), ('A37','LIBRE',1), ('A38','LIBRE',1), ('A39','LIBRE',1), ('A40','LIBRE',1),
-    ('A41','LIBRE',1), ('A42','LIBRE',1), ('A43','LIBRE',1), ('A44','LIBRE',1), ('A45','LIBRE',1),
-    ('A46','LIBRE',1), ('A47','LIBRE',1), ('A48','LIBRE',1), ('A49','LIBRE',1), ('A50','LIBRE',1);
+                                                            ('A1','OCUPADO',1), ('A2','OCUPADO',1),
+                                                            ('A3','RESERVADO',1), ('A4','RESERVADO',1),
+                                                            ('A5','LIBRE',1), ('A6','LIBRE',1), ('A7','LIBRE',1), ('A8','LIBRE',1), ('A9','LIBRE',1),
+                                                            ('A10','MANTENIMIENTO',1), ('A11','MANTENIMIENTO',1),
+                                                            ('A12','LIBRE',1), ('A13','LIBRE',1), ('A14','LIBRE',1), ('A15','LIBRE',1),
+                                                            ('A16','OCUPADO',1), ('A17','OCUPADO',1), ('A18','LIBRE',1), ('A19','LIBRE',1), ('A20','LIBRE',1),
+                                                            ('A21','RESERVADO',1), ('A22','LIBRE',1), ('A23','LIBRE',1), ('A24','LIBRE',1), ('A25','LIBRE',1),
+                                                            ('A26','LIBRE',1), ('A27','LIBRE',1), ('A28','LIBRE',1), ('A29','LIBRE',1), ('A30','LIBRE',1),
+                                                            ('A31','LIBRE',1), ('A32','LIBRE',1), ('A33','LIBRE',1), ('A34','LIBRE',1), ('A35','LIBRE',1),
+                                                            ('A36','LIBRE',1), ('A37','LIBRE',1), ('A38','LIBRE',1), ('A39','LIBRE',1), ('A40','LIBRE',1),
+                                                            ('A41','LIBRE',1), ('A42','LIBRE',1), ('A43','LIBRE',1), ('A44','LIBRE',1), ('A45','LIBRE',1),
+                                                            ('A46','LIBRE',1), ('A47','LIBRE',1), ('A48','LIBRE',1), ('A49','LIBRE',1), ('A50','LIBRE',1);
 
 -- ESPACIOS PARA MOTOS
 INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-    ('M1','LIBRE',2), ('M2','LIBRE',2), ('M3','LIBRE',2), ('M4','LIBRE',2), ('M5','LIBRE',2),
-    ('M6','LIBRE',2), ('M7','LIBRE',2), ('M8','LIBRE',2), ('M9','LIBRE',2), ('M10','LIBRE',2),
-    ('M11','LIBRE',2), ('M12','LIBRE',2), ('M13','LIBRE',2), ('M14','LIBRE',2), ('M15','LIBRE',2),
-    ('M16','LIBRE',2), ('M17','LIBRE',2), ('M18','LIBRE',2), ('M19','LIBRE',2), ('M20','LIBRE',2);
+                                                            ('M1','LIBRE',2), ('M2','OCUPADO',2), ('M3','OCUPADO',2),
+                                                            ('M4','RESERVADO',2), ('M5','LIBRE',2),
+                                                            ('M6','LIBRE',2), ('M7','LIBRE',2), ('M8','LIBRE',2), ('M9','LIBRE',2), ('M10','LIBRE',2),
+                                                            ('M11','LIBRE',2), ('M12','LIBRE',2), ('M13','LIBRE',2), ('M14','LIBRE',2), ('M15','LIBRE',2),
+                                                            ('M16','MANTENIMIENTO',2), ('M17','LIBRE',2), ('M18','LIBRE',2), ('M19','LIBRE',2), ('M20','LIBRE',2);
 
 -- ESPACIOS PARA CAMIONETAS
 INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-    ('C1','LIBRE',3), ('C2','LIBRE',3), ('C3','LIBRE',3), ('C4','LIBRE',3), ('C5','LIBRE',3),
-    ('C6','LIBRE',3), ('C7','LIBRE',3), ('C8','LIBRE',3), ('C9','LIBRE',3), ('C10','LIBRE',3);
+                                                            ('C1','OCUPADO',3), ('C2','LIBRE',3), ('C3','RESERVADO',3),
+                                                            ('C4','LIBRE',3), ('C5','LIBRE',3),
+                                                            ('C6','LIBRE',3), ('C7','LIBRE',3), ('C8','LIBRE',3), ('C9','LIBRE',3), ('C10','LIBRE',3);
+
 ALTER TABLE tickets ADD COLUMN usuario_id BIGINT NULL;
 CREATE TABLE IF NOT EXISTS notificaciones (
                                               id BIGINT PRIMARY KEY AUTO_INCREMENT,
