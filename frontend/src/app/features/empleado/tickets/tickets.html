@@ -32,6 +32,7 @@
             <mat-option value="ACTIVO">Activos</mat-option>
             <mat-option value="PAGADO">Pagados</mat-option>
             <mat-option value="CANCELADO">Cancelados</mat-option>
+            <mat-option value="PENDIENTE_PAGO">Pendientes de Pago</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
@@ -77,12 +78,17 @@
               </div>
             </div>
 
-            @if (ticket.estado === 'ACTIVO') {
+            @if (ticket.estado === 'ACTIVO' || ticket.estado === 'PENDIENTE_PAGO') {
               <div class="ticket-side">
                 <p class="monto-label">Monto estimado</p>
                 <p class="monto-valor">${{ ticket.montoTotal || calcularMonto(ticket) }}</p>
+
                 <button mat-flat-button color="primary" (click)="abrirDialogSalida(ticket)">
-                  Procesar Salida
+                  {{
+                    ticket.estado === 'ACTIVO'
+                      ? 'Procesar Salida'
+                      : 'Finalizar Pago'
+                  }}
                 </button>
               </div>
             }

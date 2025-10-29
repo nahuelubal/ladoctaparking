@@ -109,6 +109,9 @@ export class TicketBuscarComponent implements OnInit {
       case 'CANCELADO':
         this.ticketService.getCancelados().subscribe((data) => (this.filteredTickets = data));
         break;
+      case 'PENDIENTE_PAGO':
+        this.ticketService.getPendientesPago().subscribe((data) => (this.filteredTickets = data));
+        break;
     }
   }
 

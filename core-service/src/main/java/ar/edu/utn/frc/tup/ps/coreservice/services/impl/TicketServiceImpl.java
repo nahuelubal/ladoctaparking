@@ -124,15 +124,12 @@ public class TicketServiceImpl implements TicketService {
         Tarifa tarifa = ticket.getTarifaUsada();
         if (tarifa != null) {
             long minutos = Duration.between(ticket.getHoraEntrada(), ticket.getHoraSalida()).toMinutes();
-
             long horasCompletas = Math.max(1, (minutos + 59) / 60); // redondeo
             BigDecimal monto = tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horasCompletas));
             ticket.setMontoTotal(monto);
         }
 
         // 5️⃣ Cambiar estado del ticket
-        ticket.setEstado(EstadoTicket.PAGADO);
-
         ticket.setEstado(EstadoTicket.PENDIENTE_PAGO);
 
         // 6️⃣ Liberar el espacio
@@ -173,7 +170,6 @@ public class TicketServiceImpl implements TicketService {
         }
 
         // 9️⃣ Devolver DTO
-        // ✅ Forzar persistencia inmediata para que el monto se vea reflejado
 
         return convertToDto(saved);
     }

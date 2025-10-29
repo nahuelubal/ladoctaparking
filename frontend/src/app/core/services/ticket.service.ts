@@ -12,22 +12,26 @@ export class TicketService {
 
   /** 🔹 Obtiene todos los tickets */
   getAllTickets(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/filtrar-todos`, { withCredentials: true });
+    return this.http.get<any[]>(`${this.apiUrl}/filtrar/todos`, { withCredentials: true });
   }
 
   /** 🔹 Obtiene tickets activos */
   getActivos(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/filtrar-activos`, { withCredentials: true });
+    return this.http.get<any[]>(`${this.apiUrl}/filtrar/activos`, { withCredentials: true });
   }
 
   /** 🔹 Obtiene tickets pagados */
   getPagados(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/filtrar-pagados`, { withCredentials: true });
+    return this.http.get<any[]>(`${this.apiUrl}/filtrar/pagados`, { withCredentials: true });
   }
 
   /** 🔹 Obtiene tickets cancelados */
   getCancelados(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/filtrar-cancelados`, { withCredentials: true });
+    return this.http.get<any[]>(`${this.apiUrl}/filtrar/cancelados`, { withCredentials: true });
+  }
+  /** 🔹 Obtiene tickets pendientes de pago */
+  getPendientesPago(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/filtrar/pendientes`, { withCredentials: true });
   }
 
   /** 🔹 Busca ticket por ID numérico */

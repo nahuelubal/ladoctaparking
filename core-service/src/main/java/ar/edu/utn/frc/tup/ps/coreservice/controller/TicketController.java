@@ -24,7 +24,7 @@ public class TicketController {
     }
 
     // SALIDA (debe ser POST, no PUT)
-    @PostMapping("/salida/{id}")
+    @PutMapping("/salida/{id}")
     public ResponseEntity<TicketEntradaDto> registrarSalida(@PathVariable Long id) {
         return ResponseEntity.ok(ticketService.registrarSalida(id));
     }
