@@ -1,5 +1,4 @@
 package ar.edu.utn.frc.tup.ps.gateway.config;
-
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
@@ -13,17 +12,20 @@ import java.util.List;
 
 @Configuration
 public class GatewayConfig {
+
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                // Rutas hacia user-service - clientes
+
+                // 🔹 Rutas hacia user-service - usuarios y auth
                 .route("user-service-users", r -> r.path("/api/users/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://user-service:8081"))
-                // Rutas hacia autenticación
                 .route("user-service-auth", r -> r.path("/api/auth/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://user-service:8081"))
+
+                // 🔹 Core-service (tickets, pagos, tarifas, notificaciones, espacios, abonos)
                 .route("core-service-ticket", r -> r.path("/api/tickets/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
@@ -40,8 +42,14 @@ public class GatewayConfig {
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
 
+                // 🔹 ✅ NUEVA RUTA - Abonos mensuales
+                .route("core-service-abonos", r -> r.path("/api/v1/abonos/**")
+                        .filters(f -> f.stripPrefix(0))
+                        .uri("http://core-service:8082"))
+
                 .build();
     }
+
     @Bean
     public CorsWebFilter corsWebFilter() {
         CorsConfiguration config = new CorsConfiguration();
