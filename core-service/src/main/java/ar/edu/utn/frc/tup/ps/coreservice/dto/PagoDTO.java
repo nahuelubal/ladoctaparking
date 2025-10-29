@@ -18,4 +18,6 @@ public class PagoDTO {
     private LocalDateTime fechaPago;
     private String estado;
     private String qrUrl;
+    private String qrBase64;
+    private String alias;
 }

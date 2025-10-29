@@ -13,8 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,6 +32,7 @@ public class TicketServiceImpl implements TicketService {
     private final TipoVehiculoRepository tipoVehiculoRepository;
     private final UserServiceClient userServiceClient;
     private final EmailService emailService;
+    private final PagoRepository pagoRepository;
 
     @Override
     public TicketEntradaDto registrarEntrada(TicketCreateDTO dto) {
@@ -114,6 +117,9 @@ public class TicketServiceImpl implements TicketService {
         if (ticket.getEstado() == EstadoTicket.PAGADO) {
             throw new RuntimeException("El ticket ya fue abonado.");
         }
+        if (ticket.getEstado() == EstadoTicket.PENDIENTE_PAGO) {
+            return convertToDto(ticket);
+        }
         if (ticket.getHoraSalida() != null) {
             throw new RuntimeException("Ticket ya registrado como salida");
         }
@@ -174,13 +180,42 @@ public class TicketServiceImpl implements TicketService {
         return convertToDto(saved);
     }
 
+    @Override
+    public TicketEntradaDto cancelarTicket(Long ticketId) {
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
+        if (ticket.getEstado() == EstadoTicket.PAGADO) {
+            throw new RuntimeException("No se puede cancelar un ticket ya pagado.");
+        }
+
+        // Cancelar pagos pendientes asociados
+        List<Pago> pagosPendientes = pagoRepository.findByTicketIdAndEstado(ticketId, EstadoPago.PENDIENTE);
+        pagosPendientes.forEach(p -> p.setEstado(EstadoPago.FALLIDO));
+        if (!pagosPendientes.isEmpty()) {
+            pagoRepository.saveAll(pagosPendientes);
+        }
+
+        // Liberar espacio si correspondía
+        Espacio espacio = ticket.getEspacio();
+        if (espacio != null) {
+            espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
+            espacioRepository.save(espacio);
+        }
+
+        ticket.setEstado(EstadoTicket.CANCELADO);
+        ticketRepository.save(ticket);
+        return convertToDto(ticket);
+    }
 
 
     @Override
-    public Optional<TicketEntradaDto> buscarPorCodigo(String codigoUnico) {
-        return ticketRepository.findByCodigoUnico(codigoUnico)
-                .map(this::convertToDto);
+    public List<TicketEntradaDto> buscarPorCodigo(String codigoUnico) {
+        return ticketRepository.findAll().stream()
+                .filter(t -> t.getCodigoUnico() != null &&
+                        t.getCodigoUnico().toLowerCase().startsWith(codigoUnico.toLowerCase()))
+                .map(this::convertToDto)
+                .toList();
     }
 
 
@@ -241,12 +276,47 @@ public class TicketServiceImpl implements TicketService {
                 .map(this::convertToDto)
                 .toList();
     }
+
+    @Override
+    public List<TicketEntradaDto> filtrarPendientePago() {
+        return ticketRepository.findByEstado(EstadoTicket.PENDIENTE_PAGO).stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> getTodosOrdenados(boolean soloHoy) {
+        List<Ticket> tickets;
+        if (soloHoy) {
+            LocalDate hoy = LocalDate.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+            LocalDateTime desde = hoy.atStartOfDay();
+            LocalDateTime hasta = hoy.plusDays(1).atStartOfDay();
+            tickets = ticketRepository.findBetweenDates(desde, hasta);
+        } else {
+            tickets = ticketRepository.findAll();
+        }
+
+        // Orden: ACTIVO primero, luego por fecha más cercana a ahora (desc)
+        LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+        tickets.sort(Comparator
+                .comparing((Ticket t) -> t.getEstado() != EstadoTicket.ACTIVO)
+                .thenComparing(t -> {
+                    LocalDateTime ref = t.getHoraSalida() != null ? t.getHoraSalida() : t.getHoraEntrada();
+                    return ref == null ? Duration.ofDays(9999) : Duration.between(ref, ahora).abs();
+                })
+        );
+        return tickets.stream().map(this::convertToDto).toList();
+    }
+
+
     private TicketEntradaDto convertToDto(Ticket t) {
         TicketEntradaDto dto = new TicketEntradaDto();
         dto.setId(t.getId());
         dto.setCodigoUnico(t.getCodigoUnico());
         dto.setPatente(t.getPatente());
         dto.setHoraEntrada(t.getHoraEntrada());
+        dto.setHoraSalida(t.getHoraSalida());
+        dto.setMontoTotal(t.getMontoTotal());
         dto.setEstado(t.getEstado() != null ? t.getEstado().name() : null);
 
         if (t.getTipoVehiculo() != null) {

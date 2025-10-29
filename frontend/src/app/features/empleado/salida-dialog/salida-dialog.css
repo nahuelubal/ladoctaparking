@@ -261,3 +261,30 @@
     align-items: stretch;
   }
 }
+.btn-group {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.btn-generar {
+  background-color: #007bff !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.55rem 1.6rem;
+  border: none !important;
+  box-shadow: 0 2px 6px rgba(0, 123, 255, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-generar:hover {
+  background-color: #0056d2 !important;
+  transform: translateY(-1px);
+}
+
+.btn-generar:disabled {
+  background-color: #a6c8ff !important;
+  color: #f5f7fa !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}

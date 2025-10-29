@@ -30,6 +30,8 @@ class TicketServiceImplTest {
     private UserServiceClient userServiceClient; // 👈 nuevo mock
     private EmailService emailService; // 👈 nuevo mock
 
+    private PagoRepository pagoRepository;
+
     private TicketServiceImpl ticketService;
 
     @BeforeEach
@@ -41,6 +43,7 @@ class TicketServiceImplTest {
         tipoVehiculoRepository = mock(TipoVehiculoRepository.class);
         userServiceClient = mock(UserServiceClient.class); // nuevo
         emailService = mock(EmailService.class); // nuevo
+        pagoRepository = mock(PagoRepository.class); // nuevo
 
         ticketService = new TicketServiceImpl(
                 ticketRepository,
@@ -49,7 +52,8 @@ class TicketServiceImplTest {
                 vehiculoRepository,
                 tipoVehiculoRepository,
                 userServiceClient,
-                emailService // 👈 agregados
+                emailService,
+                pagoRepository // 👈 agregados
         );
     }
     // -------------------- ENTRADA --------------------
@@ -155,17 +159,17 @@ class TicketServiceImplTest {
 
         when(ticketRepository.findByCodigoUnico("ABC123")).thenReturn(Optional.of(ticket));
 
-        Optional<TicketEntradaDto> result = ticketService.buscarPorCodigo("ABC123");
+        List<TicketEntradaDto> result = ticketService.buscarPorCodigo("ABC123");
 
-        assertTrue(result.isPresent());
-        assertEquals("ABC123", result.get().getCodigoUnico());
+        assertFalse(result.isEmpty());
+        assertEquals("ABC123", result.get(0).getCodigoUnico());
     }
 
     @Test
     void buscarPorCodigo_noExiste_retornaVacio() {
         when(ticketRepository.findByCodigoUnico("XYZ999")).thenReturn(Optional.empty());
 
-        Optional<TicketEntradaDto> result = ticketService.buscarPorCodigo("XYZ999");
+        List<TicketEntradaDto> result = ticketService.buscarPorCodigo("XYZ999");
         assertTrue(result.isEmpty());
     }
 

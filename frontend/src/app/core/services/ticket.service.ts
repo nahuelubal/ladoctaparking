@@ -11,8 +11,8 @@ export class TicketService {
   constructor(private http: HttpClient) {}
 
   /** 🔹 Obtiene todos los tickets */
-  getAllTickets(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/filtrar/todos`, { withCredentials: true });
+  getAllTickets(hoy: boolean = true): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/filtrar/fecha-todos?hoy=${hoy}`, { withCredentials: true });
   }
 
   /** 🔹 Obtiene tickets activos */
@@ -41,12 +41,12 @@ export class TicketService {
 
   /** 🔹 Busca ticket por código único (UUID) */
   buscarPorCodigo(codigo: string): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/codigo/${codigo}`, { withCredentials: true });
+    return this.http.get<any[]>(`${this.apiUrl}/codigo/${codigo}`, { withCredentials: true });
   }
 
   /** 🔹 Busca ticket por patente */
   buscarPorPatente(patente: string): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/patente/${patente}`, { withCredentials: true });
+    return this.http.get<any[]>(`${this.apiUrl}/patente/${patente}`, { withCredentials: true });
   }
 
   /** 🔹 Obtiene la lista de tipos de vehículos */
@@ -62,5 +62,10 @@ export class TicketService {
   /** 🔹 Registra la salida de un vehículo */
   registrarSalida(id: number): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/salida/${id}`, {}, { withCredentials: true });
+  }
+   /** 🔹 Cancela un ticket */
+  cancelar(id: number): Observable<any> {
+    // Endpoint: PUT /api/tickets/cancelar/{id}
+    return this.http.put<any>(`${this.apiUrl}/cancelar/${id}`, {}, { withCredentials: true });
   }
 }

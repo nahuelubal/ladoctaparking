@@ -178,8 +178,11 @@ mat-icon[matPrefix] {
 .ticket-side {
   text-align: right;
   min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
 }
-
 .monto-label {
   color: #6b7280;
   font-size: 0.85rem;
@@ -235,4 +238,21 @@ mat-icon[matPrefix] {
   .ticket-side button {
     width: 100%;
   }
+}
+input[type="text"], input[type="search"] {
+  text-transform: uppercase; /* 🔹 visual */
+}
+.btn-cancelar-ticket {
+  border: 1px solid #dc2626 !important;
+  color: #dc2626 !important;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.45rem 1.2rem;
+  transition: all 0.2s ease;
+  background: transparent;
+}
+
+.btn-cancelar-ticket:hover {
+  background-color: rgba(220, 38, 38, 0.08) !important;
+  transform: translateY(-1px);
 }

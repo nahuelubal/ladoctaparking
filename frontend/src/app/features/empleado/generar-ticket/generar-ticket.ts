@@ -54,7 +54,7 @@ export class GenerarTicketComponent implements OnInit {
     this.cargando = true;
 
     const data = {
-      patente: this.form.value.patente,
+      patente: this.form.value.patente.toUpperCase(),
       tipoVehiculoId: this.form.value.tipoVehiculo
     };
     this.ticketService.registrarEntrada(data).subscribe({

@@ -28,13 +28,23 @@ public class TicketController {
     public ResponseEntity<TicketEntradaDto> registrarSalida(@PathVariable Long id) {
         return ResponseEntity.ok(ticketService.registrarSalida(id));
     }
+    // Cancelar ticket
+    @PutMapping("/cancelar/{id}")
+    public ResponseEntity<TicketEntradaDto> cancelarTicket(@PathVariable Long id) {
+        return ResponseEntity.ok(ticketService.cancelarTicket(id));
+    }
+
+
 
     // Buscar por código
-    @GetMapping("/{codigo}")
+    @GetMapping("/codigo/{codigo}")
     public ResponseEntity<?> buscarPorCodigo(@PathVariable String codigo) {
-        return ticketService.buscarPorCodigo(codigo)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        var resultados = ticketService.buscarPorCodigo(codigo);
+
+        if (resultados.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(resultados);
     }
 
     // Buscar por patente
@@ -45,9 +55,7 @@ public class TicketController {
         if (resultados.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-
-
-        return ResponseEntity.ok(resultados.get(0));
+        return ResponseEntity.ok(resultados);
     }
 
 
@@ -60,6 +68,12 @@ public class TicketController {
     }
 
     // FILTROS
+    @GetMapping("/filtrar/fecha-todos")
+    public ResponseEntity<List<TicketEntradaDto>> getTodos(
+            @RequestParam(defaultValue = "true") boolean hoy
+    ) {
+        return ResponseEntity.ok(ticketService.getTodosOrdenados(hoy));
+    }
     @GetMapping("/filtrar/todos")
     public ResponseEntity<List<TicketEntradaDto>> filtrarTodos() {
         return ResponseEntity.ok(ticketService.filtrarTodos());
@@ -78,6 +92,11 @@ public class TicketController {
     @GetMapping("/filtrar/cancelados")
     public ResponseEntity<List<TicketEntradaDto>> filtrarCancelados() {
         return ResponseEntity.ok(ticketService.filtrarCancelados());
+    }
+
+    @GetMapping("/filtrar/pendientes")
+    public ResponseEntity<List<TicketEntradaDto>> getPendientesPago() {
+        return ResponseEntity.ok(ticketService.filtrarPendientePago());
     }
 
     // Tipos de vehículo

@@ -20,7 +20,13 @@
         <label>Término de búsqueda</label>
         <mat-form-field appearance="outline">
           <mat-icon matPrefix>search</mat-icon>
-          <input matInput placeholder="Buscar..." formControlName="searchTerm" />
+          <input
+            matInput
+            placeholder="Buscar..."
+            formControlName="searchTerm"
+            style="text-transform: uppercase"
+            (input)="form.get('searchTerm')?.setValue($event.target.value.toUpperCase(), { emitEvent: true })"
+          />
         </mat-form-field>
       </div>
 
@@ -84,12 +90,14 @@
                 <p class="monto-valor">${{ ticket.montoTotal || calcularMonto(ticket) }}</p>
 
                 <button mat-flat-button color="primary" (click)="abrirDialogSalida(ticket)">
-                  {{
-                    ticket.estado === 'ACTIVO'
-                      ? 'Procesar Salida'
-                      : 'Finalizar Pago'
-                  }}
+                  {{ ticket.estado === 'ACTIVO' ? 'Procesar Salida' : 'Finalizar Pago' }}
                 </button>
+
+                @if (ticket.estado === 'ACTIVO') {
+                  <button mat-stroked-button color="warn" class="btn-cancelar-ticket" (click)="cancelarTicket(ticket)">
+                    <mat-icon>cancel</mat-icon> Cancelar Ticket
+                  </button>
+                }
               </div>
             }
           </div>

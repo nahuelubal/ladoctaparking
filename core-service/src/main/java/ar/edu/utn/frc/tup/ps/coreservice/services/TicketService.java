@@ -10,7 +10,9 @@ import java.util.Optional;
 public interface TicketService {
     TicketEntradaDto registrarEntrada(TicketCreateDTO dto);
     TicketEntradaDto registrarSalida(Long ticketId);
-    Optional<TicketEntradaDto> buscarPorCodigo(String codigoUnico);
+    TicketEntradaDto cancelarTicket(Long ticketId);
+
+    List<TicketEntradaDto> buscarPorCodigo(String codigoUnico);
     List<TipoVehiculoDTO> obtenerTiposVehiculos();
 
     // 🔹 Nuevos métodos agregados:
@@ -21,6 +23,8 @@ public interface TicketService {
     List<TicketEntradaDto> filtrarActivos();    // solo activos
     List<TicketEntradaDto> filtrarPagados();    // solo pagados
     List<TicketEntradaDto> filtrarCancelados(); // solo cancelados
+    List<TicketEntradaDto> filtrarPendientePago();
+    List<TicketEntradaDto> getTodosOrdenados(boolean soloHoy);
 }
 
 

@@ -21,6 +21,8 @@ public class TicketEntradaDto {
     private String estado;
     private BigDecimal montoPorHora;
     private Long usuarioId;
+    private LocalDateTime horaSalida;
+    private BigDecimal montoTotal;
 }
 
 

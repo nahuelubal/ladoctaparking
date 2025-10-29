@@ -80,7 +80,7 @@ class TicketControllerTest {
         TicketEntradaDto ticketDTO = new TicketEntradaDto();
         ticketDTO.setCodigoUnico("ABC123");
 
-        when(ticketService.buscarPorCodigo("ABC123")).thenReturn(Optional.of(ticketDTO));
+        when(ticketService.buscarPorCodigo("ABC123")).thenReturn(List.of(ticketDTO));
 
         mockMvc.perform(get("/api/tickets/ABC123"))
                 .andExpect(status().isOk())
@@ -89,7 +89,7 @@ class TicketControllerTest {
 
     @Test
     void buscarPorCodigo_ticketNoEncontrado() throws Exception {
-        when(ticketService.buscarPorCodigo("XYZ999")).thenReturn(Optional.empty());
+        when(ticketService.buscarPorCodigo("XYZ999")).thenReturn(List.of());
 
         mockMvc.perform(get("/api/tickets/XYZ999"))
                 .andExpect(status().isNotFound());

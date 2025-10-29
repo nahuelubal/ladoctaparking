@@ -6,6 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PagoService } from '../../../core/services/pago.service';
 import { TicketService } from '../../../core/services/ticket.service';
 import { TarifaService } from '../../../core/services/tarifa.service';
+import { of } from 'rxjs';
 
 @Component({
   selector: 'app-procesar-salida-dialog',
@@ -17,6 +18,8 @@ export class SalidaDialog implements OnInit {
 
   metodoPago: string = 'efectivo';
   qrUrl: string | null = null;
+  qrBase64: string | null = null;
+  alias: string | null = null;
   cargandoQR = false;
   pagoId: number | null = null;
 
@@ -34,7 +37,7 @@ export class SalidaDialog implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Obtener tarifas
+    // 🔹 Obtener tarifas
     this.tarifaService.getTarifas().subscribe(t => {
       this.tarifas = t;
 
@@ -48,16 +51,42 @@ export class SalidaDialog implements OnInit {
       );
 
       if (this.tarifaActual) {
-        this.data.montoTotal = this.calcularMonto(this.data);
+        // Solo recalcula monto si el ticket aún no tiene salida registrada
+        if (this.data.estado === 'PENDIENTE_PAGO' && this.data.montoTotal) {
+          // Ya se calculó antes: usa el valor original del backend
+          this.data.horaSalida = new Date(this.data.horaSalida);
+        } else {
+          // Calcula normalmente
+          this.data.montoTotal = this.calcularMonto(this.data);
+          this.data.horaSalida = this.horaSalidaPreview;
+        }
       }
     });
 
-    // Obtener métodos de pago
+    // 🔹 Obtener métodos de pago
     this.pagoService.getMetodos().subscribe(m => {
       this.metodos = m;
     });
-  }
+    if (this.data.estado === 'PENDIENTE_PAGO') {
+      this.metodoPago = 'mercadopago';
 
+      // 🔹 Buscar pago pendiente asociado a este ticket
+      this.pagoService.obtenerPorTicket(this.data.id).subscribe({
+        next: (pagos) => {
+          if (pagos && pagos.length > 0) {
+            const pago = pagos[0]; // ✅ Tomamos el primero (asumiendo que hay uno solo)
+            this.pagoId = pago.id;
+            this.qrUrl = pago.qrUrl || null;
+            this.qrBase64 = pago.qrBase64 ? `data:image/png;base64,${pago.qrBase64}` : null;
+            this.alias = pago.alias || null;
+          } else {
+            console.warn('⚠️ No se encontró un pago pendiente para este ticket.');
+          }
+        },
+        error: (err) => console.error('❌ Error al obtener pago pendiente:', err)
+      });
+    }
+  }
   // ==========================
   // UTILIDADES
   // ==========================
@@ -70,6 +99,8 @@ export class SalidaDialog implements OnInit {
   cambiarMetodo(nombre: string): void {
     this.metodoPago = this.normalizar(nombre);
     this.qrUrl = null;
+    this.qrBase64 = null;
+    this.alias = null;
     this.pagoId = null;
   }
 
@@ -79,20 +110,18 @@ export class SalidaDialog implements OnInit {
 
     const entrada = new Date(ticket.horaEntrada);
     const salida = new Date(this.data.horaSalida || this.horaSalidaPreview);
-    const diffHoras = Math.max(
-      1,
-      Math.ceil((salida.getTime() - entrada.getTime()) / (1000 * 60 * 60))
-    );
+    const diffHoras = Math.max(1, Math.ceil((salida.getTime() - entrada.getTime()) / (1000 * 60 * 60)));
     return diffHoras * this.tarifaActual.montoPorHora;
   }
 
   /** Calcula duración visual */
-  calcularDuracion(entrada: string, salida: Date): string {
-    const start = new Date(entrada);
-    const end = salida;
-    const horas = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60));
-    return `${horas}h`;
-  }
+  calcularDuracion(entrada: string, salida: any): string {
+  const start = new Date(entrada);
+  const end = new Date(salida); // ✅ fuerza conversión a Date
+  const diff = Math.abs(end.getTime() - start.getTime());
+  const horas = Math.ceil(diff / (1000 * 60 * 60));
+  return `${horas}h`;
+}
 
   cancelar(): void {
     this.dialogRef.close({ confirmado: false });
@@ -102,12 +131,19 @@ export class SalidaDialog implements OnInit {
   // FLUJO DE PAGOS
   // ==========================
 
-  /** 1️⃣ Generar enlace de pago con MP */
-  private generarLinkMercadoPago(): void {
+  /** 1️⃣ Generar enlace o QR de pago con MP */
+  public generarLinkMercadoPago(): void {
     this.cargandoQR = true;
 
-    this.ticketService.registrarSalida(this.data.id).subscribe({
+    // Si el ticket ya está pendiente de pago, no se recalcula la salida
+    const registrarSalida$ = (this.data.estado === 'ACTIVO')
+      ? this.ticketService.registrarSalida(this.data.id)
+      : of(this.data);
+
+    registrarSalida$.subscribe({
       next: (ticketActualizado) => {
+        if (ticketActualizado.horaSalida)
+          ticketActualizado.horaSalida = new Date(ticketActualizado.horaSalida);
         this.data = ticketActualizado;
 
         const metodo = this.metodos.find(m => this.normalizar(m.nombre) === 'mercadopago');
@@ -125,10 +161,13 @@ export class SalidaDialog implements OnInit {
         this.pagoService.crearPago(body).subscribe({
           next: (pago) => {
             this.pagoId = pago.id;
-            this.qrUrl = pago.qrUrl;
+            this.qrUrl = pago.qrUrl || null;
+            this.qrBase64 = pago.qrBase64 ? `data:image/png;base64,${pago.qrBase64}` : null;
+            this.alias = pago.alias || null;
             this.cargandoQR = false;
 
-            if (this.qrUrl) {
+            // Abrir el link solo si no se devolvió QR base64
+            if (this.qrUrl && !this.qrBase64) {
               window.open(this.qrUrl, '_blank');
             }
           },
@@ -146,7 +185,7 @@ export class SalidaDialog implements OnInit {
   }
 
   /** 2️⃣ Completar pago manualmente */
-  private marcarPagoCompletado(): void {
+  public marcarPagoCompletado(): void {
     if (!this.pagoId) return;
 
     this.pagoService.completarPago(this.pagoId).subscribe({
@@ -159,7 +198,7 @@ export class SalidaDialog implements OnInit {
   }
 
   /** 3️⃣ Confirmar y cerrar ticket (solo efectivo) */
-  private cerrarConEfectivo(): void {
+  public cerrarConEfectivo(): void {
     const metodo = this.metodos.find(m => this.normalizar(m.nombre) === 'efectivo');
     if (!metodo) {
       console.error('Método Efectivo no configurado en la BD.');
@@ -177,21 +216,5 @@ export class SalidaDialog implements OnInit {
       error: (err) => console.error('Error registrando salida:', err)
     });
   }
-
-  /** Acción principal dinámica */
-  onPrimaryAction(): void {
-    const esMP = this.metodoPago === 'mercadopago';
-
-    if (!esMP) {
-      this.cerrarConEfectivo();
-      return;
-    }
-
-    if (!this.qrUrl) {
-      this.generarLinkMercadoPago();
-      return;
-    }
-
-    this.marcarPagoCompletado();
-  }
+  
 }

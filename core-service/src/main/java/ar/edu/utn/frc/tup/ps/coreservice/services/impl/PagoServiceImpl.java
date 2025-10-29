@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
+import ar.edu.utn.frc.tup.ps.coreservice.config.QrGenerator;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
@@ -38,6 +39,7 @@ public class PagoServiceImpl implements PagoService {
     private final MetodoPagoRepository metodoPagoRepository;
     private final TicketRepository ticketRepository;
     private final ModelMapper modelMapper;
+    private final QrGenerator qrGenerator;
 
     @Value("${mercadopago.access-token}")
     private String mpAccessToken;
@@ -54,6 +56,8 @@ public class PagoServiceImpl implements PagoService {
             throw new RuntimeException("No se puede crear el pago sin monto.");
         }
         String qrUrl = null;
+        String qrBase64 = null;
+        String alias = "ladoctaparking.mp";
         Pago pago = new Pago();
         pago.setTicket(ticket);
         pago.setMetodoPago(metodoPago);
@@ -70,12 +74,16 @@ public class PagoServiceImpl implements PagoService {
             pago = pagoRepository.save(pago);
             try {
                 qrUrl = generarLinkMercadoPago(pago);
+                qrBase64 = qrGenerator.generateBase64(qrUrl);
             } catch (Exception e) {
                 throw new RuntimeException("Error generando link de Mercado Pago: " + e.getMessage(), e);
             }
         }
         PagoDTO pagoDTOResponse = mapToDto(pago);
         pagoDTOResponse.setQrUrl(qrUrl);
+        pagoDTOResponse.setQrBase64(qrBase64);
+        pagoDTOResponse.setAlias(alias);
+        log.info("🔗 Link generado: " + qrUrl);
         return pagoDTOResponse;
     }
 
@@ -138,6 +146,8 @@ public class PagoServiceImpl implements PagoService {
             log.info("🟢 Generando preferencia de Mercado Pago para Ticket #" + pago.getTicket().getCodigoUnico());
             log.info("💰 Monto: " + pago.getMonto());
 
+            com.mercadopago.MercadoPagoConfig.setAccessToken(mpAccessToken);
+
             PreferenceClient client = new PreferenceClient();
 
             BigDecimal unitPrice = pago.getMonto().setScale(2, RoundingMode.HALF_UP);
@@ -162,16 +172,18 @@ public class PagoServiceImpl implements PagoService {
                     .externalReference(String.valueOf(pago.getId()))
                     .build();
 
-            // Log completo del request antes de enviarlo
-            log.info("📦 Request enviado a Mercado Pago:");
-            log.info("  • items: " + item);
-            log.info("  • backUrls: " + backUrls);
-            log.info("  • externalReference: " + pago.getId());
-
             Preference preference = client.create(request);
-            log.info("✅ Preferencia creada correctamente. InitPoint: " + preference.getInitPoint());
 
-            return preference.getInitPoint();
+            String initPoint = preference.getInitPoint();
+            log.info("✅ Link de pago generado: " + initPoint);
+
+            // 🔹 Genera QR base64 escaneable
+            String qrBase64 = qrGenerator.generateBase64(initPoint);
+
+
+            // 🔹 Retorna el link (por si querés abrirlo) y loguea QR
+            log.info("🖼️ QR generado en base64: OK (" + qrBase64.length() + " bytes)");
+            return initPoint;
 
         } catch (MPApiException e) {
             int status = e.getApiResponse() != null ? e.getApiResponse().getStatusCode() : -1;

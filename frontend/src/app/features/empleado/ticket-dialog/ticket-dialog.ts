@@ -17,8 +17,8 @@ export class TicketDialogComponent {
     private dialogRef: MatDialogRef<TicketDialogComponent>
   ) {}
 
-  imprimirTicket() {
-    window.print();
+  imprimirTicket(): void {
+    setTimeout(() => window.print(), 300);
   }
 
   cerrarDialogo() {

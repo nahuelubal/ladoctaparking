@@ -8,18 +8,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 1rem;
-  margin-top: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+  margin-top: 0.2rem;
+  text-align: center;
 }
 
 .success-icon {
-  color: #28a745;
-  font-size: 2.8rem; /* 🔹 tamaño ideal */
+  color: #22c55e; /* Verde más moderno */
+  font-size: 3.5rem; /* 🔹 un poco más grande y proporcional */
+  width: 3.5rem;
+  height: 3.5rem;
   line-height: 1;
-  margin-bottom: 0.25rem;
-  margin-top: 6px;
+  margin-bottom: 0.4rem;
 }
-
 h3 {
   color: #28a745;
   margin: 0.5rem 0 0;
@@ -76,39 +78,42 @@ h3 {
   margin-top: 1.5rem;
 }
 
-/* 🎯 Estilos para impresión */
 @media print {
-  /* Ocultamos todo menos el ticket */
+  /* Oculta todo menos el ticket */
   body * {
     visibility: hidden !important;
   }
 
-  .ticket-card, .ticket-card * {
+  /* Forzamos visibilidad dentro del overlay de Angular Material */
+  .cdk-overlay-container,
+  .cdk-overlay-container * {
     visibility: visible !important;
   }
 
-  /* Ticket centrado en la página */
-  .ticket-card {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90mm; /* formato tipo ticket */
-    background: white;
-    border: 1px dashed #000;
-    padding: 12px 20px;
-    box-shadow: none;
+  /* Ticket centrado en página */
+  .ticket-dialog-container {
+    position: fixed !important;
+    top: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 90mm !important;              /* tamaño tipo rollo de ticket */
+    background: white !important;
+    border: 1px dashed #000 !important;
+    padding: 10mm 6mm !important;
+    box-shadow: none !important;
   }
 
-  /* Ocultamos encabezado, botones y fondo */
+  /* Ocultamos header, botones y fondo del diálogo */
   .header,
   .actions,
-  .mat-dialog-container {
+  .mat-mdc-dialog-surface,
+  .mat-mdc-dialog-container {
     display: none !important;
   }
 
-  /* Quitamos márgenes del navegador */
+  /* Quitamos márgenes de impresión */
   @page {
+    size: auto;
     margin: 5mm;
   }
 }

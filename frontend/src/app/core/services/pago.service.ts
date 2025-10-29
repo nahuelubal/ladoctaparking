@@ -15,8 +15,10 @@ export class PagoService {
     return this.http.post<any>(`${this.baseUrl}/post`, pago, { withCredentials: true });
   }
 
-  completarPago(id: number): Observable<any> {
-    return this.http.put<any>(`${this.baseUrl}/${id}/completar`, {}, { withCredentials: true });
+  /** 🔹 Completa un pago (marca como pagado) */
+  completarPago(pagoId: number): Observable<any> {
+    // Endpoint: PUT /api/pagos/completar/{pagoId}
+    return this.http.put<any>(`${this.baseUrl}/completar/${pagoId}`, {}, { withCredentials: true });
   }
 
   obtenerPorTicket(ticketId: number): Observable<any[]> {
