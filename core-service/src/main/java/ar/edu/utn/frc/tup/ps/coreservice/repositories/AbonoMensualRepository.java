@@ -9,6 +9,6 @@ import java.util.List;
 
 @Repository
 public interface AbonoMensualRepository extends JpaRepository<AbonoMensual, Long> {
-    List<AbonoMensual> findByEstadoAndFechaFin(LocalDate fechaFin, String estado);
+    List<AbonoMensual> findByEstadoAndFechaFin(AbonoMensual.EstadoAbono estado, LocalDate fechaFin);
 
 }

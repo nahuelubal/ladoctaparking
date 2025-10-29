@@ -134,3 +134,42 @@ INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
     ('C1','LIBRE',3), ('C2','LIBRE',3), ('C3','LIBRE',3), ('C4','LIBRE',3), ('C5','LIBRE',3),
     ('C6','LIBRE',3), ('C7','LIBRE',3), ('C8','LIBRE',3), ('C9','LIBRE',3), ('C10','LIBRE',3);
 ALTER TABLE tickets ADD COLUMN usuario_id BIGINT NULL;
+CREATE TABLE IF NOT EXISTS notificaciones (
+                                              id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                              canal VARCHAR(20) NOT NULL,
+    destinatario VARCHAR(255) NOT NULL,
+    asunto VARCHAR(255) NOT NULL,
+    cuerpo LONGTEXT NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    estado VARCHAR(20) NOT NULL,
+    usuario_id BIGINT,
+    creado_en DATETIME,
+    enviado_en DATETIME,
+    error TEXT
+    );
+INSERT INTO notificaciones
+(canal, destinatario, asunto, cuerpo, tipo, estado, usuario_id, creado_en, enviado_en)
+VALUES
+-- Cliente nuevo con abono
+('EMAIL', 'marciel.serson@ladoctaparking.com',
+ 'Bienvenido a LaDoctaParking',
+ '<p>Hola Marciel Serson 👋<br>Gracias por registrarte en <b>LaDoctaParking</b>. Ya podés gestionar tus abonos y reservas desde tu panel de cliente.</p>',
+ 'GENERICA', 'ENVIADA', 101, NOW(), NOW()),
+
+-- Cliente con abono próximo a vencer
+('EMAIL', 'camila.garcia@ladoctaparking.com',
+ 'Tu abono mensual vence pronto',
+ '<p>Hola Camila,<br>Te recordamos que tu abono vence en <b>3 días</b>. Renovalo a tiempo para mantener tu espacio reservado sin interrupciones 🚗</p>',
+ 'ABONO_VENCE', 'ENVIADA', 102, NOW(), NOW()),
+
+-- Cliente con error de pago o envío fallido
+('EMAIL', 'lucas.arias@ladoctaparking.com',
+ 'Error al procesar tu pago',
+ '<p>Estimado Lucas,<br>Detectamos un inconveniente con el procesamiento de tu último pago.<br>Por favor, verificá tu método de pago e intentá nuevamente.</p>',
+ 'GENERICA', 'FALLIDA', 103, NOW(), NULL),
+
+-- Notificación general enviada por el sistema (no un cliente)
+('EMAIL', 'soporte@ladoctaparking.com',
+ 'Verificación diaria del sistema de notificaciones',
+ '<p>Informe automático: sistema de notificaciones operativo correctamente.</p>',
+ 'GENERICA', 'ENVIADA', NULL, NOW(), NOW());

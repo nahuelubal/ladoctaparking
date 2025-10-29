@@ -13,6 +13,7 @@ import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
 import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
 import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
 
+// 👇 Nueva importación lazy standalone
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 
@@ -20,7 +21,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'crear-usuario', component: CreateUserComponent },
 
-  // Dashboard Cliente (layout + subrutas)
+  // Dashboard Cliente
   {
     path: 'inicio',
     component: LayoutDashboardClienteComponent,
@@ -28,24 +29,36 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardClienteComponent },
       { path: 'reservas', component: ReservasComponent },
-      { path: 'abonos', component: AbonosComponent },    
-      { path: 'configuracion', component: ConfiguracionComponent }
-    ]
+      { path: 'abonos', component: AbonosComponent },
+      { path: 'configuracion', component: ConfiguracionComponent },
+      { path: '**', redirectTo: 'dashboard' },
+    ],
   },
-  // Dashboard Empleado (layout + subrutas)
+
+  // Dashboard Empleado
   {
-  path: 'empleado',
-  component: LayoutDashboardEmpleadoComponent, 
-  canActivate: [authGuard],
-  children: [
-    { path: 'dashboard', component: DashboardEmpleadoComponent },    
-    { path: 'entrada-vehiculo', component: GenerarTicketComponent }, 
-    { path: 'tickets', component: TicketBuscarComponent },                
-    { path: 'mapa', component: MapaParkingComponent },               
-    { path: '**', redirectTo: 'dashboard' }
-  ]
-},
+    path: 'empleado',
+    component: LayoutDashboardEmpleadoComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: 'dashboard', component: DashboardEmpleadoComponent },
+      { path: 'entrada-vehiculo', component: GenerarTicketComponent },
+      { path: 'tickets', component: TicketBuscarComponent },
+      { path: 'mapa', component: MapaParkingComponent },
+
+
+      {
+        path: 'notificaciones',
+        loadComponent: () =>
+          import('./features/notificaciones/notificaciones.page').then(
+            (m) => m.NotificacionesPage
+          ),
+      },
+
+      { path: '**', redirectTo: 'dashboard' },
+    ],
+  },
 
   // Catch-all
-  { path: '**', redirectTo: 'login' }
+  { path: '**', redirectTo: 'login' },
 ];

@@ -34,6 +34,7 @@ export class LayoutDashboardEmpleadoComponent {
   sidebarOpen = true;
   screenWidth = window.innerWidth;
   empleado = { nombre: '', email: '' };
+
   ngOnInit(): void {
     this.empleado = {
       nombre: this.tokenService.getUserName(),
@@ -41,12 +42,13 @@ export class LayoutDashboardEmpleadoComponent {
     };
   }
 
+  // 👇 Agregamos la nueva opción de menú Notificaciones
   navItems: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard' },
     { id: 'entrada', label: 'Entrada de Vehículos', icon: 'directions_car', route: 'entrada-vehiculo' },
     { id: 'tickets', label: 'Buscar Tickets', icon: 'search', route: 'tickets' },
-    { id: 'mapa', label: 'Mapa del Parking', icon: 'map', route: 'mapa' }
-    
+    { id: 'mapa', label: 'Mapa del Parking', icon: 'map', route: 'mapa' },
+    { id: 'notificaciones', label: 'Notificaciones', icon: 'notifications', route: 'notificaciones' } // 🆕
   ];
 
   toggleSidebar() {
@@ -66,10 +68,14 @@ export class LayoutDashboardEmpleadoComponent {
   onResize(event: any) {
     this.screenWidth = event.target.innerWidth;
   }
+
   get tituloActual(): string {
-  const item = this.navItems.find(i => this.router.url.includes(i.route));
-  return item ? item.label : 'Panel del Empleado';
+    const item = this.navItems.find(i => this.router.url.includes(i.route));
+    return item ? item.label : 'Panel del Empleado';
   }
-  constructor(private router: Router,private tokenService: TokenserviceService) {}
-  
+
+  constructor(
+    private router: Router,
+    private tokenService: TokenserviceService
+  ) {}
 }
