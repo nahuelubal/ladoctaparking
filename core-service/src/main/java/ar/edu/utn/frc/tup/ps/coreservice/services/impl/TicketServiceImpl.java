@@ -1,0 +1,337 @@
+package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
+
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketCreateDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketEntradaDto;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
+import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
+import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class TicketServiceImpl implements TicketService {
+
+    private final TicketRepository ticketRepository;
+    private final TarifaRepository tarifaRepository;
+    private final EspacioRepository espacioRepository;
+    private final VehiculoRepository vehiculoRepository;
+    private final TipoVehiculoRepository tipoVehiculoRepository;
+    private final UserServiceClient userServiceClient;
+    private final EmailService emailService;
+    private final PagoRepository pagoRepository;
+
+    @Override
+    public TicketEntradaDto registrarEntrada(TicketCreateDTO dto) {
+        // 1️⃣ Validar tipo de vehículo
+        TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(dto.getTipoVehiculoId())
+                .orElseThrow(() -> new RuntimeException("Tipo de vehículo no encontrado"));
+
+        // 2️⃣ Buscar un espacio libre
+        Espacio espacioLibre = espacioRepository.findFirstByTipoVehiculoAndEstado(
+                tipoVehiculo, Espacio.EstadoEspacio.LIBRE
+        ).orElseThrow(() -> new RuntimeException("No hay espacios disponibles para este tipo de vehículo"));
+
+        // 3️⃣ Obtener la tarifa activa
+        Tarifa tarifaActiva = tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipoVehiculo)
+                .orElseThrow(() -> new RuntimeException("No hay tarifa activa para este tipo de vehículo"));
+
+        // 4️⃣ Crear el ticket
+        Ticket ticket = new Ticket();
+        ticket.setCodigoUnico(UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        ticket.setPatente(dto.getPatente());
+        ticket.setTipoVehiculo(tipoVehiculo);
+        ticket.setEspacio(espacioLibre);
+        ticket.setHoraEntrada(LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires")));
+        ticket.setEstado(EstadoTicket.ACTIVO);
+        ticket.setTarifaUsada(tarifaActiva);
+
+        // 5️⃣ Nuevo campo: asociar usuario si viene desde DTO
+        ticket.setUsuarioId(dto.getUsuarioId());
+
+        // 6️⃣ Marcar espacio como ocupado
+        espacioLibre.setEstado(Espacio.EstadoEspacio.OCUPADO);
+        espacioRepository.save(espacioLibre);
+
+        // 7️⃣ Guardar ticket
+        Ticket saved = ticketRepository.save(ticket);
+
+        // 8️⃣ Si hay usuario, obtener sus datos desde user-service y enviar correo
+        if (saved.getUsuarioId() != null) {
+            var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
+            if (usuario != null && usuario.getEmail() != null) {
+                String body = String.format("""
+                Hola %s,
+
+                Se registró tu ingreso al estacionamiento.
+
+                🪪 Código de ticket: %s
+                🚗 Vehículo: %s
+                📍 Espacio: %s
+                🕒 Hora de entrada: %s
+
+                ¡Gracias por usar LaDoctaParking!
+                """,
+                        usuario.getNombre(),
+                        saved.getCodigoUnico(),
+                        saved.getTipoVehiculo().getNombre(),
+                        saved.getEspacio().getCodigo(),
+                        saved.getHoraEntrada()
+                );
+
+                emailService.sendEmail(
+                        usuario.getEmail(),
+                        "Ingreso registrado - LaDoctaParking",
+                        body
+                );
+            }
+        }
+
+        // 9️⃣ Devolver DTO
+        return convertToDto(saved);
+    }
+
+
+
+    @Override
+    @Transactional
+    public TicketEntradaDto registrarSalida(Long ticketId) {
+        // 1️⃣ Buscar ticket existente
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
+
+        // 2️⃣ Validar estados
+        if (ticket.getEstado() == EstadoTicket.PAGADO) {
+            throw new RuntimeException("El ticket ya fue abonado.");
+        }
+        if (ticket.getEstado() == EstadoTicket.PENDIENTE_PAGO) {
+            return convertToDto(ticket);
+        }
+        if (ticket.getHoraSalida() != null) {
+            throw new RuntimeException("Ticket ya registrado como salida");
+        }
+
+        ticket.setHoraSalida(LocalDateTime.now((ZoneId.of("America/Argentina/Buenos_Aires"))));
+
+        // 4️⃣ Calcular monto según la tarifa usada
+        Tarifa tarifa = ticket.getTarifaUsada();
+        if (tarifa != null) {
+            long minutos = Duration.between(ticket.getHoraEntrada(), ticket.getHoraSalida()).toMinutes();
+            long horasCompletas = Math.max(1, (minutos + 59) / 60); // redondeo
+            BigDecimal monto = tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horasCompletas));
+            ticket.setMontoTotal(monto);
+        }
+
+        // 5️⃣ Cambiar estado del ticket
+        ticket.setEstado(EstadoTicket.PENDIENTE_PAGO);
+
+        // 6️⃣ Liberar el espacio
+        Espacio espacio = ticket.getEspacio();
+        espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
+        espacioRepository.save(espacio);
+
+        // 7️⃣ Guardar ticket actualizado
+        Ticket saved = ticketRepository.saveAndFlush(ticket);
+
+        // 8️⃣ Si hay usuario asociado, enviar correo de salida
+        if (saved.getUsuarioId() != null) {
+            var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
+            if (usuario != null && usuario.getEmail() != null) {
+                String body = String.format("""
+                Hola %s,
+
+                Tu salida ha sido registrada correctamente.
+
+                🪪 Código de ticket: %s
+                💰 Monto total: $%.2f
+                🕒 Hora de salida: %s
+
+                ¡Gracias por estacionar con nosotros!
+                """,
+                        usuario.getNombre(),
+                        saved.getCodigoUnico(),
+                        saved.getMontoTotal(),
+                        saved.getHoraSalida()
+                );
+
+                emailService.sendEmail(
+                        usuario.getEmail(),
+                        "Salida registrada - LaDoctaParking",
+                        body
+                );
+            }
+        }
+
+        // 9️⃣ Devolver DTO
+
+        return convertToDto(saved);
+    }
+
+    @Override
+    public TicketEntradaDto cancelarTicket(Long ticketId) {
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
+
+        if (ticket.getEstado() == EstadoTicket.PAGADO) {
+            throw new RuntimeException("No se puede cancelar un ticket ya pagado.");
+        }
+
+        // Cancelar pagos pendientes asociados
+        List<Pago> pagosPendientes = pagoRepository.findByTicketIdAndEstado(ticketId, EstadoPago.PENDIENTE);
+        pagosPendientes.forEach(p -> p.setEstado(EstadoPago.FALLIDO));
+        if (!pagosPendientes.isEmpty()) {
+            pagoRepository.saveAll(pagosPendientes);
+        }
+
+        // Liberar espacio si correspondía
+        Espacio espacio = ticket.getEspacio();
+        if (espacio != null) {
+            espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
+            espacioRepository.save(espacio);
+        }
+
+        ticket.setEstado(EstadoTicket.CANCELADO);
+        ticketRepository.save(ticket);
+        return convertToDto(ticket);
+    }
+
+
+    @Override
+    public List<TicketEntradaDto> buscarPorCodigo(String codigoUnico) {
+        return ticketRepository.findAll().stream()
+                .filter(t -> t.getCodigoUnico() != null &&
+                        t.getCodigoUnico().toLowerCase().startsWith(codigoUnico.toLowerCase()))
+                .map(this::convertToDto)
+                .toList();
+    }
+
+
+    @Override
+    public List<TipoVehiculoDTO> obtenerTiposVehiculos() {
+        return tipoVehiculoRepository.findAll().stream()
+                .map(tv -> new TipoVehiculoDTO(
+                        tv.getId(),
+                        tv.getNombre()
+                ))
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> buscarPorPatente(String patente) {
+        return ticketRepository.findAll().stream()
+                .filter(t -> t.getPatente() != null &&
+                        t.getPatente().toLowerCase().startsWith(patente.toLowerCase()))
+                .map(this::convertToDto)
+                .toList();
+    }
+
+
+    @Override
+    public Optional<TicketEntradaDto> buscarPorId(Long id) {
+        return ticketRepository.findById(id)
+                .map(this::convertToDto);
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarTodos() {
+        return ticketRepository.findAll()
+                .stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarActivos() {
+        return ticketRepository.findByEstado(EstadoTicket.ACTIVO)
+                .stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarPagados() {
+        return ticketRepository.findByEstado(EstadoTicket.PAGADO)
+                .stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarCancelados() {
+        return ticketRepository.findByEstado(EstadoTicket.CANCELADO)
+                .stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> filtrarPendientePago() {
+        return ticketRepository.findByEstado(EstadoTicket.PENDIENTE_PAGO).stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    public List<TicketEntradaDto> getTodosOrdenados(boolean soloHoy) {
+        List<Ticket> tickets;
+        if (soloHoy) {
+            LocalDate hoy = LocalDate.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+            LocalDateTime desde = hoy.atStartOfDay();
+            LocalDateTime hasta = hoy.plusDays(1).atStartOfDay();
+            tickets = ticketRepository.findBetweenDates(desde, hasta);
+        } else {
+            tickets = ticketRepository.findAll();
+        }
+
+        // Orden: ACTIVO primero, luego por fecha más cercana a ahora (desc)
+        LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+        tickets.sort(Comparator
+                .comparing((Ticket t) -> t.getEstado() != EstadoTicket.ACTIVO)
+                .thenComparing(t -> {
+                    LocalDateTime ref = t.getHoraSalida() != null ? t.getHoraSalida() : t.getHoraEntrada();
+                    return ref == null ? Duration.ofDays(9999) : Duration.between(ref, ahora).abs();
+                })
+        );
+        return tickets.stream().map(this::convertToDto).toList();
+    }
+
+
+    private TicketEntradaDto convertToDto(Ticket t) {
+        TicketEntradaDto dto = new TicketEntradaDto();
+        dto.setId(t.getId());
+        dto.setCodigoUnico(t.getCodigoUnico());
+        dto.setPatente(t.getPatente());
+        dto.setHoraEntrada(t.getHoraEntrada());
+        dto.setHoraSalida(t.getHoraSalida());
+        dto.setMontoTotal(t.getMontoTotal());
+        dto.setEstado(t.getEstado() != null ? t.getEstado().name() : null);
+
+        if (t.getTipoVehiculo() != null) {
+            dto.setTipoVehiculo(t.getTipoVehiculo().getNombre());
+        }
+
+        if (t.getEspacio() != null) {
+            dto.setEspacioCodigo(t.getEspacio().getCodigo());
+        }
+
+        if (t.getTarifaUsada() != null) {
+            dto.setMontoPorHora(t.getTarifaUsada().getMontoPorHora());
+        }
+        dto.setUsuarioId(t.getUsuarioId());
+
+        return dto;
+    }
+}

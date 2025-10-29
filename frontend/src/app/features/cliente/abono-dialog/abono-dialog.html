@@ -1,0 +1,64 @@
+<div class="abono-dialog-container">
+  <h2>Nuevo Abono Mensual</h2>
+  <p class="subtitle">Contrata un abono mensual para tu vehículo</p>
+
+  <!-- 🔹 Lista de precios -->
+  <div class="precio-lista">
+    @for (tarifa of tarifas; track tarifa.id) {
+      <div class="precio-item">
+        <span>{{ tarifa.tipoVehiculo.nombre }}:</span>
+        <strong>${{ tarifa.montoMensual | number }}/mes</strong>
+      </div>
+    }
+  </div>
+
+  <!-- 🔹 Formulario -->
+  <form (ngSubmit)="contratarAbono()" class="formulario-abono">
+    <!-- Tipo de vehículo -->
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo de Vehículo</mat-label>
+      <mat-select [(ngModel)]="tipoSeleccionado" name="tipoSeleccionado" required>
+        @for (tarifa of tarifas; track tarifa.id) {
+          <mat-option [value]="tarifa">
+            {{ tarifa.tipoVehiculo.nombre }} - ${{ tarifa.montoMensual }}/mes
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Patente -->
+    <mat-form-field appearance="outline">
+      <mat-label>Patente</mat-label>
+      <input
+        matInput
+        [(ngModel)]="patente"
+        name="patente"
+        maxlength="10"
+        required
+        style="text-transform: uppercase"
+      />
+    </mat-form-field>
+
+    <!-- Fecha inicio -->
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de Inicio</mat-label>
+      <input
+        matInput
+        type="date"
+        [(ngModel)]="fechaInicio"
+        name="fechaInicio"
+        required
+      />
+    </mat-form-field>
+
+    <!-- Botones -->
+    <div class="acciones">
+      <button mat-stroked-button color="warn" type="button" (click)="cancelar()">
+        Cancelar
+      </button>
+      <button mat-raised-button color="primary" type="submit">
+        Contratar Abono
+      </button>
+    </div>
+  </form>
+</div>

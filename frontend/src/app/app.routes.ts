@@ -1,17 +1,64 @@
-// app.routes.ts
 import { Routes } from '@angular/router';
 import { LoginComponent } from './login-component/login-component';
 import { CreateUserComponent } from './features/user-service/components/create-user/create-user.component';
-import {CreateEmployeeComponent} from './features/user-service/components/create-employee/create-employee.component';
-import { ConfiguracionComponent } from './configuracion-component/configuracion-component';
-import { DashboardComponent } from './dashboard-component/dashboard-component';
+import { LayoutDashboardClienteComponent } from './features/cliente/layout-dashboard-cliente/layout-dashboard-cliente';
+import { DashboardClienteComponent } from './features/cliente/dashboardCliente-component/dashboard-component';
+import { ConfiguracionComponent } from './features/cliente/configuracion-component/configuracion-component';
+import { authGuard } from './core/guards/auth.guard';
+import { ReservasComponent } from './features/cliente/reservas/reservas';
+import { AbonosComponent } from './features/cliente/abonos/abonos';
+import { LayoutDashboardEmpleadoComponent } from './features/empleado/layout-dashboard-empleado/layout-dashboard-empleado';
+import { DashboardEmpleadoComponent } from './features/empleado/dashboard-empleado/dashboard-empleado';
+import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
+import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
+import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
 
-
-
+// 👇 Nueva importación lazy standalone
 export const routes: Routes = [
-  { path: '', component: LoginComponent },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+
+  // Públicas
+  { path: 'login', component: LoginComponent },
   { path: 'crear-usuario', component: CreateUserComponent },
-  { path: 'crear-empleado', component: CreateEmployeeComponent },
-  { path: 'dashboard', component: DashboardComponent },
-  { path: 'configuracion', component: ConfiguracionComponent }
+
+  // Dashboard Cliente
+  {
+    path: 'inicio',
+    component: LayoutDashboardClienteComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: 'dashboard', component: DashboardClienteComponent },
+      { path: 'reservas', component: ReservasComponent },
+      { path: 'abonos', component: AbonosComponent },
+      { path: 'configuracion', component: ConfiguracionComponent },
+      { path: '**', redirectTo: 'dashboard' },
+    ],
+  },
+
+  // Dashboard Empleado
+  {
+    path: 'empleado',
+    component: LayoutDashboardEmpleadoComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: 'dashboard', component: DashboardEmpleadoComponent },
+      { path: 'entrada-vehiculo', component: GenerarTicketComponent },
+      { path: 'tickets', component: TicketBuscarComponent },
+      { path: 'mapa', component: MapaParkingComponent },
+
+
+      {
+        path: 'notificaciones',
+        loadComponent: () =>
+          import('./features/notificaciones/notificaciones.page').then(
+            (m) => m.NotificacionesPage
+          ),
+      },
+
+      { path: '**', redirectTo: 'dashboard' },
+    ],
+  },
+
+  // Catch-all
+  { path: '**', redirectTo: 'login' },
 ];

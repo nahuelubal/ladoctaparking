@@ -1,14 +1,21 @@
 import { Component, QueryList, ViewChildren, ElementRef, AfterViewInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { UserService, CreateUserDto } from './services/user.service';
 import { CommonModule } from '@angular/common';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { MatIconModule } from '@angular/material/icon';
+
+interface UserClient {
+  nombre: string;
+  email: string;
+  password: string;
+}
 
 @Component({
   selector: 'app-create-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, MatSnackBarModule, MatIconModule],
   templateUrl: './create-user.component.html',
   styleUrls: ['./create-user.component.scss']
 })
@@ -18,17 +25,23 @@ export class CreateUserComponent implements AfterViewInit {
   errorMessage: string = '';
   @ViewChildren('inputField') inputs!: QueryList<ElementRef>;
 
-  constructor(private fb: FormBuilder, private userService: UserService,private router: Router,private snackBar: MatSnackBar) {
+  private baseUrl = 'http://localhost:8080';
+
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private snackBar: MatSnackBar,
+    private http: HttpClient
+  ) {
     this.userForm = this.fb.group({
       nombre: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required,Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required]
     });
   }
-  
-  ngAfterViewInit() {
 
+  ngAfterViewInit() {
     this.inputs.forEach((input, index) => {
       input.nativeElement.addEventListener('keydown', (event: KeyboardEvent) => {
         if (event.key === 'ArrowDown') {
@@ -43,40 +56,44 @@ export class CreateUserComponent implements AfterViewInit {
       });
     });
   }
-  // Validador personalizado
-  passwordsMatchValidator(form: FormGroup) {
-    const password = form.get('password')?.value;
-    const confirm = form.get('confirmPassword')?.value;
-    return password === confirm ? true : false;
+
+  passwordsMatchValidator(): boolean {
+    return this.userForm.get('password')?.value === this.userForm.get('confirmPassword')?.value;
   }
+
   onSubmit() {
     if (this.userForm.invalid) {
       this.errorMessage = 'Por favor, complete todos los campos correctamente';
       return;
     }
-    if(!this.passwordsMatchValidator(this.userForm)){
-      this.errorMessage = 'Las contraseñas deben ser identicas';
+
+    if (!this.passwordsMatchValidator()) {
+      this.errorMessage = 'Las contraseñas deben ser idénticas';
       return;
     }
-    
-    const { nombre, email, password } = this.userForm.value;
-    const user: CreateUserDto = { nombre, email, password };
-    this.userService.createUser(user).subscribe({
+
+    const user: UserClient = {
+      nombre: this.userForm.value.nombre,
+      email: this.userForm.value.email,
+      password: this.userForm.value.password
+    };
+
+    this.http.post(`${this.baseUrl}/api/users/clientes`, user).subscribe({
       next: () => {
-        this.snackBar.open('Usuario creado correctamente. Inicie sesión para ingresar.', 'Cerrar', {
-          duration: 4000,
+        this.snackBar.open('Cliente creado correctamente.', 'Cerrar', {
+          duration: 3000,
           horizontalPosition: 'center',
-          verticalPosition: 'top',
-          panelClass: ['success-snackbar']
+          verticalPosition: 'top'
         });
         this.router.navigate(['']);
       },
       error: (err) => {
-        console.error(err);
-        this.errorMessage = err.error?.message || 'Error al crear usuario';
+        console.error('Error al crear cliente:', err);
+        this.errorMessage = err.error?.message || 'Error al crear cliente';
       }
     });
   }
+
   volver() {
     this.router.navigate(['']);
   }

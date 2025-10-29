@@ -17,6 +17,14 @@ spring:
       mode: always
       continue-on-error: true
 
+logging:
+  level:
+    org:
+      springframework:
+        cloud:
+          gateway: DEBUG
+        web: DEBUG
+        security: DEBUG
 
 server:
   port: 8081

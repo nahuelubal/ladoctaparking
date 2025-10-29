@@ -1,0 +1,16 @@
+<div class="dashboard-content">
+  <h2 class="dashboard-title">Bienvenido al panel de cliente</h2>
+
+  <div class="cards-container">
+    <mat-card
+      *ngFor="let card of cards"
+      class="dashboard-card"
+      (click)="navegar(card.route)"
+      matRipple
+    >
+      <mat-icon class="card-icon">{{ card.icon }}</mat-icon>
+      <h3>{{ card.title }}</h3>
+      <p>{{ card.description }}</p>
+    </mat-card>
+  </div>
+</div>

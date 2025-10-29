@@ -1,0 +1,263 @@
+/* ======== CONTENEDOR GENERAL ======== */
+.ticket-container {
+  background-color: #f7f9fc;
+  padding: 2rem 2.5rem;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+/* ======== SCROLLBAR ======== */
+.ticket-container::-webkit-scrollbar {
+  width: 10px;
+}
+
+.ticket-container::-webkit-scrollbar-track {
+  background: #e5e7eb;
+  border-radius: 10px;
+}
+
+.ticket-container::-webkit-scrollbar-thumb {
+  background-color: #0a2342;
+  border-radius: 10px;
+  border: 2px solid #e5e7eb;
+  transition: background-color 0.3s ease;
+}
+
+.ticket-container::-webkit-scrollbar-thumb:hover {
+  background-color: #153e75;
+}
+
+/* ======== CABECERA ======== */
+.filter-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.8rem 2rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  margin-bottom: 1.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.filter-card h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #0a2342;
+  margin: 0;
+}
+
+.filter-card .subtitle {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0.3rem 0 0;
+}
+
+.actions-header button {
+  background-color: #0a2342 !important;
+  color: #fff !important;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.actions-header button:hover {
+  background-color: #153e75 !important;
+  transform: translateY(-1px);
+}
+
+/* ======== LISTA DE ABONOS ======== */
+.tickets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 2rem;
+}
+
+/* ======== CARD ======== */
+.ticket-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.5rem 2rem;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  transition: all 0.25s ease;
+  border: 1px solid #e5e7eb;
+}
+
+.ticket-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* ======== CONTENIDO PRINCIPAL ======== */
+.ticket-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+/* ======== INFO IZQUIERDA ======== */
+.ticket-info {
+  flex: 1;
+  min-width: 60%;
+}
+
+.ticket-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.ticket-title h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0a2342;
+}
+
+.estado {
+  background-color: #0a2342;
+  color: #fff;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  text-transform: uppercase;
+}
+
+.estado.ACTIVO {
+  background-color: #10b951;
+}
+
+.estado.CANCELADO {
+  background-color: #6b7280;
+}
+
+.estado.VENCIDO {
+  background-color: #d97706;
+}
+
+.vehiculo {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: #334155;
+}
+
+.vehiculo mat-icon {
+  font-size: 1.1rem;
+  height: 1.1rem;
+  width: 1.1rem;
+  vertical-align: middle;
+  margin-right: 0.2rem;
+  color: #0a2342;
+}
+
+.ticket-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  color: #475569;
+  font-size: 0.9rem;
+  margin-bottom: 0.8rem;
+}
+
+.ticket-data mat-icon {
+  font-size: 1rem;
+  color: #475569;
+  vertical-align: middle;
+}
+
+.ticket-extra {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* ======== LADO DERECHO ======== */
+.ticket-side {
+  text-align: right;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.monto-label {
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.monto-valor {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #001f3f;
+}
+
+.ticket-side button {
+  background-color: #001f3f !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  transition: background 0.25s;
+}
+
+.ticket-side button:hover {
+  background-color: #002b63 !important;
+}
+
+/* ======== BOTÓN CANCELAR ======== */
+.btn-cancelar-ticket {
+  border: 1px solid #dc2626 !important;
+  color: #dc2626 !important;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.45rem 1.2rem;
+  transition: all 0.2s ease;
+  background: transparent;
+}
+
+.btn-cancelar-ticket:hover {
+  background-color: rgba(220, 38, 38, 0.08) !important;
+  transform: translateY(-1px);
+}
+
+/* ======== SIN RESULTADOS ======== */
+.results-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 2rem;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* ======== RESPONSIVE ======== */
+@media (max-width: 900px) {
+  .ticket-main {
+    flex-direction: column;
+  }
+
+  .ticket-side {
+    width: 100%;
+    text-align: left;
+  }
+
+  .ticket-side button {
+    width: 100%;
+  }
+}

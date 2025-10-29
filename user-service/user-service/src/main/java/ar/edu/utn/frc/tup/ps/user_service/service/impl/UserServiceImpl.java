@@ -1,6 +1,8 @@
 package ar.edu.utn.frc.tup.ps.user_service.service.impl;
 
 import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
+import ar.edu.utn.frc.tup.ps.user_service.dto.UpdatePasswordRequest;
+import ar.edu.utn.frc.tup.ps.user_service.dto.UpdateUserRequest;
 import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
 import ar.edu.utn.frc.tup.ps.user_service.entities.Role;
 import ar.edu.utn.frc.tup.ps.user_service.entities.User;
@@ -12,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -83,18 +86,28 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto editarUsuario(Long id, ClienteRegisterRequest request) {
+    public UserDto editarUsuario(Long id, UpdateUserRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         user.setNombre(request.getNombre());
         user.setEmail(request.getEmail());
-        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
 
         User saved = userRepository.save(user);
         return toDto(saved);
+    }
+
+    @Override
+    public void editarPassword(Long id, UpdatePasswordRequest request) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        if (request.getPassword() == null || request.getPassword().isEmpty()) {
+            throw new RuntimeException("La contraseña no puede estar vacía");
+        }
+
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        userRepository.save(user);
     }
 
     @Override
@@ -106,6 +119,10 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    @Override
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
 
 
 }

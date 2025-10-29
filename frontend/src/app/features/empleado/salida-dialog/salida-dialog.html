@@ -1,0 +1,112 @@
+<div class="dialog-header">
+  <h2>Procesar Salida de Vehículo</h2>
+  <p>Confirma los detalles y selecciona el método de pago</p>
+</div>
+
+<mat-dialog-content class="dialog-content">
+  <div class="detalle-card">
+    <div class="row"><span>Patente:</span> <strong>{{ data.patente }}</strong></div>
+    <div class="row"><span>Espacio:</span> <strong>{{ data.espacioCodigo }}</strong></div>
+    <div class="row"><span>Entrada:</span> {{ data.horaEntrada | date: 'dd/MM/yyyy, HH:mm:ss' }}</div>
+    <div class="row">
+      <span>Salida:</span>
+      <span>{{ (data.horaSalida ? data.horaSalida : horaSalidaPreview) | date: 'dd/MM/yyyy, HH:mm:ss' }}</span>
+
+    </div>
+    <div class="row">
+      <span>Tiempo:</span> {{ calcularDuracion(data.horaEntrada, data.horaSalida ? data.horaSalida : horaSalidaPreview) }}
+    </div>
+    <div class="row">
+      <span>Tarifa/hora:</span> ${{ tarifaActual?.montoPorHora || 0 }}
+    </div>
+
+    <div class="total">
+      <span><strong>TOTAL:</strong></span>
+      <strong class="monto">${{ calcularMonto(data) }}</strong>
+    </div>
+  </div>
+
+  <h3 class="metodo-label">Método de Pago</h3>
+  <div class="metodo-container">
+    <button
+      [disabled]="data.estado === 'PENDIENTE_PAGO'"
+      [class.active]="metodoPago === 'efectivo'"
+      (click)="cambiarMetodo('Efectivo')"
+      class="metodo-btn">
+      <mat-icon>attach_money</mat-icon> Efectivo
+    </button>
+
+    <button
+      [disabled]="data.estado === 'PENDIENTE_PAGO'"
+      [class.active]="metodoPago === 'mercadopago'"
+      (click)="cambiarMetodo('Mercado Pago')"
+      class="metodo-btn">
+      <mat-icon>credit_card</mat-icon> Mercado Pago
+    </button>
+  </div>
+
+  <div class="info-box">
+    @if (metodoPago === 'efectivo') {
+      <p>💵 El conductor abonará en efectivo y se cerrará el ticket.</p>
+    }
+
+    @if (metodoPago === 'mercadopago') {
+      <div class="qr-section">
+        @if (cargandoQR) {
+          <div class="qr-placeholder">
+            <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+          </div>
+          <p>Generando QR de pago...</p>
+        } @else if (qrBase64) {
+          <img [src]="qrBase64" alt="QR de pago" class="qr-image" />
+          <p>📱 Escaneá este QR con la app de Mercado Pago para pagar.</p>
+          @if (alias) {
+            <p>O transferí al alias: <span class="alias">{{ alias }}</span></p>
+          }
+          <p>Luego presioná <strong>“Marcar como Pagado”</strong>.</p>
+        } @else if (qrUrl) {
+          <p>Enlace generado:</p>
+          <a [href]="qrUrl" target="_blank" class="alias-link">👉 Abrir en Mercado Pago</a>
+        } @else {
+          <p>Presioná “Generar Enlace de Pago” para iniciar el proceso.</p>
+        }
+      </div>
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-flat-button class="btn-cancelar" (click)="cancelar()">Cancelar</button>
+
+  @if (data.estado === 'PENDIENTE_PAGO') {
+    <button mat-flat-button class="btn-confirmar" color="primary" (click)="marcarPagoCompletado()">
+      Confirmar Pago Recibido
+    </button>
+  } @else {
+    @if (metodoPago === 'mercadopago') {
+      <div class="btn-group">
+        <button
+          mat-flat-button
+          color="accent"
+          class="btn-generar"
+          [disabled]="cargandoQR"
+          (click)="generarLinkMercadoPago()">
+          {{ cargandoQR ? 'Generando enlace...' : 'Generar QR' }}
+        </button>
+
+        <button
+          mat-flat-button
+          color="primary"
+          class="btn-confirmar"
+          [disabled]="!qrUrl && !qrBase64"
+          (click)="marcarPagoCompletado()">
+          Confirmar y Cerrar Ticket
+        </button>
+      </div>
+    } @else {
+      <button mat-flat-button class="btn-confirmar" color="primary" (click)="cerrarConEfectivo()">
+        Confirmar y Cerrar Ticket
+      </button>
+    }
+  }
+</mat-dialog-actions>

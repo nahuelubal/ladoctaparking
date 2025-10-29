@@ -1,0 +1,53 @@
+<div class="entrada-container">
+  <div class="entrada-card">
+    <h2>Registrar Entrada de Vehículo</h2>
+    <p>Ingresa los datos del vehículo para generar un ticket de entrada</p>
+
+    <form [formGroup]="form" (ngSubmit)="registrarEntrada()" class="form-row">
+      <div class="form-field">
+        <label>Patente del Vehículo</label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            formControlName="patente"
+            placeholder="Ej: ABC123"
+            maxlength="7"
+            style="text-transform: uppercase"
+            (input)="form.get('patente')?.setValue($event.target.value.toUpperCase(), { emitEvent: false })"
+          />
+        </mat-form-field>
+        <small *ngIf="form.get('patente')?.invalid && form.get('patente')?.touched">
+          Ingrese una patente válida (6-7 caracteres alfanuméricos).
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label>Tipo de Vehículo</label>
+        <mat-form-field appearance="outline">
+          <mat-select formControlName="tipoVehiculo" placeholder="Seleccionar tipo">
+            <mat-option *ngFor="let tipo of tiposVehiculo" [value]="tipo.id">
+              {{ tipo.nombre }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="btn-container">
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || cargando"
+          class="btn-generar"
+        >
+          {{ cargando ? 'Generando...' : 'Generar Ticket de Entrada' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mensaje fuera del card -->
+  <div class="nota">
+    El sistema asignará automáticamente un espacio disponible según el tipo de vehículo.
+  </div>
+</div>
