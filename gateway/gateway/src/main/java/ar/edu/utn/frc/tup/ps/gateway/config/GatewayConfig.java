@@ -41,8 +41,6 @@ public class GatewayConfig {
                 .route("core-service-espacios", r -> r.path("/api/v1/espacios/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
-
-                // 🔹 ✅ NUEVA RUTA - Abonos mensuales
                 .route("core-service-abonos", r -> r.path("/api/v1/abonos/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))

@@ -9,6 +9,8 @@ import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/abonos")
 @RequiredArgsConstructor
@@ -17,7 +19,7 @@ public class AbonoMensualController {
     private final AbonoMensualService service;
 
     // GET /api/v1/abonos?usuarioId=&estado=&page=&size=
-    @GetMapping
+    @GetMapping("/getPage")
     public Page<AbonoMensual> listar(
             @RequestParam(required = false) Long usuarioId,
             @RequestParam(required = false) AbonoMensual.EstadoAbono estado,
@@ -27,27 +29,31 @@ public class AbonoMensualController {
         Pageable pageable = PageRequest.of(page, size, Sort.by("fechaFin").descending());
         return service.listar(usuarioId, estado, pageable);
     }
+    @GetMapping("/listar")
+    public ResponseEntity<List<AbonoMensual>> listarTodos() {
+        return ResponseEntity.ok(service.listarTodos());
+    }
 
     // GET /api/v1/abonos/{id}
-    @GetMapping("/{id}")
+    @GetMapping("/obtener/{id}")
     public AbonoMensual obtener(@PathVariable Long id) {
         return service.obtener(id);
     }
 
     // POST /api/v1/abonos
-    @PostMapping
+    @PostMapping("/crear")
     public ResponseEntity<AbonoMensual> crear(@Valid @RequestBody CrearAbonoRequest req) {
         return ResponseEntity.ok(service.crearAbono(req));
     }
 
     // PUT /api/v1/abonos/{id}/cancelar
-    @PutMapping("/{id}/cancelar")
+    @PutMapping("/cancelar/{id}")
     public ResponseEntity<AbonoMensual> cancelar(@PathVariable Long id) {
         return ResponseEntity.ok(service.cancelarAbono(id));
     }
 
     // PUT /api/v1/abonos/{id}/renovar?dias=30  (opcional, default 30)
-    @PutMapping("/{id}/renovar")
+    @PutMapping("/renovar/{id}")
     public ResponseEntity<AbonoMensual> renovar(
             @PathVariable Long id,
             @RequestParam(defaultValue = "30") int dias) {

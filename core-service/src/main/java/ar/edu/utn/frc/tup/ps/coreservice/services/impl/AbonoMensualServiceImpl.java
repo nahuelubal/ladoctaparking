@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -73,6 +74,11 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
     public AbonoMensual obtener(Long id) {
         return abonoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Abono no encontrado"));
+    }
+
+    @Override
+    public List<AbonoMensual> listarTodos() {
+        return abonoRepository.findAll(Sort.by("fechaFin").descending()).stream().toList();
     }
 
     @Override
