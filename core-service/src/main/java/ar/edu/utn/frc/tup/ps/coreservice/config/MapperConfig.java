@@ -1,7 +1,9 @@
 package ar.edu.utn.frc.tup.ps.coreservice.config;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.AbonoMensualDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.ReservaDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual;
+import ar.edu.utn.frc.tup.ps.coreservice.entities.Reserva;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Ticket;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
@@ -40,6 +42,11 @@ public class MapperConfig {
             m.map(AbonoMensual::getFechaFin, AbonoMensualDTO::setFechaFin);
             m.map(src -> src.getEstado() != null ? src.getEstado().name() : null,
                     AbonoMensualDTO::setEstado);
+        });
+        mapper.typeMap(Reserva.class, ReservaDTO.class).addMappings(m -> {
+            m.map(src -> src.getEspacio() != null ? src.getEspacio().getId() : null, ReservaDTO::setEspacioId);
+            m.map(src -> src.getTipoVehiculo() != null ? src.getTipoVehiculo().getId() : null, ReservaDTO::setTipoVehiculoId);
+            m.map(src -> src.getEstado() != null ? src.getEstado().name() : null, ReservaDTO::setEstado);
         });
 
         return mapper;
