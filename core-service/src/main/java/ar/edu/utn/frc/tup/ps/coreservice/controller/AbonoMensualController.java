@@ -1,62 +1,69 @@
 package ar.edu.utn.frc.tup.ps.coreservice.controller;
 
+import ar.edu.utn.frc.tup.ps.coreservice.dto.AbonoMensualDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearAbonoRequest;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual;
 import ar.edu.utn.frc.tup.ps.coreservice.services.AbonoMensualService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
 @RestController
 @RequestMapping("/api/v1/abonos")
 @RequiredArgsConstructor
 public class AbonoMensualController {
 
     private final AbonoMensualService service;
+    private final ModelMapper mapper;
 
-    // GET /api/v1/abonos?usuarioId=&estado=&page=&size=
-    @GetMapping("/getPage")
-    public Page<AbonoMensual> listar(
+    private AbonoMensualDTO toDto(AbonoMensual e) {
+        return mapper.map(e, AbonoMensualDTO.class);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<AbonoMensualDTO> obtener(@PathVariable Long id) {
+        AbonoMensual entity = service.obtener(id);
+        return ResponseEntity.ok(toDto(entity));
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<AbonoMensualDTO>> listar(
             @RequestParam(required = false) Long usuarioId,
             @RequestParam(required = false) AbonoMensual.EstadoAbono estado,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            Pageable pageable) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("fechaFin").descending());
-        return service.listar(usuarioId, estado, pageable);
-    }
-    @GetMapping("/listar")
-    public ResponseEntity<List<AbonoMensual>> listarTodos() {
-        return ResponseEntity.ok(service.listarTodos());
+        Page<AbonoMensual> page = service.listar(usuarioId, estado, pageable);
+        Page<AbonoMensualDTO> dtoPage = page.map(this::toDto);
+        return ResponseEntity.ok(dtoPage);
     }
 
-    // GET /api/v1/abonos/{id}
-    @GetMapping("/obtener/{id}")
-    public AbonoMensual obtener(@PathVariable Long id) {
-        return service.obtener(id);
+    @GetMapping("/todos")
+    public ResponseEntity<List<AbonoMensualDTO>> listarTodos() {
+        List<AbonoMensualDTO> list = service.listarTodos().stream().map(this::toDto).toList();
+        return ResponseEntity.ok(list);
     }
 
-    // POST /api/v1/abonos
     @PostMapping("/crear")
-    public ResponseEntity<AbonoMensual> crear(@Valid @RequestBody CrearAbonoRequest req) {
-        return ResponseEntity.ok(service.crearAbono(req));
+    public ResponseEntity<AbonoMensualDTO> crear(@Valid @RequestBody CrearAbonoRequest req) {
+        AbonoMensual creado = service.crearAbono(req);
+        return ResponseEntity.ok(toDto(creado));
     }
 
-    // PUT /api/v1/abonos/{id}/cancelar
     @PutMapping("/cancelar/{id}")
-    public ResponseEntity<AbonoMensual> cancelar(@PathVariable Long id) {
-        return ResponseEntity.ok(service.cancelarAbono(id));
+    public ResponseEntity<AbonoMensualDTO> cancelar(@PathVariable Long id) {
+        AbonoMensual cancelado = service.cancelarAbono(id);
+        return ResponseEntity.ok(toDto(cancelado));
     }
 
-    // PUT /api/v1/abonos/{id}/renovar?dias=30  (opcional, default 30)
     @PutMapping("/renovar/{id}")
-    public ResponseEntity<AbonoMensual> renovar(
+    public ResponseEntity<AbonoMensualDTO> renovar(
             @PathVariable Long id,
             @RequestParam(defaultValue = "30") int dias) {
-        return ResponseEntity.ok(service.renovarAbono(id, dias));
+        AbonoMensual renovado = service.renovarAbono(id, dias);
+        return ResponseEntity.ok(toDto(renovado));
     }
 }
