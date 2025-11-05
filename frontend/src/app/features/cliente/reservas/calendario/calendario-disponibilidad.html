@@ -1,0 +1,19 @@
+<div class="contenedor-calendario">
+  <h3>Seleccionar rango de reserva</h3>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Fecha inicio</mat-label>
+    <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="fechaInicio" placeholder="Elegir fecha de inicio">
+    <mat-datepicker-toggle matIconSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+    <mat-datepicker #pickerInicio></mat-datepicker>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Fecha fin</mat-label>
+    <input matInput [matDatepicker]="pickerFin" [(ngModel)]="fechaFin" placeholder="Elegir fecha de fin">
+    <mat-datepicker-toggle matIconSuffix [for]="pickerFin"></mat-datepicker-toggle>
+    <mat-datepicker #pickerFin></mat-datepicker>
+  </mat-form-field>
+
+  <button mat-raised-button color="primary" (click)="confirmarRango()">Confirmar rango</button>
+</div>

@@ -45,8 +45,12 @@ export const routes: Routes = [
       { path: 'entrada-vehiculo', component: GenerarTicketComponent },
       { path: 'tickets', component: TicketBuscarComponent },
       { path: 'mapa', component: MapaParkingComponent },
-
-
+      {
+        path: 'agenda-reservas',
+        loadComponent: () =>
+          import('./features/empleado/reservas/agenda-reservas')
+            .then(m => m.AgendaReservasComponent)
+      },
       {
         path: 'notificaciones',
         loadComponent: () =>

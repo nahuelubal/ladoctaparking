@@ -1,0 +1,35 @@
+<mat-card>
+  <h2>Nueva reserva</h2>
+  <app-calendario-disponibilidad (rangoSeleccionado)="onRangoSeleccionado($event)"></app-calendario-disponibilidad>
+  <form [formGroup]="form" class="grid">
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo de vehículo</mat-label>
+      <mat-select formControlName="tipoVehiculoId">
+        <mat-option [value]="1">Auto</mat-option>
+        <mat-option [value]="2">Moto</mat-option>
+        <!-- TODO: cargar desde catálogo real si ya lo tenés -->
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Espacio</mat-label>
+      <mat-select formControlName="espacioId">
+        <mat-option *ngFor="let e of espacios()" [value]="e.id">
+          {{ e.codigo }} — {{ e.estado }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Inicio (yyyy-MM-dd HH:mm)</mat-label>
+      <input matInput formControlName="fechaInicio" placeholder="2025-11-06 08:30">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fin (yyyy-MM-dd HH:mm)</mat-label>
+      <input matInput formControlName="fechaFin" placeholder="2025-11-06 12:30">
+    </mat-form-field>
+
+    <button mat-raised-button color="primary" (click)="crear()" [disabled]="cargando()">Reservar</button>
+  </form>
+</mat-card>

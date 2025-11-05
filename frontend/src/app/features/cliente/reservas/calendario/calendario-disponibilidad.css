@@ -1,0 +1,38 @@
+.contenedor-calendario {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  max-width: 400px;
+}
+:host {
+  display: block;
+  padding: 1rem;
+}
+
+.contenedor-calendario {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1976d2;
+  text-align: center;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+button {
+  align-self: center;
+  margin-top: 0.5rem;
+  background-color: #1976d2;
+  color: white;
+  text-transform: uppercase;
+  font-weight: 500;
+}

@@ -48,6 +48,7 @@ export class LayoutDashboardEmpleadoComponent {
     { id: 'entrada', label: 'Entrada de Vehículos', icon: 'directions_car', route: 'entrada-vehiculo' },
     { id: 'tickets', label: 'Buscar Tickets', icon: 'search', route: 'tickets' },
     { id: 'mapa', label: 'Mapa del Parking', icon: 'map', route: 'mapa' },
+    { id: 'agenda-reservas', label: 'Agenda de Reservas', icon: 'event_available', route: 'agenda-reservas' },
     { id: 'notificaciones', label: 'Notificaciones', icon: 'notifications', route: 'notificaciones' } // 🆕
   ];
 
