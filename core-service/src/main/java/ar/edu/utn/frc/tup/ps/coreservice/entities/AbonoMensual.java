@@ -26,6 +26,8 @@ public class AbonoMensual {
     @ManyToOne
     @JoinColumn(name = "tipo_vehiculo_id", nullable = false)
     private TipoVehiculo tipoVehiculo;
+    @Column(nullable = false, unique = true)
+    private String patente;
 
     @ManyToOne
     @JoinColumn(name = "tarifa_id", nullable = false)

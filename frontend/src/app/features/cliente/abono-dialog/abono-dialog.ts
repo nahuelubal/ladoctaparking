@@ -29,9 +29,8 @@ export class AbonoDialogComponent implements OnInit {
   tipoSeleccionado: any = null;
   patente: string = '';
   fechaInicio: string = '';
-  usuarioId = Number(localStorage.getItem('userId')) || 5; // ⚙️ ajustar según tu login
-  espacioId = 1; // ⚙️ por ahora fijo, luego podés seleccionar un espacio libre
-  metodoPago = 'EFECTIVO'; // o 'MERCADO_PAGO'
+  usuarioId = Number(localStorage.getItem('idUsuario')) 
+  metodoPago = 'MERCADO_PAGO';
 
   constructor(
     private abonoService: AbonoService,
@@ -62,10 +61,10 @@ export class AbonoDialogComponent implements OnInit {
 
     const req = {
       usuarioId: this.usuarioId,
-      espacioId: this.espacioId,
       tipoVehiculoId: this.tipoSeleccionado.tipoVehiculo.id,
       tarifaId: this.tipoSeleccionado.id,
-      metodoPago: this.metodoPago
+      metodoPago: this.metodoPago,
+      patente: this.patente
     };
 
     console.log('📤 Enviando request:', req);

@@ -63,6 +63,7 @@ export class LayoutDashboardClienteComponent implements OnInit {
 
   cerrarSesion() {
     localStorage.removeItem('token');
+    localStorage.removeItem('idUsuario');
     this.router.navigate(['/login']);
   }
 

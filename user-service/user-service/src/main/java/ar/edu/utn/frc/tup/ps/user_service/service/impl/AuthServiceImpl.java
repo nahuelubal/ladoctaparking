@@ -45,6 +45,7 @@ public class AuthServiceImpl implements AuthService {
 
 
             return new AuthResponse(
+                    user.getId(),
                     token,
                     user.getEmail(),
                     user.getNombre(),

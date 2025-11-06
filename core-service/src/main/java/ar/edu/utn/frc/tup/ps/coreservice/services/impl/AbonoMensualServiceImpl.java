@@ -1,10 +1,12 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
+import ar.edu.utn.frc.tup.ps.coreservice.dto.AbonoMensualDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearAbonoRequest;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual.EstadoAbono;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.AbonoMensualService;
+import com.beust.ah.A;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -13,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -22,19 +25,28 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
     private final EspacioRepository espacioRepository;
     private final TipoVehiculoRepository tipoVehiculoRepository;
     private final TarifaRepository tarifaRepository;
-    private final PagoAbonoRepository pagoAbonoRepository;
+    private final PagoRepository pagoRepository;
+    private final MetodoPagoRepository metodoPagoRepository;
 
     @Override
     @Transactional
-    public AbonoMensual crearAbono(CrearAbonoRequest req) {
-        Espacio espacio = espacioRepository.findById(req.getEspacioId())
-                .orElseThrow(() -> new EntityNotFoundException("Espacio no encontrado"));
+    public AbonoMensualDTO crearAbono(CrearAbonoRequest req) {
         TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(req.getTipoVehiculoId())
                 .orElseThrow(() -> new EntityNotFoundException("Tipo de vehículo no encontrado"));
         Tarifa tarifa = tarifaRepository.findById(req.getTarifaId())
                 .orElseThrow(() -> new EntityNotFoundException("Tarifa no encontrada"));
+        boolean existeActivo = abonoRepository.existsByPatenteAndEstado(req.getPatente(), EstadoAbono.ACTIVO);
+        if (existeActivo) {
+            throw new IllegalStateException("Ya existe un abono activo para esta patente");
+        }
+        Espacio espacio = espacioRepository.findFirstByTipoVehiculoAndEstado(
+                tipoVehiculo,
+                Espacio.EstadoEspacio.LIBRE
+        ).orElseThrow(() ->
+                new IllegalStateException("No hay espacios disponibles para el tipo de vehículo: " + tipoVehiculo.getNombre())
+        );
 
-        // Crear abono por 1 mes
+
         LocalDate inicio = LocalDate.now();
         LocalDate fin = inicio.plusMonths(1);
 
@@ -46,91 +58,94 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         abono.setFechaInicio(inicio);
         abono.setFechaFin(fin);
         abono.setEstado(EstadoAbono.ACTIVO);
+        abono.setPatente(req.getPatente());
 
         AbonoMensual guardado = abonoRepository.save(abono);
 
-        // Registrar pago si vino método (opcional)
-        if (req.getMetodoPago() != null && !req.getMetodoPago().isBlank()) {
-            var montoMensual = tarifa.getMontoMensual(); // BigDecimal esperado por tu entidad
-            if (montoMensual == null) {
-                throw new IllegalStateException("La tarifa no tiene montoMensual configurado");
-            }
-            PagoAbono pago = new PagoAbono();
-            pago.setAbono(guardado);
-            // Si tu PagoAbono usa Double:
-            pago.setMonto(montoMensual.doubleValue());
-            pago.setMetodoPago(req.getMetodoPago());
-            pagoAbonoRepository.save(pago);
-        }
-        // Ocupa el espacio
         espacio.setEstado(Espacio.EstadoEspacio.OCUPADO);
         espacioRepository.save(espacio);
 
-        return guardado;
+        return mapToDto(guardado);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public AbonoMensual obtener(Long id) {
-        return abonoRepository.findById(id)
+    public AbonoMensualDTO obtener(Long id) {
+        AbonoMensual abonoMensual = abonoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Abono no encontrado"));
+        return mapToDto(abonoMensual);
     }
 
     @Override
-    public List<AbonoMensual> listarTodos() {
-        return abonoRepository.findAll(Sort.by("fechaFin").descending()).stream().toList();
+    public List<AbonoMensualDTO> listarTodos(Long idUsuario) {
+        return abonoRepository.findByUsuarioId(idUsuario, Sort.by(Sort.Direction.DESC, "fechaFin"))
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<AbonoMensualDTO> listarPorUsuarioYEstado(Long usuarioId, EstadoAbono estado) {
+        return abonoRepository.findByUsuarioIdAndEstado(usuarioId, estado, Sort.by(Sort.Direction.DESC, "fechaFin"))
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Page<AbonoMensual> listar(Long usuarioId, EstadoAbono estado, Pageable pageable) {
+    public Page<AbonoMensualDTO> listar(Long usuarioId, EstadoAbono estado, Pageable pageable) {
+        Page<AbonoMensual> page;
         if (usuarioId != null && estado != null) {
-            // Ejemplo con ExampleMatcher si querés ambos filtros
             AbonoMensual probe = new AbonoMensual();
             probe.setUsuarioId(usuarioId);
             probe.setEstado(estado);
             ExampleMatcher matcher = ExampleMatcher.matchingAll();
-            return abonoRepository.findAll(Example.of(probe, matcher), pageable);
+            page = abonoRepository.findAll(Example.of(probe, matcher), pageable);
         } else if (usuarioId != null) {
-            return abonoRepository.findByUsuarioId(usuarioId, pageable);
+            page = abonoRepository.findByUsuarioId(usuarioId, pageable);
         } else if (estado != null) {
-            return abonoRepository.findByEstado(estado, pageable);
+            page = abonoRepository.findByEstado(estado, pageable);
+        } else {
+            page = abonoRepository.findAll(pageable);
         }
-        return abonoRepository.findAll(pageable);
+
+        return page.map(this::mapToDto);
     }
 
     @Override
     @Transactional
-    public AbonoMensual cancelarAbono(Long id) {
-        AbonoMensual abono = obtener(id);
-        if (abono.getEstado() == EstadoAbono.CANCELADO) return abono;
+    public AbonoMensualDTO cancelarAbono(Long id) {
+        AbonoMensual abono = abonoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Abono no encontrado"));
+
+        if (abono.getEstado() == EstadoAbono.CANCELADO) return mapToDto(abono);
 
         abono.setEstado(EstadoAbono.CANCELADO);
         abonoRepository.save(abono);
 
-        // Libera el espacio
         Espacio espacio = abono.getEspacio();
         if (espacio != null) {
             espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
             espacioRepository.save(espacio);
         }
 
-        return abono;
+        return mapToDto(abono);
     }
 
     @Override
     @Transactional
-    public AbonoMensual renovarAbono(Long id, int dias) {
-        if (dias <= 0) dias = 30;
-        AbonoMensual abono = obtener(id);
+    public AbonoMensualDTO renovarAbono(Long id) {
+        AbonoMensual abono = abonoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Abono no encontrado"));
 
-        // Extiende la fecha fin y reactiva si no estaba cancelado
-        abono.setFechaFin(abono.getFechaFin().plusDays(dias));
+        abono.setFechaFin(abono.getFechaFin().plusMonths(1));
         if (abono.getEstado() != EstadoAbono.CANCELADO) {
             abono.setEstado(EstadoAbono.ACTIVO);
         }
 
-        return abonoRepository.save(abono);
+        AbonoMensual renovado = abonoRepository.save(abono);
+        return mapToDto(renovado);
     }
 
     @Override
@@ -141,5 +156,29 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         activosVencidos.forEach(a -> a.setEstado(EstadoAbono.VENCIDO));
         abonoRepository.saveAll(activosVencidos);
         return activosVencidos.size();
+    }
+
+    private AbonoMensualDTO mapToDto(AbonoMensual abono) {
+        AbonoMensualDTO dto = new AbonoMensualDTO();
+        dto.setId(abono.getId());
+        dto.setUsuarioId(abono.getUsuarioId());
+        dto.setEspacioId(abono.getEspacio() != null ? abono.getEspacio().getId() : null);
+        dto.setTipoVehiculoId(abono.getTipoVehiculo() != null ? abono.getTipoVehiculo().getId() : null);
+        dto.setTarifaId(abono.getTarifa() != null ? abono.getTarifa().getId() : null);
+        dto.setPatente(abono.getPatente());
+        dto.setFechaInicio(abono.getFechaInicio());
+        dto.setFechaFin(abono.getFechaFin());
+        dto.setEstado(abono.getEstado() != null ? abono.getEstado().name() : null);
+        dto.setEspacio(abono.getEspacio().getCodigo() != null ? abono.getEspacio().getCodigo() : null);
+        dto.setMontoMensual(abono.getTarifa().getMontoMensual() != null ? abono.getTarifa().getMontoMensual() : null);
+
+        Pago pago = pagoRepository.getByAbono_Id(abono.getId());
+        boolean pagado = false;
+        if (pago != null){
+            pagado = pago.getEstado().equals(EstadoPago.COMPLETADO);
+        }
+        dto.setPagado(pagado);
+
+        return dto;
     }
 }

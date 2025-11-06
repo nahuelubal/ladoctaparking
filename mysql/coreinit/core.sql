@@ -52,22 +52,14 @@ CREATE TABLE metodos_pago (
     nombre VARCHAR(50) NOT NULL UNIQUE
 );
 
-CREATE TABLE pagos (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    ticket_id BIGINT NOT NULL,
-    metodo_pago_id BIGINT NOT NULL,
-    monto DECIMAL(10,2) NOT NULL,
-    fecha_pago DATETIME NOT NULL,
-    estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'COMPLETADO',
-    FOREIGN KEY (ticket_id) REFERENCES tickets(id),
-    FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
-);
+
 
 CREATE TABLE reservas (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     usuario_id BIGINT NOT NULL,
     espacio_id BIGINT,
     tipo_vehiculo_id BIGINT,
+    patente VARCHAR(20) NOT NULL,
     fecha_inicio DATETIME NOT NULL,
     fecha_fin DATETIME NOT NULL,
     estado ENUM('ACTIVA','CANCELADA','FINALIZADA') DEFAULT 'ACTIVA',
@@ -81,12 +73,26 @@ CREATE TABLE abonos_mensuales (
     espacio_id BIGINT NOT NULL,
     tipo_vehiculo_id BIGINT NOT NULL,
     tarifa_id BIGINT NOT NULL,
+    patente VARCHAR(20) NOT NULL,
     fecha_inicio DATE NOT NULL,
     fecha_fin DATE NOT NULL,
     estado ENUM('ACTIVO','VENCIDO','CANCELADO') DEFAULT 'ACTIVO',
     FOREIGN KEY (espacio_id) REFERENCES espacios(id),
     FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
     FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
+);
+
+CREATE TABLE pagos (
+                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                       ticket_id BIGINT NULL,
+                       abono_id BIGINT NULL,
+                       metodo_pago_id BIGINT NOT NULL,
+                       monto DECIMAL(10,2) NOT NULL,
+                       fecha_pago DATETIME NOT NULL,
+                       estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'COMPLETADO',
+                       FOREIGN KEY (ticket_id) REFERENCES tickets(id),
+                       FOREIGN KEY (abono_id) REFERENCES abonos_mensuales(id),
+                       FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
 );
 INSERT INTO tipo_vehiculos (nombre)
 VALUES
@@ -98,7 +104,7 @@ VALUES
 -- Supone IDs: 1=Auto, 2=Moto, 3=Camioneta
 INSERT INTO tarifas (tipo_vehiculo_id, monto_por_hora, monto_por_dia, monto_mensual, activo, fecha_inicio)
 VALUES
-    (1, 1500.00, 8000.00, 70000.00, TRUE, NOW()),  -- Auto
+    (1, 1500.00, 8000.00, 7.00, TRUE, NOW()),  -- Auto
     (2, 1000.00, 5000.00, 40000.00, TRUE, NOW()),  -- Moto
     (3, 1800.00, 9000.00, 85000.00, TRUE, NOW()); -- Camioneta
 

@@ -12,5 +12,6 @@ import java.util.Optional;
 public interface PagoRepository extends JpaRepository<Pago, Long> {
     List<Pago> findByTicketId(Long ticketId);
     List<Pago> findByTicketIdAndEstado(Long ticketId, EstadoPago estadoPago);
+    Pago getByAbono_Id(Long abonoId);
 }
 

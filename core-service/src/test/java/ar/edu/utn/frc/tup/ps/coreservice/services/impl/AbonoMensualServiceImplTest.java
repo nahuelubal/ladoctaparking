@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
+import ar.edu.utn.frc.tup.ps.coreservice.dto.AbonoMensualDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearAbonoRequest;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Espacio;
@@ -84,12 +85,12 @@ class AbonoMensualServiceImplTest {
         req.setMetodoPago("MERCADO_PAGO");
 
         // when
-        AbonoMensual creado = service.crearAbono(req);
+        AbonoMensualDTO creado = service.crearAbono(req);
 
         // then
         assertNotNull(creado.getId());
         assertEquals(1L, creado.getUsuarioId());
-        assertEquals(ACTIVO, creado.getEstado());
+        assertEquals(ACTIVO.toString(), creado.getEstado());
         assertEquals(LocalDate.now().plusMonths(1), creado.getFechaFin());
 
         verify(abonoRepo).save(abonoCap.capture());
@@ -115,9 +116,9 @@ class AbonoMensualServiceImplTest {
 
         when(abonoRepo.findById(5L)).thenReturn(Optional.of(abono));
 
-        AbonoMensual cancelado = service.cancelarAbono(5L);
+        AbonoMensualDTO cancelado = service.cancelarAbono(5L);
 
-        assertEquals(CANCELADO, cancelado.getEstado());
+        assertEquals(CANCELADO.toString(), cancelado.getEstado());
         verify(espacioRepo).save(argThat(e -> e.getEstado() == Espacio.EstadoEspacio.LIBRE));
         verify(abonoRepo).save(abono);
     }
@@ -132,10 +133,10 @@ class AbonoMensualServiceImplTest {
         when(abonoRepo.findById(5L)).thenReturn(Optional.of(abono));
         when(abonoRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        AbonoMensual renovado = service.renovarAbono(5L, 0);
+        AbonoMensualDTO renovado = service.renovarAbono(5L);
 
         assertEquals(LocalDate.now().plusDays(30), renovado.getFechaFin());
-        assertEquals(ACTIVO, renovado.getEstado());
+        assertEquals(ACTIVO.toString(), renovado.getEstado());
     }
 
     @Test

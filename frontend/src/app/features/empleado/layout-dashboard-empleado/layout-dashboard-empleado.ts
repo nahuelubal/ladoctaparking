@@ -62,6 +62,8 @@ export class LayoutDashboardEmpleadoComponent {
 
   cerrarSesion() {
     console.log('Sesión cerrada');
+    localStorage.removeItem('token');
+    localStorage.removeItem('idUsuario');
     this.router.navigate(['/login']);
   }
 

@@ -17,8 +17,11 @@ public class Pago {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "ticket_id", nullable = false)
+    @JoinColumn(name = "ticket_id", nullable = true)
     private Ticket ticket;
+    @ManyToOne
+    @JoinColumn(name = "abono_id", nullable = true)
+    private AbonoMensual abono;
 
     @ManyToOne
     @JoinColumn(name = "metodo_pago_id", nullable = false)

@@ -14,6 +14,10 @@ public interface PagoService {
      * Crear un pago en el sistema y generar URL/QR de Mercado Pago si aplica
      */
     PagoDTO crearPago(PagoCreacionDTO dto);
+    /**
+     * Crear un pago asociado a un abono mensual
+     */
+    PagoDTO crearPagoAbono(Long abonoId, Long metodoPagoId);
 
     /**
      * Marcar un pago como completado (usualmente después de confirmación de Mercado Pago)

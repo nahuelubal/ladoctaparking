@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.controller;
 
 import ar.edu.utn.frc.tup.ps.coreservice.config.MapperConfig;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.AbonoMensualDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearAbonoRequest;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual;
 import ar.edu.utn.frc.tup.ps.coreservice.services.AbonoMensualService;
@@ -10,12 +11,12 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
@@ -29,8 +30,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = AbonoMensualController.class)
 @AutoConfigureMockMvc(addFilters = false)
-// ✅ Importa el MapperConfig para que el ModelMapper esté disponible en el contexto
-@Import(MapperConfig.class)
 class AbonoMensualControllerTest {
 
     @Autowired
@@ -40,17 +39,17 @@ class AbonoMensualControllerTest {
     ObjectMapper mapper;
 
     @SuppressWarnings("removal")
-    @MockBean
+    @MockitoBean
     AbonoMensualService service;
 
     @Test
     void listar_ok() throws Exception {
-        AbonoMensual a = new AbonoMensual();
+        AbonoMensualDTO a = new AbonoMensualDTO();
         a.setId(1L);
         a.setUsuarioId(9L);
-        a.setEstado(ACTIVO);
+        a.setEstado(ACTIVO.toString());
 
-        Page<AbonoMensual> page = new PageImpl<>(List.of(a));
+        Page<AbonoMensualDTO> page = new PageImpl<AbonoMensualDTO>(List.of(a));
 
         Mockito.when(service.listar(any(), any(), any(Pageable.class))).thenReturn(page);
 
@@ -62,10 +61,10 @@ class AbonoMensualControllerTest {
 
     @Test
     void obtener_ok() throws Exception {
-        AbonoMensual a = new AbonoMensual();
+        AbonoMensualDTO a = new AbonoMensualDTO();
         a.setId(2L);
         a.setUsuarioId(5L);
-        a.setEstado(ACTIVO);
+        a.setEstado(ACTIVO.toString());
 
         Mockito.when(service.obtener(2L)).thenReturn(a);
 
@@ -84,10 +83,10 @@ class AbonoMensualControllerTest {
         req.setTarifaId(30L);
         req.setMetodoPago("MERCADO_PAGO");
 
-        AbonoMensual creado = new AbonoMensual();
+        AbonoMensualDTO creado = new AbonoMensualDTO();
         creado.setId(77L);
         creado.setUsuarioId(1L);
-        creado.setEstado(ACTIVO);
+        creado.setEstado(ACTIVO.toString());
         creado.setFechaInicio(LocalDate.now());
         creado.setFechaFin(LocalDate.now().plusMonths(1));
 
@@ -103,9 +102,9 @@ class AbonoMensualControllerTest {
 
     @Test
     void cancelar_ok() throws Exception {
-        AbonoMensual cancelado = new AbonoMensual();
+        AbonoMensualDTO cancelado = new AbonoMensualDTO();
         cancelado.setId(5L);
-        cancelado.setEstado(AbonoMensual.EstadoAbono.CANCELADO);
+        cancelado.setEstado(AbonoMensual.EstadoAbono.CANCELADO.toString());
 
         Mockito.when(service.cancelarAbono(5L)).thenReturn(cancelado);
 
@@ -116,14 +115,14 @@ class AbonoMensualControllerTest {
 
     @Test
     void renovar_ok() throws Exception {
-        AbonoMensual renovado = new AbonoMensual();
+        AbonoMensualDTO renovado = new AbonoMensualDTO();
         renovado.setId(6L);
-        renovado.setEstado(ACTIVO);
+        renovado.setEstado(ACTIVO.toString());
         renovado.setFechaFin(LocalDate.now().plusDays(30));
 
-        Mockito.when(service.renovarAbono(6L, 30)).thenReturn(renovado);
+        Mockito.when(service.renovarAbono(6L)).thenReturn(renovado);
 
-        mvc.perform(put("/api/v1/abonos/renovar/6").param("dias", "30"))
+        mvc.perform(put("/api/v1/abonos/renovar/6").param("dias"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado", is("ACTIVO")));
     }

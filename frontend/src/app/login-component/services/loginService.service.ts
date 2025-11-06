@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { _Bottom } from '@angular/cdk/scrolling';
 
 interface AuthResponse {
   token: string;
   email: string;
   nombre: string;
   rol: string;
+  idUsuario: number;
 }
 
 @Injectable({

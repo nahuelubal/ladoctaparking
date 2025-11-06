@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.config.QrGenerator;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
+import ar.edu.utn.frc.tup.ps.coreservice.repositories.AbonoMensualRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.MetodoPagoRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.PagoRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.TicketRepository;
@@ -38,6 +39,7 @@ public class PagoServiceImpl implements PagoService {
     private final PagoRepository pagoRepository;
     private final MetodoPagoRepository metodoPagoRepository;
     private final TicketRepository ticketRepository;
+    private final AbonoMensualRepository abonoRepository;
     private final ModelMapper modelMapper;
     private final QrGenerator qrGenerator;
 
@@ -85,6 +87,42 @@ public class PagoServiceImpl implements PagoService {
         pagoDTOResponse.setAlias(alias);
         log.info("🔗 Link generado: " + qrUrl);
         return pagoDTOResponse;
+    }
+
+    @Override
+    public PagoDTO crearPagoAbono(Long abonoId, Long metodoPagoId) {
+        AbonoMensual abono = abonoRepository.findById(abonoId)
+                .orElseThrow(() -> new RuntimeException("Abono no encontrado"));
+
+        MetodoPago metodoPago = metodoPagoRepository.findById(metodoPagoId)
+                .orElseThrow(() -> new RuntimeException("Método de pago no encontrado"));
+
+        if (abono.getTarifa() == null || abono.getTarifa().getMontoMensual() == null) {
+            throw new RuntimeException("El abono no tiene una tarifa mensual configurada.");
+        }
+
+        Pago pago = new Pago();
+        pago.setAbono(abono);
+        pago.setMetodoPago(metodoPago);
+        pago.setMonto(abono.getTarifa().getMontoMensual());
+        pago.setFechaPago(LocalDateTime.now());
+
+        String linkPago = null;
+
+        if ("Mercado Pago".equalsIgnoreCase(metodoPago.getNombre())) {
+            pago.setEstado(EstadoPago.PENDIENTE);
+            pago = pagoRepository.save(pago);
+
+            try {
+                linkPago = generarLinkMercadoPagoAbono(pago);
+            } catch (Exception e) {
+                throw new RuntimeException("Error generando link de Mercado Pago: " + e.getMessage(), e);
+            }
+        }
+
+        PagoDTO dto = mapToDto(pago);
+        dto.setQrUrl(linkPago);
+        return dto;
     }
 
     @Override
@@ -201,6 +239,48 @@ public class PagoServiceImpl implements PagoService {
             throw new RuntimeException("Error generando link de Mercado Pago (MPException)", e);
         }
     }
+    private String generarLinkMercadoPagoAbono(Pago pago) {
+        try {
+            log.info("🟢 Generando preferencia de Mercado Pago para Abono #" + pago.getAbono().getId());
+            log.info("💰 Monto: " + pago.getMonto());
+
+            com.mercadopago.MercadoPagoConfig.setAccessToken(mpAccessToken);
+            PreferenceClient client = new PreferenceClient();
+
+            BigDecimal unitPrice = pago.getMonto().setScale(2, RoundingMode.HALF_UP);
+
+            PreferenceItemRequest item = PreferenceItemRequest.builder()
+                    .title("Renovación Abono #" + pago.getAbono().getId())
+                    .quantity(1)
+                    .unitPrice(unitPrice)
+                    .currencyId("ARS")
+                    .build();
+
+            PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
+                    .success("https://tuservidor.com/pagos/success")
+                    .failure("https://tuservidor.com/pagos/failure")
+                    .pending("https://tuservidor.com/pagos/pending")
+                    .build();
+
+            PreferenceRequest request = PreferenceRequest.builder()
+                    .items(List.of(item))
+                    .backUrls(backUrls)
+                    .autoReturn("approved")
+                    .externalReference(String.valueOf(pago.getId()))
+                    .build();
+
+            Preference preference = client.create(request);
+            String initPoint = preference.getInitPoint();
+
+            log.info("✅ Link de pago generado: " + initPoint);
+            return initPoint;
+
+        } catch (MPApiException | MPException e) {
+            log.error("❌ Error generando link de Mercado Pago para abono", e);
+            throw new RuntimeException("Error generando link de Mercado Pago", e);
+        }
+    }
+
 
 
     private PagoDTO mapToDto(Pago pago) {

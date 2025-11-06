@@ -7,6 +7,7 @@ public class CrearAbonoRequest {
     private Long usuarioId;
     private Long espacioId;
     private Long tipoVehiculoId;
+    private String patente;
     private Long tarifaId;
-    private String metodoPago; // opcional
+    private String metodoPago;
 }
