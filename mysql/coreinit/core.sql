@@ -186,3 +186,22 @@ VALUES
  'Verificación diaria del sistema de notificaciones',
  '<p>Informe automático: sistema de notificaciones operativo correctamente.</p>',
  'GENERICA', 'ENVIADA', NULL, NOW(), NOW());
+
+-- ==== RESERVAS DE PRUEBA ====
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES (101, (SELECT id FROM espacios WHERE codigo = 'A3'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Auto'),
+        'AA123BB', DATE_ADD(NOW(), INTERVAL 1 HOUR), DATE_ADD(NOW(), INTERVAL 3 HOUR), 'ACTIVA');
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES (102, (SELECT id FROM espacios WHERE codigo = 'M4'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Moto'),
+        'AB234CD', DATE_ADD(NOW(), INTERVAL 2 HOUR), DATE_ADD(NOW(), INTERVAL 5 HOUR), 'ACTIVA');
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES (103, (SELECT id FROM espacios WHERE codigo = 'C3'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Camioneta'),
+        'AC345DE', DATE_ADD(NOW(), INTERVAL 1 DAY), DATE_ADD(NOW(), INTERVAL 1 DAY + 2 HOUR), 'ACTIVA');
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES (101, (SELECT id FROM espacios WHERE codigo = 'A21'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Auto'),
+        'AD456EF', DATE_ADD(NOW(), INTERVAL -2 DAY), DATE_ADD(NOW(), INTERVAL -2 DAY + 3 HOUR), 'CANCELADA');
+

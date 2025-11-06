@@ -85,4 +85,23 @@ class ReservaServiceImplTest {
         assertThat(cancelada.getEstado()).isEqualTo(Reserva.EstadoReserva.CANCELADA);
         verify(reservaNotificationService).sendCancelacion(any());
     }
+    @Test
+    void crearReserva_tipoVehiculoNoEncontrado_lanzaExcepcion() {
+        when(espacioRepository.findById(anyLong())).thenReturn(Optional.of(new Espacio()));
+        when(tipoVehiculoRepository.findById(anyLong())).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> reservaService.crearReserva(req))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Tipo de vehículo no encontrado");
+    }
+    @Test
+    void crearReserva_espacioNoEncontrado_lanzaExcepcion() {
+        when(espacioRepository.findById(anyLong())).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> reservaService.crearReserva(req))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Espacio no encontrado");
+    }
+
+
 }

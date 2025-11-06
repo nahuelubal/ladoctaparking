@@ -16,6 +16,7 @@ public class ReservaDTO {
     private Long espacioId;
     private Long tipoVehiculoId;
     private String estado;
+    private String patente;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
     private LocalDateTime fechaInicio;

@@ -1,13 +1,16 @@
 <mat-card>
   <h2>Nueva reserva</h2>
+
   <app-calendario-disponibilidad (rangoSeleccionado)="onRangoSeleccionado($event)"></app-calendario-disponibilidad>
+
   <form [formGroup]="form" class="grid">
+
     <mat-form-field appearance="outline">
       <mat-label>Tipo de vehículo</mat-label>
       <mat-select formControlName="tipoVehiculoId">
-        <mat-option [value]="1">Auto</mat-option>
-        <mat-option [value]="2">Moto</mat-option>
-        <!-- TODO: cargar desde catálogo real si ya lo tenés -->
+        <mat-option *ngFor="let tipo of tiposVehiculo()" [value]="tipo.id">
+          {{ tipo.nombre }}
+        </mat-option>
       </mat-select>
     </mat-form-field>
 

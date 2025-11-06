@@ -1,16 +1,18 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
-
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearReservaRequest;
-import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
-
+import ar.edu.utn.frc.tup.ps.coreservice.entities.Espacio;
+import ar.edu.utn.frc.tup.ps.coreservice.entities.Reserva;
+import ar.edu.utn.frc.tup.ps.coreservice.entities.TipoVehiculo;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.EspacioRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.ReservaRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.TipoVehiculoRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaNotificationService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -21,23 +23,29 @@ public class ReservaServiceImpl implements ReservaService {
     private final ReservaRepository reservaRepository;
     private final EspacioRepository espacioRepository;
     private final TipoVehiculoRepository tipoVehiculoRepository;
-    private final ReservaNotificationService reservaNotificationService; // 👈 agregado
+    private final ReservaNotificationService reservaNotificationService;
 
     @Override
     @Transactional
     public Reserva crearReserva(CrearReservaRequest req) {
-        Espacio espacio = espacioRepository.findById(req.getEspacioId())
-                .orElseThrow(() -> new RuntimeException("Espacio no encontrado"));
-        TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(req.getTipoVehiculoId())
-                .orElseThrow(() -> new RuntimeException("Tipo de vehículo no encontrado"));
 
-        // Validación: espacio disponible
+        // 🧩 Validaciones previas
+        if (req.getEspacioId() == null || req.getTipoVehiculoId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar espacioId y tipoVehiculoId");
+        }
+
+        // ⚙️ Referencias administradas (evita detached entities)
+        Espacio espacio = espacioRepository.getReferenceById(req.getEspacioId());
+        TipoVehiculo tipoVehiculo = tipoVehiculoRepository.getReferenceById(req.getTipoVehiculoId());
+
+        // 🔍 Validación: espacio disponible
         var solapadas = reservaRepository.findReservasSuperpuestas(
                 req.getEspacioId(), req.getFechaInicio(), req.getFechaFin());
         if (!solapadas.isEmpty()) {
-            throw new RuntimeException("El espacio ya está reservado en ese horario");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El espacio ya está reservado en ese horario");
         }
 
+        // 🧱 Crear reserva
         Reserva r = new Reserva();
         r.setUsuarioId(req.getUsuarioId());
         r.setEspacio(espacio);
@@ -46,9 +54,16 @@ public class ReservaServiceImpl implements ReservaService {
         r.setFechaFin(req.getFechaFin());
         r.setEstado(Reserva.EstadoReserva.ACTIVA);
 
-        Reserva saved = reservaRepository.save(r);
+        // 👇 Aseguramos compatibilidad con la columna NOT NULL en BD
+        if (req.getPatente() == null || req.getPatente().isBlank()) {
+            r.setPatente("SIN-PATENTE"); // evita null constraint
+        } else {
+            r.setPatente(req.getPatente().trim().toUpperCase());
+        }
 
-        // 👇 Notificación de confirmación
+        Reserva saved = reservaRepository.saveAndFlush(r);
+
+        // 📧 Intentamos enviar notificación (sin romper si falla)
         try {
             reservaNotificationService.sendConfirmacion(saved);
         } catch (Exception e) {
@@ -61,7 +76,7 @@ public class ReservaServiceImpl implements ReservaService {
     @Override
     public Reserva obtenerReserva(Long id) {
         return reservaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva no encontrada"));
     }
 
     @Override
@@ -76,10 +91,8 @@ public class ReservaServiceImpl implements ReservaService {
     public Reserva cancelarReserva(Long id) {
         Reserva r = obtenerReserva(id);
         r.setEstado(Reserva.EstadoReserva.CANCELADA);
+        Reserva saved = reservaRepository.saveAndFlush(r);
 
-        Reserva saved = reservaRepository.save(r);
-
-        // 👇 Notificación de cancelación
         try {
             reservaNotificationService.sendCancelacion(saved);
         } catch (Exception e) {
