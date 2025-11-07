@@ -131,6 +131,7 @@ export class AbonosComponent implements OnInit {
   /** 🔹 Pago / Renovación según estado */
   realizarPago(abono: Abono) {
     const metodoPagoId = 2; // Mercado Pago
+    localStorage.setItem('abonoEnPago', abono.id.toString());
     this.pagoService.crearPagoAbono(abono.id, metodoPagoId).subscribe({
       next: (pago) => {
         if (pago.qrUrl) window.location.href = pago.qrUrl;
@@ -143,3 +144,4 @@ export class AbonosComponent implements OnInit {
   /** Mantengo el computed por si querés hacer filtros locales extra en el futuro */
   abonosFiltrados = computed(() => this.abonos());
 }
+mg seve

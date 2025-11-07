@@ -104,9 +104,9 @@ VALUES
 -- Supone IDs: 1=Auto, 2=Moto, 3=Camioneta
 INSERT INTO tarifas (tipo_vehiculo_id, monto_por_hora, monto_por_dia, monto_mensual, activo, fecha_inicio)
 VALUES
-    (1, 1500.00, 8000.00, 7.00, TRUE, NOW()),  -- Auto
-    (2, 1000.00, 5000.00, 40000.00, TRUE, NOW()),  -- Moto
-    (3, 1800.00, 9000.00, 85000.00, TRUE, NOW()); -- Camioneta
+    (1, 2000.00, 10000.00, 70000.00, TRUE, NOW()),  -- Auto
+    (2, 1500.00, 8000.00, 40000.00, TRUE, NOW()),  -- Moto
+    (3, 2500.00, 12000.00, 85000.00, TRUE, NOW()); -- Camioneta
 
 
 

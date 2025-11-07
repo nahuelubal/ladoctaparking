@@ -42,6 +42,10 @@ public interface PagoService {
      * Obtener todos los metodos de pagos
      */
     List<MetodoPago>obtenerMetodosPago();
+    /**
+     * Confirmar el pago de abono
+     */
+    public void confirmarPagoAbono(Long abonoId);
 
 }
 

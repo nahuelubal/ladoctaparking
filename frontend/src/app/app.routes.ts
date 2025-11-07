@@ -12,11 +12,16 @@ import { DashboardEmpleadoComponent } from './features/empleado/dashboard-emplea
 import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
 import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
 import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
+import { PagoExitosoComponent } from './features/cliente/pago-exitoso/pago-exitoso';
+import { PagoFallidoComponent } from './features/cliente/pago-fallido/pago-fallido';
+import { PagoPendienteComponent } from './features/cliente/pago-pendiente/pago-pendiente';
 
 // 👇 Nueva importación lazy standalone
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
-
+  { path: 'pago-exitoso', component: PagoExitosoComponent },
+  { path: 'pago-fallido', component: PagoFallidoComponent },
+  { path: 'pago-pendiente', component: PagoPendienteComponent },
   // Públicas
   { path: 'login', component: LoginComponent },
   { path: 'crear-usuario', component: CreateUserComponent },

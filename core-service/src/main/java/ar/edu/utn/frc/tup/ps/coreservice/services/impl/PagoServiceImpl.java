@@ -18,6 +18,7 @@ import com.mercadopago.client.preference.PreferenceRequest;
 import com.mercadopago.exceptions.MPApiException;
 import com.mercadopago.exceptions.MPException;
 import com.mercadopago.resources.preference.Preference;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -257,9 +258,9 @@ public class PagoServiceImpl implements PagoService {
                     .build();
 
             PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
-                    .success("https://tuservidor.com/pagos/success")
-                    .failure("https://tuservidor.com/pagos/failure")
-                    .pending("https://tuservidor.com/pagos/pending")
+                    .success("http://localhost:4200/pago-exitoso")
+                    .failure("http://localhost:4200/pago-fallido")
+                    .pending("http://localhost:4200/pago-pendiente")
                     .build();
 
             PreferenceRequest request = PreferenceRequest.builder()
@@ -269,17 +270,37 @@ public class PagoServiceImpl implements PagoService {
                     .externalReference(String.valueOf(pago.getId()))
                     .build();
 
+
             Preference preference = client.create(request);
+
             String initPoint = preference.getInitPoint();
 
             log.info("✅ Link de pago generado: " + initPoint);
             return initPoint;
 
-        } catch (MPApiException | MPException e) {
-            log.error("❌ Error generando link de Mercado Pago para abono", e);
-            throw new RuntimeException("Error generando link de Mercado Pago", e);
+        } catch (MPApiException e) {
+            log.error("❌ Error generando link de Mercado Pago. Status: " + e.getStatusCode());
+            log.error("❌ Response: " + e.getApiResponse().getContent());
+            throw new RuntimeException("Error generando link de Mercado Pago: " + e.getApiResponse().getContent(), e);
+        } catch (MPException e) {
+            log.error("❌ Error SDK Mercado Pago", e);
+            throw new RuntimeException("Error SDK Mercado Pago", e);
         }
+
     }
+    @Transactional
+    public void confirmarPagoAbono(Long abonoId) {
+        AbonoMensual abono = abonoRepository.findById(abonoId)
+                .orElseThrow(() -> new EntityNotFoundException("Abono no encontrado"));
+
+        abono.setEstado(AbonoMensual.EstadoAbono.ACTIVO);
+        abonoRepository.save(abono);
+        Pago pago = pagoRepository.getByAbono_Id(abonoId);
+        pago.setEstado(EstadoPago.COMPLETADO);
+        pagoRepository.save(pago);
+        log.info("✅ Abono #" + abonoId + " confirmado y marcado como pagado.");
+    }
+
 
 
 
