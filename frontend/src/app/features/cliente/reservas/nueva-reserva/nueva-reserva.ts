@@ -10,6 +10,7 @@ import { ReservaService } from '../../../../core/services/reserva.service';
 import { EspacioService, EspacioDTO } from '../../../../core/services/espacio.service';
 import { CalendarioDisponibilidadComponent } from '../calendario/calendario-disponibilidad';
 import { TokenserviceService } from '../../../../core/services/tokenservice.service';
+import { TipoVehiculoService, TipoVehiculoDTO } from '../../../../core/services/tipo-vehiculo.service'; // ✅ nuevo import
 
 @Component({
   selector: 'app-nueva-reserva',
@@ -20,22 +21,22 @@ import { TokenserviceService } from '../../../../core/services/tokenservice.serv
     CalendarioDisponibilidadComponent
   ],
   templateUrl: './nueva-reserva.html',
-  styleUrls: ['./nueva-reserva.css'] // 👈 array, no "styleUrl"
+  styleUrls: ['./nueva-reserva.css']
 })
 export class NuevaReservaComponent implements OnInit {
-  espacios = signal<EspacioDTO[]>([]);
-  cargando = signal<boolean>(false);
 
-  // 👇 declaramos y luego inicializamos en el constructor (o en ngOnInit)
+  espacios = signal<EspacioDTO[]>([]);
+  tiposVehiculo = signal<TipoVehiculoDTO[]>([]); // ✅ nuevo
+  cargando = signal<boolean>(false);
   form!: FormGroup;
 
   constructor(
     private fb: FormBuilder,
     private api: ReservaService,
     private espaciosApi: EspacioService,
+    private tipoVehiculoApi: TipoVehiculoService, // ✅ nuevo
     private tokenService: TokenserviceService
   ) {
-    // ✅ inicialización aquí evita "Property 'fb' is used before its initialization"
     this.form = this.fb.group({
       usuarioId: [null, Validators.required],
       tipoVehiculoId: [null, Validators.required],
@@ -47,9 +48,10 @@ export class NuevaReservaComponent implements OnInit {
 
   ngOnInit(): void {
     const id = this.tokenService.getUserId?.() ?? 0;
-    if (id) this.form.get('usuarioId')?.setValue(id); // evita problemas de tipos
+    if (id) this.form.patchValue({ usuarioId: id });
 
     this.cargarEspaciosLibres();
+    this.cargarTiposVehiculo(); // ✅ nuevo
   }
 
   cargarEspaciosLibres() {
@@ -59,19 +61,37 @@ export class NuevaReservaComponent implements OnInit {
     });
   }
 
+  cargarTiposVehiculo() { // ✅ nuevo
+    this.tipoVehiculoApi.listar().subscribe({
+      next: list => this.tiposVehiculo.set(list),
+      error: err => console.error('Error cargando tipos de vehículo:', err)
+    });
+  }
+
   onRangoSeleccionado(rango: { inicio: Date; fin: Date }) {
-    const inicio = rango.inicio.toISOString().slice(0, 16).replace('T', ' ');
-    const fin = rango.fin.toISOString().slice(0, 16).replace('T', ' ');
-    this.form.patchValue({ fechaInicio: inicio, fechaFin: fin } as any);
+    const inicio = rango.inicio.toISOString().slice(0, 16);
+    const fin = rango.fin.toISOString().slice(0, 16);
+    this.form.patchValue({ fechaInicio: inicio, fechaFin: fin });
   }
 
   crear() {
     if (this.form.invalid) return;
+
+    const raw = this.form.value;
+    const body = {
+      ...raw,
+      fechaInicio: raw.fechaInicio?.toString().replace(' ', 'T'),
+      fechaFin: raw.fechaFin?.toString().replace(' ', 'T')
+    };
+
     this.cargando.set(true);
-    this.api.crear(this.form.value as any).subscribe({
+    this.api.crear(body).subscribe({
       next: () => {
         this.cargando.set(false);
         this.form.reset();
+        const id = this.tokenService.getUserId?.() ?? 0;
+        if (id) this.form.patchValue({ usuarioId: id });
+
         this.cargarEspaciosLibres();
         alert('✅ Reserva creada correctamente');
       },
