@@ -48,6 +48,9 @@ public class GatewayConfig {
                 .route("core-service-reservas", r -> r.path("/api/v1/reservas/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
+                .route("core-service-reportes", r -> r.path("/api/reportes/**")
+                        .filters(f -> f.stripPrefix(0))
+                        .uri("http://core-service:8082"))
 
 
                 .build();
