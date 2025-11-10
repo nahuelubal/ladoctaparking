@@ -3,9 +3,12 @@
   display: flex;
   flex-direction: column;
   gap: 2rem;
-  height: 100%;              /* 🔹 ocupa toda la altura disponible */
-  overflow-y: auto;          /* ✅ habilita scroll vertical */
-  box-sizing: border-box;    /* 🔹 asegura que padding no rompa layout */
+
+  /* ✅ Scroll y altura corregidos */
+  height: calc(100vh - 64px);     /* Ajusta según el alto del header */
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding-bottom: 60px;           /* Para que no se corte el último chart */
 }
 
 /* Título principal */
@@ -47,20 +50,20 @@
   grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
   gap: 2rem;
   width: 100%;
-  padding-bottom: 2rem; /* 🔹 margen inferior para no cortar el último gráfico */
+  padding-bottom: 2rem;
 }
 
 /* Tarjeta individual del gráfico */
 .chart-card {
-  height: 400px;             /* 🔹 un poco más alto para los labels */
+  height: 400px;
   padding: 12px;
-  overflow: hidden;          /* 🔹 evita desbordes internos */
+  overflow: hidden;         /* Evita desbordes internos */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
-/* Scroll personalizado (opcional estético) */
+/* Scroll visual más lindo (opcional) */
 .container::-webkit-scrollbar {
   width: 8px;
 }

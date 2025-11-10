@@ -12,6 +12,15 @@ import { ReportesService } from '../core/services/reportes.service';
 
 Chart.register(...registerables);
 
+// ✅ Definimos el tipo real del DTO que devuelve el backend
+interface OcupacionDTO {
+  capacidadTotal: number;
+  ocupados: number;
+  libres: number;
+  porcentaje: number;
+  ocupacionDiaria: { fecha: string; ocupados: number; porcentaje: number }[];
+}
+
 @Component({
   selector: 'app-reportes',
   standalone: true,
@@ -33,7 +42,8 @@ export class ReportesComponent implements OnInit, AfterViewInit {
   fromDate: Date = new Date(new Date().setDate(new Date().getDate() - 7));
   toDate: Date = new Date();
 
-  ocupacion: any;
+  // ✅ Tipado correcto para evitar "Unresolved variable ocupacionDiaria"
+  ocupacion: OcupacionDTO | null = null;
   ingresos: any;
   abonosVencidos: any;
 
@@ -93,31 +103,47 @@ export class ReportesComponent implements OnInit, AfterViewInit {
   }
 
   cargarDatos(): void {
-    const fromIso = this.dp.transform(this.fromDate, "yyyy-MM-dd'T'00:00:00")!;
-    const toIso = this.dp.transform(this.toDate, "yyyy-MM-dd'T'23:59:59")!;
 
-    this.api.getOcupacion(fromIso, toIso).subscribe(res => {
-      this.ocupacion = res;
+    // === 🟦 OCUPACIÓN ===
+    this.api.getOcupacion(this.fromDate, this.toDate).subscribe(res => {
+      this.ocupacion = res as OcupacionDTO;
+
       if (this.ocupacionChart) {
-        this.ocupacionChart.data.labels = res.ocupacionDiaria.map((d: any) => d.fecha);
-        this.ocupacionChart.data.datasets[0].data = res.ocupacionDiaria.map((d: any) => d.porcentaje);
+        const datos = this.ocupacion?.ocupacionDiaria ?? [];
+
+        this.ocupacionChart.data.labels = datos.map(d => d.fecha);
+        (this.ocupacionChart.data.datasets[0].data as number[]) = datos.map(d => d.porcentaje);
+
         this.ocupacionChart.update();
       }
     });
 
-    this.api.getIngresos(fromIso, toIso).subscribe(res => this.ingresos = res);
-    this.api.getAbonosVencidos().subscribe(res => this.abonosVencidos = res);
+    // === 💰 INGRESOS ===
+    this.api.getIngresos(this.fromDate, this.toDate).subscribe(res => {
+      this.ingresos = res;
+    });
 
-    this.api.getOcupacionPorFranja(fromIso, toIso, 'HOUR').subscribe((res: any[]) => {
+    // === ⚠️ ABONOS VENCIDOS ===
+    this.api.getAbonosVencidos(this.fromDate, this.toDate).subscribe(res => {
+      this.abonosVencidos = res;
+    });
+
+    // === ⏰ OCUPACIÓN POR FRANJA ===
+    this.api.getOcupacionPorFranja(this.fromDate, this.toDate, 'HOUR').subscribe((res: any[]) => {
+
       if (this.franjaChart) {
-        this.franjaChart.data.labels = res.map(f => {
-          const d = this.dp.transform(f.desde, 'HH:mm');
-          const h = this.dp.transform(f.hasta, 'HH:mm');
-          return `${d} - ${h}`;
+        this.franjaChart.data.labels = res.map((f: any) => {
+          const desde = this.dp.transform(f.desde, 'HH:mm');
+          const hasta = this.dp.transform(f.hasta, 'HH:mm');
+          return `${desde} - ${hasta}`;
         });
-        this.franjaChart.data.datasets[0].data = res.map(f => f.ocupacionPromedio);
+
+        (this.franjaChart.data.datasets[0].data as number[]) = res.map((f: any) => f.ocupacionPromedio);
+
         this.franjaChart.update();
       }
     });
   }
+
+
 }
