@@ -10,7 +10,7 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "experimentalDecorators": true,
+    "experimentalDecorators": true,             // ✅ Habilita decoradores clásicos
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve"
@@ -20,7 +20,11 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
     "typeCheckHostBindings": true,
-    "strictTemplates": true
+    "strictTemplates": true,
+
+    // 🔥 Clave para Angular 20:
+    // Usa el sistema de decoradores legacy (como los que ya tenés en tu código)
+    "enableDecoratorsLegacy": true
   },
   "files": [],
   "references": [

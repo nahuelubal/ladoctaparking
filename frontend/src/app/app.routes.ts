@@ -12,6 +12,7 @@ import { DashboardEmpleadoComponent } from './features/empleado/dashboard-emplea
 import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
 import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
 import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
+import {ReportesComponent} from './reportes/reportes.component';
 
 // 👇 Nueva importación lazy standalone
 export const routes: Routes = [
@@ -45,6 +46,8 @@ export const routes: Routes = [
       { path: 'entrada-vehiculo', component: GenerarTicketComponent },
       { path: 'tickets', component: TicketBuscarComponent },
       { path: 'mapa', component: MapaParkingComponent },
+      { path: 'reportes', component: ReportesComponent },
+
       {
         path: 'agenda-reservas',
         loadComponent: () =>

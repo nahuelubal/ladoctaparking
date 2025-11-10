@@ -17,41 +17,33 @@ public class GatewayConfig {
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
 
-                // 🔹 Rutas hacia user-service - usuarios y auth
+                // USER-SERVICE
                 .route("user-service-users", r -> r.path("/api/users/**")
-                        .filters(f -> f.stripPrefix(0))
                         .uri("http://user-service:8081"))
                 .route("user-service-auth", r -> r.path("/api/auth/**")
-                        .filters(f -> f.stripPrefix(0))
                         .uri("http://user-service:8081"))
 
-                // 🔹 Core-service (tickets, pagos, tarifas, notificaciones, espacios, abonos)
-                .route("core-service-ticket", r -> r.path("/api/tickets/**")
-                        .filters(f -> f.stripPrefix(0))
+                // CORE-SERVICE
+                .route("core-service-tickets", r -> r.path("/api/tickets/**")
                         .uri("http://core-service:8082"))
                 .route("core-service-pagos", r -> r.path("/api/pagos/**")
-                        .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
                 .route("core-service-tarifas", r -> r.path("/api/tarifas/**")
-                        .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
                 .route("core-service-notificaciones", r -> r.path("/api/notificaciones/**")
-                        .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
                 .route("core-service-espacios", r -> r.path("/api/v1/espacios/**")
-                        .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
                 .route("core-service-abonos", r -> r.path("/api/v1/abonos/**")
-                        .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
-                // 🔹 core-service - reservas
                 .route("core-service-reservas", r -> r.path("/api/v1/reservas/**")
-                        .filters(f -> f.stripPrefix(0))
-                        .uri("http://core-service:8082"))
-                .route("core-service-reportes", r -> r.path("/api/reportes/**")
-                        .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
 
+                // ✅ REPORTES
+                .route("core-service-reportes", r -> r
+                        .path("/api/reportes/**")
+                        .filters(f -> f.stripPrefix(0)) // no elimines nada
+                        .uri("http://core-service:8082"))
 
                 .build();
     }
@@ -61,12 +53,11 @@ public class GatewayConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of("http://localhost:4200"));
         config.setAllowCredentials(true);
-        config.setAllowedMethods(Arrays.asList("GET","POST","PUT","DELETE","OPTIONS"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
-
         return new CorsWebFilter(source);
     }
 }

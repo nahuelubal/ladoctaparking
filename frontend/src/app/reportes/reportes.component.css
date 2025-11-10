@@ -1,0 +1,75 @@
+.container {
+  padding: 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  height: 100%;              /* 🔹 ocupa toda la altura disponible */
+  overflow-y: auto;          /* ✅ habilita scroll vertical */
+  box-sizing: border-box;    /* 🔹 asegura que padding no rompa layout */
+}
+
+/* Título principal */
+.title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #1976d2;
+  margin-bottom: 0.5rem;
+}
+
+/* Filtros de fechas */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+/* Tarjetas de KPIs */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  text-align: center;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #1976d2;
+}
+
+/* Contenedor de gráficos */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 2rem;
+  width: 100%;
+  padding-bottom: 2rem; /* 🔹 margen inferior para no cortar el último gráfico */
+}
+
+/* Tarjeta individual del gráfico */
+.chart-card {
+  height: 400px;             /* 🔹 un poco más alto para los labels */
+  padding: 12px;
+  overflow: hidden;          /* 🔹 evita desbordes internos */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Scroll personalizado (opcional estético) */
+.container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.container::-webkit-scrollbar-thumb {
+  background-color: rgba(25, 118, 210, 0.4);
+  border-radius: 4px;
+}
+
+.container::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(25, 118, 210, 0.7);
+}

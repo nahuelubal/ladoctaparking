@@ -205,3 +205,44 @@ INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_i
 VALUES (101, (SELECT id FROM espacios WHERE codigo = 'A21'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Auto'),
         'AD456EF', DATE_ADD(NOW(), INTERVAL -2 DAY), DATE_ADD(NOW(), INTERVAL -2 DAY + 3 HOUR), 'CANCELADA');
 
+-- ==== TICKETS DE PRUEBA (últimos 15 días) ====
+INSERT INTO tickets (codigo_unico, patente, tipo_vehiculo_id, espacio_id, tarifa_id, hora_entrada, hora_salida, monto_total, estado)
+VALUES
+    ('TCK-1001', 'AA111AA', 1, (SELECT id FROM espacios WHERE codigo = 'A1'), 1,
+     DATE_SUB(NOW(), INTERVAL 15 DAY), DATE_SUB(NOW(), INTERVAL 15 DAY - 2 HOUR), 3000.00, 'PAGADO'),
+    ('TCK-1002', 'BB222BB', 1, (SELECT id FROM espacios WHERE codigo = 'A2'), 1,
+     DATE_SUB(NOW(), INTERVAL 8 DAY), DATE_SUB(NOW(), INTERVAL 8 DAY - 3 HOUR), 4500.00, 'PAGADO'),
+    ('TCK-1003', 'CC333CC', 2, (SELECT id FROM espacios WHERE codigo = 'M2'), 2,
+     DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY - 1 HOUR), 1000.00, 'PAGADO'),
+    ('TCK-1004', 'DD444DD', 3, (SELECT id FROM espacios WHERE codigo = 'C1'), 3,
+     DATE_SUB(NOW(), INTERVAL 1 DAY), NOW(), NULL, 'ACTIVO');
+
+-- ==== PAGOS DE TICKETS ====
+INSERT INTO pagos (ticket_id, metodo_pago_id, monto, fecha_pago, estado)
+SELECT t.id, 2, t.monto_total, t.hora_salida, 'COMPLETADO'
+FROM tickets t
+WHERE t.estado = 'PAGADO';
+
+-- ==== ABONOS MENSUALES ====
+INSERT INTO abonos_mensuales (usuario_id, espacio_id, tipo_vehiculo_id, tarifa_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES
+    (201, (SELECT id FROM espacios WHERE codigo = 'A5'), 1, 1, 'ZZ111ZZ', DATE_SUB(CURDATE(), INTERVAL 20 DAY), DATE_ADD(CURDATE(), INTERVAL 10 DAY), 'ACTIVO'),
+    (202, (SELECT id FROM espacios WHERE codigo = 'A6'), 1, 1, 'YY222YY', DATE_SUB(CURDATE(), INTERVAL 40 DAY), DATE_SUB(CURDATE(), INTERVAL 10 DAY), 'VENCIDO'),
+    (203, (SELECT id FROM espacios WHERE codigo = 'A7'), 2, 2, 'XX333XX', DATE_SUB(CURDATE(), INTERVAL 60 DAY), DATE_SUB(CURDATE(), INTERVAL 20 DAY), 'VENCIDO');
+
+-- ==== PAGOS DE ABONOS ====
+INSERT INTO pagos (abono_id, metodo_pago_id, monto, fecha_pago, estado)
+VALUES
+    ((SELECT id FROM abonos_mensuales WHERE patente='ZZ111ZZ'), 2, 70000.00, DATE_SUB(NOW(), INTERVAL 15 DAY), 'COMPLETADO'),
+    ((SELECT id FROM abonos_mensuales WHERE patente='YY222YY'), 2, 70000.00, DATE_SUB(NOW(), INTERVAL 35 DAY), 'COMPLETADO');
+
+-- ==== RESERVAS DE PRUEBA ====
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES
+    (301, (SELECT id FROM espacios WHERE codigo = 'A3'), 1, 'AA555BB', DATE_ADD(NOW(), INTERVAL 1 DAY), DATE_ADD(NOW(), INTERVAL 1 DAY + 2 HOUR), 'ACTIVA'),
+    (302, (SELECT id FROM espacios WHERE codigo = 'A4'), 1, 'AA666BB', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY - 3 HOUR), 'FINALIZADA');
+
+-- ==== ESPACIOS ACTUALES ====
+UPDATE espacios SET estado='OCUPADO' WHERE codigo IN ('A1','A2','C1');
+UPDATE espacios SET estado='RESERVADO' WHERE codigo IN ('A3','A4');
+UPDATE espacios SET estado='LIBRE' WHERE codigo IN ('A5','A6','A7','M5','M6','C4','C5');
