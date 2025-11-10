@@ -19,8 +19,9 @@ public class Pago {
     @ManyToOne
     @JoinColumn(name = "ticket_id", nullable = true)
     private Ticket ticket;
-    @ManyToOne
-    @JoinColumn(name = "abono_id", nullable = true)
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "abono_id")
     private AbonoMensual abono;
 
     @ManyToOne

@@ -50,8 +50,6 @@ export class AbonosComponent implements OnInit {
   }
 
   private getUsuarioId(): number {
-    // ✅ Si guardás el usuarioId en localStorage, lo tomamos de ahí
-    // Si en algún momento solo tenés email, podés resolver el id antes y setearlo en localStorage.
     const id = Number(localStorage.getItem('idUsuario'));
     return isNaN(id) ? 0 : id;
   }
@@ -144,4 +142,3 @@ export class AbonosComponent implements OnInit {
   /** Mantengo el computed por si querés hacer filtros locales extra en el futuro */
   abonosFiltrados = computed(() => this.abonos());
 }
-mg seve

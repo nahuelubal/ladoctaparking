@@ -83,16 +83,16 @@ CREATE TABLE abonos_mensuales (
 );
 
 CREATE TABLE pagos (
-                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                       ticket_id BIGINT NULL,
-                       abono_id BIGINT NULL,
-                       metodo_pago_id BIGINT NOT NULL,
-                       monto DECIMAL(10,2) NOT NULL,
-                       fecha_pago DATETIME NOT NULL,
-                       estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'COMPLETADO',
-                       FOREIGN KEY (ticket_id) REFERENCES tickets(id),
-                       FOREIGN KEY (abono_id) REFERENCES abonos_mensuales(id),
-                       FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    ticket_id BIGINT NULL,
+    abono_id BIGINT NULL,
+    metodo_pago_id BIGINT NOT NULL,
+    monto DECIMAL(10,2) NOT NULL,
+    fecha_pago DATETIME NOT NULL,
+    estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'PENDIENTE',
+    FOREIGN KEY (ticket_id) REFERENCES tickets(id),
+    FOREIGN KEY (abono_id) REFERENCES abonos_mensuales(id),
+    FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
 );
 INSERT INTO tipo_vehiculos (nombre)
 VALUES

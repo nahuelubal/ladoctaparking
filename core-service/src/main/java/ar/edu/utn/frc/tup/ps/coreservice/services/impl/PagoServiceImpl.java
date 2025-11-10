@@ -248,26 +248,24 @@ public class PagoServiceImpl implements PagoService {
             com.mercadopago.MercadoPagoConfig.setAccessToken(mpAccessToken);
             PreferenceClient client = new PreferenceClient();
 
-            BigDecimal unitPrice = pago.getMonto().setScale(2, RoundingMode.HALF_UP);
-
-            PreferenceItemRequest item = PreferenceItemRequest.builder()
-                    .title("Renovación Abono #" + pago.getAbono().getId())
-                    .quantity(1)
-                    .unitPrice(unitPrice)
-                    .currencyId("ARS")
-                    .build();
-
             PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
                     .success("http://localhost:4200/pago-exitoso")
                     .failure("http://localhost:4200/pago-fallido")
                     .pending("http://localhost:4200/pago-pendiente")
                     .build();
 
+            PreferenceItemRequest item = PreferenceItemRequest.builder()
+                    .title("Renovación Abono #" + pago.getAbono().getId())
+                    .quantity(1)
+                    .unitPrice(pago.getMonto().setScale(2, RoundingMode.HALF_UP))
+                    .currencyId("ARS")
+                    .build();
+
             PreferenceRequest request = PreferenceRequest.builder()
-                    .items(List.of(item))
                     .backUrls(backUrls)
-                    .autoReturn("approved")
+                    //.autoReturn("approved")
                     .externalReference(String.valueOf(pago.getId()))
+                    .items(List.of(item))
                     .build();
 
 
