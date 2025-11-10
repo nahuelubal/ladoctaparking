@@ -1,6 +1,5 @@
 <mat-card>
   <h2>Nueva reserva</h2>
-
   <app-calendario-disponibilidad (rangoSeleccionado)="onRangoSeleccionado($event)"></app-calendario-disponibilidad>
 
   <form [formGroup]="form" class="grid">
@@ -25,13 +24,20 @@
 
     <mat-form-field appearance="outline">
       <mat-label>Inicio (yyyy-MM-dd HH:mm)</mat-label>
-      <input matInput formControlName="fechaInicio" placeholder="2025-11-06 08:30">
+      <input matInput type="datetime-local" formControlName="fechaInicio">
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Fin (yyyy-MM-dd HH:mm)</mat-label>
-      <input matInput formControlName="fechaFin" placeholder="2025-11-06 12:30">
+      <input matInput type="datetime-local" formControlName="fechaFin">
     </mat-form-field>
+
+    <!-- 💰 Muestra automática -->
+    <div class="precio" *ngIf="horasEstimadas() > 0">
+      ⏱️ <strong>{{ horasEstimadas() }}</strong> hora(s)
+      &nbsp;•&nbsp;
+      💰 Estimado: <strong>${{ precioEstimado() | number:'1.2-2' }}</strong>
+    </div>
 
     <button mat-raised-button color="primary" (click)="crear()" [disabled]="cargando()">Reservar</button>
   </form>

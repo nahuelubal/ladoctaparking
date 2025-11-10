@@ -42,5 +42,14 @@ export class ReservaService {
 
   // (Opcional) forzar refresh manual desde cualquier lado
   notifyReload() { this._changes.next('reload'); }
+  calcularPrecio(tipoVehiculoId: number, fechaInicio: string, fechaFin: string) {
+    return this.http.get<number>(`${this.base}/calcular/precio-estimado`, {
+      params: { tipoVehiculoId, fechaInicio, fechaFin }
+    });
+  }
+
+
+
+
 }
 

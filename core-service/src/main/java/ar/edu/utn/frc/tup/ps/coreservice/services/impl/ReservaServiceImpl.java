@@ -2,9 +2,11 @@ package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearReservaRequest;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Espacio;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Reserva;
+import ar.edu.utn.frc.tup.ps.coreservice.entities.Tarifa;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.TipoVehiculo;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.EspacioRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.ReservaRepository;
+import ar.edu.utn.frc.tup.ps.coreservice.repositories.TarifaRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.TipoVehiculoRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaNotificationService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaService;
@@ -14,6 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -24,6 +29,7 @@ public class ReservaServiceImpl implements ReservaService {
     private final EspacioRepository espacioRepository;
     private final TipoVehiculoRepository tipoVehiculoRepository;
     private final ReservaNotificationService reservaNotificationService;
+    private final TarifaRepository tarifaRepository;
 
     @Override
     @Transactional
@@ -100,5 +106,26 @@ public class ReservaServiceImpl implements ReservaService {
         }
 
         return saved;
+    }
+
+    @Override
+    public Double calcularPrecioEstimado(Long tipoVehiculoId, LocalDateTime inicio, LocalDateTime fin) {
+        if (inicio == null || fin == null || tipoVehiculoId == null)
+            throw new IllegalArgumentException("Parámetros inválidos para cálculo de precio");
+
+        long horas = Duration.between(inicio, fin).toHours();
+        if (horas <= 0) return 0.0;
+
+        TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(tipoVehiculoId)
+                .orElseThrow(() -> new RuntimeException("Tipo de vehículo no encontrado"));
+
+        // ✅ usamos tu método existente (vigente en la fecha de inicio)
+        Tarifa tarifa = tarifaRepository.findVigenteByTipoVehiculo(tipoVehiculo, inicio)
+                .orElseThrow(() -> new RuntimeException("No hay tarifa vigente para este tipo de vehículo"));
+
+        return tarifa.getMontoPorHora()
+                .multiply(BigDecimal.valueOf(horas))
+                .doubleValue();
+
     }
 }

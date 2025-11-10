@@ -6,9 +6,9 @@ import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaService;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -18,7 +18,9 @@ public class ReservaController {
 
     private final ReservaService reservaService;
 
-    // 🟢 Mapeo manual a DTO (evita errores de proxies con ModelMapper)
+    // =======================
+    //   🟢 Conversión manual
+    // =======================
     private ReservaDTO toDto(Reserva r) {
         ReservaDTO dto = new ReservaDTO();
         dto.setId(r.getId());
@@ -28,18 +30,33 @@ public class ReservaController {
         dto.setEstado(r.getEstado() != null ? r.getEstado().name() : null);
         dto.setFechaInicio(r.getFechaInicio());
         dto.setFechaFin(r.getFechaFin());
-        dto.setPatente(r.getPatente()); // 👈 nuevo campo agregado
+        dto.setPatente(r.getPatente());
         return dto;
     }
 
     // =======================
-    //       POST /crear
+    //   💰 GET /calcular/precio-estimado
+    // =======================
+    @GetMapping("/calcular/precio-estimado")
+    public ResponseEntity<Double> calcularPrecioEstimado(
+            @RequestParam Long tipoVehiculoId,
+            @RequestParam String fechaInicio,
+            @RequestParam String fechaFin) {
+
+        LocalDateTime inicio = LocalDateTime.parse(fechaInicio);
+        LocalDateTime fin = LocalDateTime.parse(fechaFin);
+        Double total = reservaService.calcularPrecioEstimado(tipoVehiculoId, inicio, fin);
+        return ResponseEntity.ok(total);
+    }
+
+    // =======================
+    //   POST /
     // =======================
     @PostMapping
     public ResponseEntity<ReservaDTO> crear(@RequestBody CrearReservaRequest request) {
         Reserva r = reservaService.crearReserva(request);
 
-        // 🔍 Forzamos inicialización de proxies para evitar LazyInitializationException
+        // Evitar LazyInitialization en la serialización
         Hibernate.initialize(r.getEspacio());
         Hibernate.initialize(r.getTipoVehiculo());
 
@@ -55,18 +72,7 @@ public class ReservaController {
     }
 
     // =======================
-    //       GET /{id}
-    // =======================
-    @GetMapping("/{id}")
-    public ResponseEntity<ReservaDTO> obtener(@PathVariable Long id) {
-        Reserva r = reservaService.obtenerReserva(id);
-        Hibernate.initialize(r.getEspacio());
-        Hibernate.initialize(r.getTipoVehiculo());
-        return ResponseEntity.ok(toDto(r));
-    }
-
-    // =======================
-    //     GET /listar
+    //   GET /
     // =======================
     @GetMapping
     public ResponseEntity<List<ReservaDTO>> listar(@RequestParam(required = false) Long usuarioId) {
@@ -77,12 +83,22 @@ public class ReservaController {
                 })
                 .map(this::toDto)
                 .toList();
-
         return ResponseEntity.ok(list);
     }
 
     // =======================
-    //    PUT /{id}/cancelar
+    //   GET /{id}
+    // =======================
+    @GetMapping("/{id}")
+    public ResponseEntity<ReservaDTO> obtener(@PathVariable Long id) {
+        Reserva r = reservaService.obtenerReserva(id);
+        Hibernate.initialize(r.getEspacio());
+        Hibernate.initialize(r.getTipoVehiculo());
+        return ResponseEntity.ok(toDto(r));
+    }
+
+    // =======================
+    //   PUT /{id}/cancelar
     // =======================
     @PutMapping("/{id}/cancelar")
     public ResponseEntity<ReservaDTO> cancelar(@PathVariable Long id) {
