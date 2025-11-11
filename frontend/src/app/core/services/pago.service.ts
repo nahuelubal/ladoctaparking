@@ -44,4 +44,7 @@ export class PagoService {
   getMetodos(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/metodospago`, { withCredentials: true });
   }
+  confirmarPago(abonoId: number): Observable<any> {
+    return this.http.put(`${this.baseUrl}/confirmar/${abonoId}`, {}, { withCredentials: true });
+  }
 }

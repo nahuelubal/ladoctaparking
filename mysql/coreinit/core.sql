@@ -77,16 +77,16 @@ CREATE TABLE abonos_mensuales (
 );
 
 CREATE TABLE pagos (
-                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                       ticket_id BIGINT NULL,
-                       abono_id BIGINT NULL,
-                       metodo_pago_id BIGINT NOT NULL,
-                       monto DECIMAL(10,2) NOT NULL,
-                       fecha_pago DATETIME NOT NULL,
-                       estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'COMPLETADO',
-                       FOREIGN KEY (ticket_id) REFERENCES tickets(id),
-                       FOREIGN KEY (abono_id) REFERENCES abonos_mensuales(id),
-                       FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    ticket_id BIGINT NULL,
+    abono_id BIGINT NULL,
+    metodo_pago_id BIGINT NOT NULL,
+    monto DECIMAL(10,2) NOT NULL,
+    fecha_pago DATETIME NOT NULL,
+    estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'PENDIENTE',
+    FOREIGN KEY (ticket_id) REFERENCES tickets(id),
+    FOREIGN KEY (abono_id) REFERENCES abonos_mensuales(id),
+    FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
 );
 
 -- =========================
@@ -97,9 +97,10 @@ INSERT INTO tipo_vehiculos (nombre) VALUES ('Auto'), ('Moto'), ('Camioneta');
 
 INSERT INTO tarifas (tipo_vehiculo_id, monto_por_hora, monto_por_dia, monto_mensual, activo, fecha_inicio)
 VALUES
-    (1,1500,8000,70000,TRUE,NOW()),
-    (2,1000,5000,40000,TRUE,NOW()),
-    (3,1800,9000,85000,TRUE,NOW());
+
+    (1, 2000.00, 10000.00, 70000.00, TRUE, NOW()),  -- Auto
+    (2, 1500.00, 8000.00, 40000.00, TRUE, NOW()),  -- Moto
+    (3, 2500.00, 12000.00, 85000.00, TRUE, NOW()); -- Camioneta
 
 INSERT INTO metodos_pago (nombre) VALUES ('Efectivo'), ('Mercado Pago');
 

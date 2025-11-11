@@ -6,6 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -41,6 +44,8 @@ public class AbonoMensual {
 
     @Enumerated(EnumType.STRING)
     private EstadoAbono estado = EstadoAbono.ACTIVO;
+    @OneToMany(mappedBy = "abono", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Pago> pagos = new ArrayList<>();
     public enum EstadoAbono {
         ACTIVO, VENCIDO, CANCELADO
     }
