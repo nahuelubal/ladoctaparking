@@ -1,0 +1,44 @@
+<mat-card>
+  <h2>Nueva reserva</h2>
+  <app-calendario-disponibilidad (rangoSeleccionado)="onRangoSeleccionado($event)"></app-calendario-disponibilidad>
+
+  <form [formGroup]="form" class="grid">
+
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo de vehículo</mat-label>
+      <mat-select formControlName="tipoVehiculoId">
+        <mat-option *ngFor="let tipo of tiposVehiculo()" [value]="tipo.id">
+          {{ tipo.nombre }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Espacio</mat-label>
+      <mat-select formControlName="espacioId">
+        <mat-option *ngFor="let e of espacios()" [value]="e.id">
+          {{ e.codigo }} — {{ e.estado }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Inicio (yyyy-MM-dd HH:mm)</mat-label>
+      <input matInput type="datetime-local" formControlName="fechaInicio">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fin (yyyy-MM-dd HH:mm)</mat-label>
+      <input matInput type="datetime-local" formControlName="fechaFin">
+    </mat-form-field>
+
+    <!-- 💰 Muestra automática -->
+    <div class="precio" *ngIf="horasEstimadas() > 0">
+      ⏱️ <strong>{{ horasEstimadas() }}</strong> hora(s)
+      &nbsp;•&nbsp;
+      💰 Estimado: <strong>${{ precioEstimado() | number:'1.2-2' }}</strong>
+    </div>
+
+    <button mat-raised-button color="primary" (click)="crear()" [disabled]="cargando()">Reservar</button>
+  </form>
+</mat-card>

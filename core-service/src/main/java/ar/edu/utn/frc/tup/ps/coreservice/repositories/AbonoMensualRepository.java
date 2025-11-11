@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual.EstadoAbono;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -34,4 +35,7 @@ public interface AbonoMensualRepository extends JpaRepository<AbonoMensual, Long
      * Busca los ACTIVO con fecha_fin < hoy.
      */
     List<AbonoMensual> findByEstadoAndFechaFinBefore(EstadoAbono estado, LocalDate fechaFin);
+    boolean existsByPatenteAndEstado(String patente, EstadoAbono estado);
+    List<AbonoMensual> findByUsuarioId(Long usuarioId, Sort sort);
+    List<AbonoMensual>findByUsuarioIdAndEstado(Long usuarioId, AbonoMensual.EstadoAbono estado, Sort sort);
 }

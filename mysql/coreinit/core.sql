@@ -52,22 +52,14 @@ CREATE TABLE metodos_pago (
     nombre VARCHAR(50) NOT NULL UNIQUE
 );
 
-CREATE TABLE pagos (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    ticket_id BIGINT NOT NULL,
-    metodo_pago_id BIGINT NOT NULL,
-    monto DECIMAL(10,2) NOT NULL,
-    fecha_pago DATETIME NOT NULL,
-    estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'COMPLETADO',
-    FOREIGN KEY (ticket_id) REFERENCES tickets(id),
-    FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
-);
+
 
 CREATE TABLE reservas (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     usuario_id BIGINT NOT NULL,
     espacio_id BIGINT,
     tipo_vehiculo_id BIGINT,
+    patente VARCHAR(20) NOT NULL,
     fecha_inicio DATETIME NOT NULL,
     fecha_fin DATETIME NOT NULL,
     estado ENUM('ACTIVA','CANCELADA','FINALIZADA') DEFAULT 'ACTIVA',
@@ -81,12 +73,26 @@ CREATE TABLE abonos_mensuales (
     espacio_id BIGINT NOT NULL,
     tipo_vehiculo_id BIGINT NOT NULL,
     tarifa_id BIGINT NOT NULL,
+    patente VARCHAR(20) NOT NULL,
     fecha_inicio DATE NOT NULL,
     fecha_fin DATE NOT NULL,
     estado ENUM('ACTIVO','VENCIDO','CANCELADO') DEFAULT 'ACTIVO',
     FOREIGN KEY (espacio_id) REFERENCES espacios(id),
     FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
     FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
+);
+
+CREATE TABLE pagos (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    ticket_id BIGINT NULL,
+    abono_id BIGINT NULL,
+    metodo_pago_id BIGINT NOT NULL,
+    monto DECIMAL(10,2) NOT NULL,
+    fecha_pago DATETIME NOT NULL,
+    estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'PENDIENTE',
+    FOREIGN KEY (ticket_id) REFERENCES tickets(id),
+    FOREIGN KEY (abono_id) REFERENCES abonos_mensuales(id),
+    FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
 );
 INSERT INTO tipo_vehiculos (nombre)
 VALUES
@@ -98,9 +104,9 @@ VALUES
 -- Supone IDs: 1=Auto, 2=Moto, 3=Camioneta
 INSERT INTO tarifas (tipo_vehiculo_id, monto_por_hora, monto_por_dia, monto_mensual, activo, fecha_inicio)
 VALUES
-    (1, 1500.00, 8000.00, 70000.00, TRUE, NOW()),  -- Auto
-    (2, 1000.00, 5000.00, 40000.00, TRUE, NOW()),  -- Moto
-    (3, 1800.00, 9000.00, 85000.00, TRUE, NOW()); -- Camioneta
+    (1, 2000.00, 10000.00, 70000.00, TRUE, NOW()),  -- Auto
+    (2, 1500.00, 8000.00, 40000.00, TRUE, NOW()),  -- Moto
+    (3, 2500.00, 12000.00, 85000.00, TRUE, NOW()); -- Camioneta
 
 
 
@@ -180,3 +186,22 @@ VALUES
  'Verificación diaria del sistema de notificaciones',
  '<p>Informe automático: sistema de notificaciones operativo correctamente.</p>',
  'GENERICA', 'ENVIADA', NULL, NOW(), NOW());
+
+-- ==== RESERVAS DE PRUEBA ====
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES (101, (SELECT id FROM espacios WHERE codigo = 'A3'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Auto'),
+        'AA123BB', DATE_ADD(NOW(), INTERVAL 1 HOUR), DATE_ADD(NOW(), INTERVAL 3 HOUR), 'ACTIVA');
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES (102, (SELECT id FROM espacios WHERE codigo = 'M4'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Moto'),
+        'AB234CD', DATE_ADD(NOW(), INTERVAL 2 HOUR), DATE_ADD(NOW(), INTERVAL 5 HOUR), 'ACTIVA');
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES (103, (SELECT id FROM espacios WHERE codigo = 'C3'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Camioneta'),
+        'AC345DE', DATE_ADD(NOW(), INTERVAL 1 DAY), DATE_ADD(NOW(), INTERVAL 1 DAY + 2 HOUR), 'ACTIVA');
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
+VALUES (101, (SELECT id FROM espacios WHERE codigo = 'A21'), (SELECT id FROM tipo_vehiculos WHERE nombre = 'Auto'),
+        'AD456EF', DATE_ADD(NOW(), INTERVAL -2 DAY), DATE_ADD(NOW(), INTERVAL -2 DAY + 3 HOUR), 'CANCELADA');
+

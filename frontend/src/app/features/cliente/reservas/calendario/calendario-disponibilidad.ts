@@ -1,0 +1,64 @@
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { provideNativeDateAdapter } from '@angular/material/core';
+
+@Component({
+  selector: 'app-calendario-disponibilidad',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule
+  ],
+  providers: [provideNativeDateAdapter()],
+  templateUrl: './calendario-disponibilidad.html',
+  styleUrls: ['./calendario-disponibilidad.css']
+})
+export class CalendarioDisponibilidadComponent implements OnInit {
+
+  /** Fecha de inicio y fin seleccionadas */
+  fechaInicio?: Date;
+  fechaFin?: Date;
+
+  /** Horas seleccionadas (HH:mm) */
+  horaInicio: string = '08:00';
+  horaFin: string = '12:00';
+
+  /** Emitimos el rango seleccionado hacia el padre */
+  @Output() rangoSeleccionado = new EventEmitter<{ inicio: Date; fin: Date }>();
+
+  ngOnInit(): void {}
+
+  confirmarRango() {
+    if (!this.fechaInicio || !this.fechaFin) {
+      alert('⚠️ Selecciona las fechas de inicio y fin.');
+      return;
+    }
+    const inicio = this.combinarFechaHora(this.fechaInicio, this.horaInicio);
+    const fin = this.combinarFechaHora(this.fechaFin, this.horaFin);
+
+    if (fin <= inicio) {
+      alert('⚠️ La fecha y hora de fin deben ser posteriores al inicio.');
+      return;
+    }
+
+    this.rangoSeleccionado.emit({ inicio, fin });
+  }
+
+  /** Combina la fecha seleccionada con la hora en formato HH:mm */
+  private combinarFechaHora(fecha: Date, hora: string): Date {
+    const [h, m] = hora.split(':').map(Number);
+    const nueva = new Date(fecha);
+    nueva.setHours(h, m, 0, 0);
+    return nueva;
+  }
+}
+

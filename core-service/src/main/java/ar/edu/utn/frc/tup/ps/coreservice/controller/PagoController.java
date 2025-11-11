@@ -22,6 +22,13 @@ public class PagoController {
         PagoDTO pago = pagoService.crearPago(dto);
         return ResponseEntity.ok(pago);
     }
+    @PostMapping("/crear-pago-abono/{abonoId}")
+    public ResponseEntity<PagoDTO> crearPagoAbono(
+            @PathVariable Long abonoId,
+            @RequestParam Long metodoPagoId) {
+        PagoDTO dto = pagoService.crearPagoAbono(abonoId, metodoPagoId);
+        return ResponseEntity.ok(dto);
+    }
 
     // 🔹 Marcar un pago como completado (cuando Mercado Pago redirige a éxito)
     @PutMapping("/completar/{pagoId}")
@@ -52,5 +59,14 @@ public class PagoController {
     @GetMapping("/metodospago")
     public ResponseEntity<List<MetodoPago>> obtenerMetodosPago() {
         return ResponseEntity.ok(pagoService.obtenerMetodosPago());
+    }
+    @PutMapping("/confirmar/{abonoId}")
+    public ResponseEntity<String> confirmarPago(@PathVariable Long abonoId) {
+        try {
+            pagoService.confirmarPagoAbono(abonoId);
+            return ResponseEntity.ok("Pago confirmado correctamente");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error al confirmar pago: " + e.getMessage());
+        }
     }
 }

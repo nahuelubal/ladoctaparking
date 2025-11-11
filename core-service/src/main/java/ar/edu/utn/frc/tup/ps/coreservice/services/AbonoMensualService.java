@@ -1,4 +1,5 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.AbonoMensualDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearAbonoRequest;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual;
 import org.springframework.data.domain.Page;
@@ -8,16 +9,17 @@ import java.util.List;
 
 public interface AbonoMensualService {
 
-    AbonoMensual crearAbono(CrearAbonoRequest req);
+    AbonoMensualDTO crearAbono(CrearAbonoRequest req);
 
-    AbonoMensual obtener(Long id);
-    List<AbonoMensual> listarTodos();
+    AbonoMensualDTO obtener(Long id);
+    List<AbonoMensualDTO> listarTodos(Long idUsuario);
+    List<AbonoMensualDTO> listarPorUsuarioYEstado(Long usuarioId, AbonoMensual.EstadoAbono estado);
 
-    Page<AbonoMensual> listar(Long usuarioId, AbonoMensual.EstadoAbono estado, Pageable pageable);
+    Page<AbonoMensualDTO> listar(Long usuarioId, AbonoMensual.EstadoAbono estado, Pageable pageable);
 
-    AbonoMensual cancelarAbono(Long id);
+    AbonoMensualDTO cancelarAbono(Long id);
 
-    AbonoMensual renovarAbono(Long id, int dias);
+    AbonoMensualDTO renovarAbono(Long id);
 
     /** Marca ACTIVO con fecha_fin < hoy como VENCIDO. Devuelve cantidad afectada. */
     int marcarVencidos();

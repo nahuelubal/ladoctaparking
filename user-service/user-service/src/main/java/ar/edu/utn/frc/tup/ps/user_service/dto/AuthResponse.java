@@ -13,6 +13,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AuthResponse {
+    private Integer idUsuario;
     private String token;
     private String email;
     private String nombre;

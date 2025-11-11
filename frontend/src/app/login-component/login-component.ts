@@ -39,6 +39,7 @@ export class LoginComponent {
       next: (res) => {
         console.log('Login exitoso:', res.token);
         localStorage.setItem('token', res.token);
+        localStorage.setItem('idUsuario',res.idUsuario.toString());
         this.errorMessage = null;
         this.successMessage = 'Inicio de sesión exitoso';
 

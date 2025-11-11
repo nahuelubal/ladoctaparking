@@ -17,7 +17,7 @@ import java.util.Map;
 public class EspacioServiceImpl implements EspacioService {
 
     private final EspacioRepository espacioRepository;
-    private final ModelMapper modelMapper; // 👈 ya usás ModelMapper en tu proyecto
+    private final ModelMapper modelMapper;
 
     private EspacioDTO toDTO(Espacio espacio) {
         EspacioDTO dto = new EspacioDTO();

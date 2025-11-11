@@ -42,10 +42,10 @@ export class LayoutDashboardClienteComponent implements OnInit {
     { id: 'abonos', label: 'Abonos', icon: 'payments', route: 'abonos' },
     { id: 'configuracion', label: 'Configuración', icon: 'settings', route: 'configuracion' }
   ];
-  
+
 
   constructor(private router: Router, private tokenService: TokenserviceService) {}
-  
+
   ngOnInit(): void {
     this.cliente = {
       nombre: this.tokenService.getUserName(),
@@ -63,6 +63,7 @@ export class LayoutDashboardClienteComponent implements OnInit {
 
   cerrarSesion() {
     localStorage.removeItem('token');
+    localStorage.removeItem('idUsuario');
     this.router.navigate(['/login']);
   }
 
