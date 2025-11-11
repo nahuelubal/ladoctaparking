@@ -15,6 +15,8 @@ import { GenerarTicketComponent } from './features/empleado/generar-ticket/gener
 import { PagoExitosoComponent } from './features/cliente/pago-exitoso/pago-exitoso';
 import { PagoFallidoComponent } from './features/cliente/pago-fallido/pago-fallido';
 import { PagoPendienteComponent } from './features/cliente/pago-pendiente/pago-pendiente';
+import { LayoutDashboardAdminComponent } from './features/admin/layout-dashboard-admin/layout-dashboard-admin';
+import { DashboardAdminComponent } from './features/admin/dashboard-admin/dashboard-admin';
 
 // 👇 Nueva importación lazy standalone
 export const routes: Routes = [
@@ -67,6 +69,20 @@ export const routes: Routes = [
       { path: '**', redirectTo: 'dashboard' },
     ],
   },
+  {
+  path: 'admin',
+  component: LayoutDashboardAdminComponent,
+  canActivate: [authGuard],
+  children: [
+    { path: 'dashboard', component: DashboardAdminComponent }
+    //{ path: 'tarifas', component: TarifasComponent },
+    //{ path: 'empleados', component: EmpleadosComponent },
+    //{ path: 'clientes', component: ClientesComponent },
+    //{ path: 'reportes', component: ReportesComponent },
+    //{ path: '**', redirectTo: 'dashboard' },
+  ],
+},
+
 
   // Catch-all
   { path: '**', redirectTo: 'login' },

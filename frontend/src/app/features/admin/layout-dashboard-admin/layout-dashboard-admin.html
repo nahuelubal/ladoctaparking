@@ -1,0 +1,65 @@
+<div class="dashboard-container">
+  <aside class="sidebar" [class.collapsed]="!sidebarOpen">
+    <div class="logo">
+      <div class="icon">
+        <mat-icon>local_parking</mat-icon>
+      </div>
+      @if (sidebarOpen) {
+        <span class="logo-text">LaDoctaParking</span>
+      }
+    </div>
+
+    <nav class="nav-list">
+      @for (item of navItems; track item.id) {
+        <a
+          matRipple
+          (click)="navegar(item.route)"
+          routerLinkActive="active-link"
+          class="nav-item"
+        >
+          <mat-icon>{{ item.icon }}</mat-icon>
+          @if (sidebarOpen) {
+            <span>{{ item.label }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="bottom-section">
+      <div class="empleado-info">
+        <div class="empleado-avatar">{{ admin.nombre.charAt(0) }}</div>
+        @if (sidebarOpen) {
+          <div class="empleado-data">
+            <p class="nombre">{{ admin.nombre }}</p>
+            <p class="email">{{ admin.email }}</p>
+          </div>
+        }
+      </div>
+
+      <button mat-button class="logout-btn" (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        @if (sidebarOpen) {
+          <span>Cerrar Sesión</span>
+        }
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content" [class.expanded]="sidebarOpen">
+    <mat-toolbar class="header">
+      <button mat-icon-button (click)="toggleSidebar()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="header-title">{{ tituloActual }}</span>
+      <span class="spacer"></span>
+      <button mat-icon-button>
+        <mat-icon>notifications</mat-icon>
+        <span class="notif-dot"></span>
+      </button>
+    </mat-toolbar>
+
+    <div class="content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

@@ -48,9 +48,12 @@ export class LoginComponent {
           const role = payload.role || payload.rol || res.rol; 
           if (role === 'CLIENTE') {
             this.router.navigate(['/inicio']);
-          } else if (role === 'OPERADOR' || role === 'ADMIN') {
+          } else if (role === 'OPERADOR' ) {
             this.router.navigate(['/empleado']);
-          } 
+          } else if(role === 'ADMIN'){
+            this.router.navigate(['/admin']);
+          }
+
         } catch (error) {
           console.error('Error al decodificar el token:', error);
           this.router.navigate(['/dashboard']);

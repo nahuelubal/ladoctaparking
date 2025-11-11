@@ -1,0 +1,30 @@
+<div class="dashboard-content">
+  <h2 class="dashboard-title">Bienvenido al Panel de Administración</h2>
+
+  <div class="cards-container">
+    <mat-card class="card" (click)="navegar('reportes')">
+      <mat-icon>bar_chart</mat-icon>
+      <h3>Reportes</h3>
+      <p>Visualizar estadísticas e informes del sistema.</p>
+    </mat-card>
+    <mat-card class="card" (click)="navegar('tarifas')">
+      <mat-icon>payments</mat-icon>
+      <h3>Gestión de Tarifas</h3>
+      <p>Crear, editar o dar de baja tarifas vigentes.</p>
+    </mat-card>
+
+    <mat-card class="card" (click)="navegar('empleados')">
+      <mat-icon>group</mat-icon>
+      <h3>Empleados</h3>
+      <p>Agregar nuevos empleados o editar datos existentes.</p>
+    </mat-card>
+
+    <mat-card class="card" (click)="navegar('clientes')">
+      <mat-icon>person</mat-icon>
+      <h3>Clientes</h3>
+      <p>Consultar lista de clientes y gestionar bajas.</p>
+    </mat-card>
+
+    
+  </div>
+</div>

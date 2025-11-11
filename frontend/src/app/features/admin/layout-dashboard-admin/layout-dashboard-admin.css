@@ -1,0 +1,10 @@
+@import '../../empleado/layout-dashboard-empleado/layout-dashboard-empleado.css';
+
+.logo .icon {
+  background: #1e3a8a;
+}
+
+.active-link {
+  background: #1e3a8a;
+  color: white !important;
+}
