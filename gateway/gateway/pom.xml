@@ -24,25 +24,26 @@
 	</properties>
 
 	<dependencies>
-		<!-- Spring Boot Core -->
+
+		<!-- Actuator -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
-		<!-- ✅ Spring WebFlux - necesario para Gateway -->
+		<!-- ✅ Gateway Real -->
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-gateway</artifactId>
+		</dependency>
+
+		<!-- WebFlux (necesario para Gateway + filtros JWT) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webflux</artifactId>
 		</dependency>
 
-		<!-- ✅ Spring Cloud Gateway (versión WebFlux) -->
-		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-gateway-server-webflux</artifactId>
-		</dependency>
-
-		<!-- Load Balancer para descubrir servicios -->
+		<!-- LoadBalancer (para microservicios internos, opcional pero OK dejarlo) -->
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-loadbalancer</artifactId>
@@ -94,8 +95,10 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
 	</dependencies>
 
+	<!-- BOM de Spring Cloud -->
 	<dependencyManagement>
 		<dependencies>
 			<dependency>

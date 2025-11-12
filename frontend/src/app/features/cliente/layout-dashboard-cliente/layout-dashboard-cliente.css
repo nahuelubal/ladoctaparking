@@ -203,3 +203,27 @@
     margin-left: 0;
   }
 }
+
+/* 🆕 Footer Términos y Condiciones */
+.footer-terminos {
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+  color: #6c757d;
+  background-color: #f3f4f6;
+  border-top: 1px solid #e5e7eb;
+  margin-top: auto; /* mantiene el footer al final del layout */
+}
+
+.footer-terminos a {
+  color: #0a2342;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.footer-terminos a:hover {
+  color: #fbbf24;
+  text-decoration: underline;
+}
+
