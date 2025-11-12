@@ -17,6 +17,7 @@ import { PagoFallidoComponent } from './features/cliente/pago-fallido/pago-falli
 import { PagoPendienteComponent } from './features/cliente/pago-pendiente/pago-pendiente';
 import { LayoutDashboardAdminComponent } from './features/admin/layout-dashboard-admin/layout-dashboard-admin';
 import { DashboardAdminComponent } from './features/admin/dashboard-admin/dashboard-admin';
+import { TarifasComponent } from './features/admin/tarifas/tarifas';
 
 // 👇 Nueva importación lazy standalone
 export const routes: Routes = [
@@ -74,8 +75,8 @@ export const routes: Routes = [
   component: LayoutDashboardAdminComponent,
   canActivate: [authGuard],
   children: [
-    { path: 'dashboard', component: DashboardAdminComponent }
-    //{ path: 'tarifas', component: TarifasComponent },
+    { path: '', component: DashboardAdminComponent },
+    { path: 'tarifas', component: TarifasComponent },
     //{ path: 'empleados', component: EmpleadosComponent },
     //{ path: 'clientes', component: ClientesComponent },
     //{ path: 'reportes', component: ReportesComponent },
