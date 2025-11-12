@@ -3,8 +3,11 @@ package ar.edu.utn.frc.tup.ps.coreservice.repositories;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.EstadoPago;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Pago;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,5 +16,16 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
     List<Pago> findByTicketId(Long ticketId);
     List<Pago> findByTicketIdAndEstado(Long ticketId, EstadoPago estadoPago);
     Pago getByAbono_Id(Long abonoId);
+    @Query("""
+    SELECT DATE(p.fechaPago) as fecha, SUM(p.monto) as total, COUNT(p.id) as cantidad
+    FROM Pago p
+    WHERE p.estado = 'COMPLETADO'
+      AND p.fechaPago BETWEEN :from AND :to
+    GROUP BY DATE(p.fechaPago)
+    ORDER BY DATE(p.fechaPago)
+""")
+    List<Object[]> findIngresosAgrupadosPorDia(@Param("from") LocalDateTime from,
+                                               @Param("to") LocalDateTime to);
+
 }
 

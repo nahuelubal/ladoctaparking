@@ -33,5 +33,14 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "OR (t.horaSalida >= :desde AND t.horaSalida < :hasta)")
     List<Ticket> findBetweenDates(@Param("desde") LocalDateTime desde,
                                   @Param("hasta") LocalDateTime hasta);
+    @Query("""
+    SELECT COUNT(t) 
+    FROM Ticket t 
+    WHERE t.horaEntrada < :instant
+      AND (t.horaSalida IS NULL OR t.horaSalida > :instant)
+      AND t.estado <> ar.edu.utn.frc.tup.ps.coreservice.entities.EstadoTicket.CANCELADO
+""")
+    long countActivosEn(@Param("instant") LocalDateTime instant);
+
 
 }

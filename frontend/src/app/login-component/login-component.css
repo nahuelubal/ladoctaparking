@@ -174,3 +174,7 @@ h2 {
   font-size: 0.9rem;
   margin-top: 4px;
 }
+a:hover {
+  text-decoration: underline;
+  color: #004aad;
+}
