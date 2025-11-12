@@ -13,22 +13,27 @@ import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
 import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
 import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
 
-import {ReportesComponent} from './reportes/reportes.component';
-
+import { ReportesComponent } from './reportes/reportes.component';
 import { PagoExitosoComponent } from './features/cliente/pago-exitoso/pago-exitoso';
 import { PagoFallidoComponent } from './features/cliente/pago-fallido/pago-fallido';
 import { PagoPendienteComponent } from './features/cliente/pago-pendiente/pago-pendiente';
 
+// 🆕 Importamos el nuevo componente standalone
+import { TerminosComponent } from './features/terminos/terminos.component';
 
-// 👇 Nueva importación lazy standalone
+// 👇 Rutas
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'pago-exitoso', component: PagoExitosoComponent },
   { path: 'pago-fallido', component: PagoFallidoComponent },
   { path: 'pago-pendiente', component: PagoPendienteComponent },
+
   // Públicas
   { path: 'login', component: LoginComponent },
   { path: 'crear-usuario', component: CreateUserComponent },
+
+  // 🆕 Nueva ruta pública de Términos y Condiciones
+  { path: 'terminos', component: TerminosComponent },
 
   // Dashboard Cliente
   {
@@ -55,12 +60,11 @@ export const routes: Routes = [
       { path: 'tickets', component: TicketBuscarComponent },
       { path: 'mapa', component: MapaParkingComponent },
       { path: 'reportes', component: ReportesComponent },
-
       {
         path: 'agenda-reservas',
         loadComponent: () =>
           import('./features/empleado/reservas/agenda-reservas')
-            .then(m => m.AgendaReservasComponent)
+            .then((m) => m.AgendaReservasComponent),
       },
       {
         path: 'notificaciones',
@@ -69,7 +73,6 @@ export const routes: Routes = [
             (m) => m.NotificacionesPage
           ),
       },
-
       { path: '**', redirectTo: 'dashboard' },
     ],
   },
