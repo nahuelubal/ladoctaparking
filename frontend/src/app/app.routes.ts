@@ -24,6 +24,7 @@ import { TarifasComponent } from './features/admin/tarifas/tarifas';
 // 🆕 Importamos el nuevo componente standalone
 import { TerminosComponent } from './features/terminos/terminos.component';
 import { EmpleadosComponent } from './features/admin/empleados/empleados';
+import { ClientesComponent } from './features/admin/clientes/clientes';
 
 // 👇 Rutas
 export const routes: Routes = [
@@ -88,7 +89,7 @@ export const routes: Routes = [
     { path: 'dashboard', component: DashboardAdminComponent },
     { path: 'tarifas', component: TarifasComponent },
     { path: 'empleados', component: EmpleadosComponent },
-    //{ path: 'clientes', component: ClientesComponent },
+    { path: 'clientes', component: ClientesComponent },
     { path: 'reportes', component: ReportesComponent },
     { path: '**', redirectTo: 'dashboard' }
   ],

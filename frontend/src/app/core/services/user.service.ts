@@ -23,6 +23,16 @@ export class UserService {
       withCredentials: true
     });
   }
+  getClientesActivos(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/clientes`, { withCredentials: true });
+}
+
+bajaCliente(id: number): Observable<void> {
+  return this.http.delete<void>(`${this.apiUrl}/${id}`, {
+    headers: { 'X-User-Role': 'ADMIN' },
+    withCredentials: true
+  });
+}
   getEmpleadosActivos(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/empleados`, { withCredentials: true });
   }
