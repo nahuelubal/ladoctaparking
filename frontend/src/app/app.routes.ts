@@ -31,7 +31,7 @@ export const routes: Routes = [
 
   // Dashboard Cliente
   {
-    path: 'inicio',
+    path: 'cliente',
     component: LayoutDashboardClienteComponent,
     canActivate: [authGuard],
     children: [
@@ -75,12 +75,12 @@ export const routes: Routes = [
   component: LayoutDashboardAdminComponent,
   canActivate: [authGuard],
   children: [
-    { path: '', component: DashboardAdminComponent },
+    { path: 'dashboard', component: DashboardAdminComponent },
     { path: 'tarifas', component: TarifasComponent },
     //{ path: 'empleados', component: EmpleadosComponent },
     //{ path: 'clientes', component: ClientesComponent },
     //{ path: 'reportes', component: ReportesComponent },
-    //{ path: '**', redirectTo: 'dashboard' },
+    { path: '**', redirectTo: 'dashboard' }
   ],
 },
 

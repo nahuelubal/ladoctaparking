@@ -47,7 +47,7 @@ export class LoginComponent {
           const payload = JSON.parse(atob(res.token.split('.')[1]));
           const role = payload.role || payload.rol || res.rol; 
           if (role === 'CLIENTE') {
-            this.router.navigate(['/inicio']);
+            this.router.navigate(['/cliente']);
           } else if (role === 'OPERADOR' ) {
             this.router.navigate(['/empleado']);
           } else if(role === 'ADMIN'){
