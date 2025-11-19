@@ -55,14 +55,19 @@
               <div class="ticket-title">
                 <h3>{{ ticket.patente }}</h3>
                 <span class="estado" [ngClass]="ticket.estado">{{ ticket.estado }}</span>
+
+                @if (ticket.esReserva) {
+                  <span class="reserva-badge">Reserva</span>
+                }
+
                 <span class="vehiculo">
                   <mat-icon>
                     {{
                       ticket.tipoVehiculo === 'Moto'
                         ? 'two_wheeler'
                         : ticket.tipoVehiculo === 'Camioneta'
-                        ? 'airport_shuttle'
-                        : 'directions_car'
+                          ? 'airport_shuttle'
+                          : 'directions_car'
                     }}
                   </mat-icon>
                   {{ ticket.tipoVehiculo }}

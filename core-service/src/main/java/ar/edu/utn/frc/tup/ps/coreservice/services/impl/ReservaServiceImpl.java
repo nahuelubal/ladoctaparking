@@ -84,6 +84,10 @@ public class ReservaServiceImpl implements ReservaService {
         return reservaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva no encontrada"));
     }
+    public boolean tieneReservaActiva(String patente) {
+        return reservaRepository.findReservaActiva(patente, LocalDateTime.now()).isPresent();
+    }
+
 
     @Override
     public List<Reserva> listarReservas(Long usuarioId) {
