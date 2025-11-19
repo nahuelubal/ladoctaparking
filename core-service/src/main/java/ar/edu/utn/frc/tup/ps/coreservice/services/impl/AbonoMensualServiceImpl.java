@@ -172,11 +172,8 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         dto.setEspacio(abono.getEspacio().getCodigo() != null ? abono.getEspacio().getCodigo() : null);
         dto.setMontoMensual(abono.getTarifa().getMontoMensual() != null ? abono.getTarifa().getMontoMensual() : null);
 
-        Pago pago = pagoRepository.getByAbono_Id(abono.getId());
-        boolean pagado = false;
-        if (pago != null){
-            pagado = pago.getEstado().equals(EstadoPago.COMPLETADO);
-        }
+        Pago pago = pagoRepository.findTopByAbono_IdOrderByFechaPagoDesc(abono.getId());
+        boolean pagado = pago != null && pago.getEstado() == EstadoPago.COMPLETADO;
         dto.setPagado(pagado);
 
         return dto;

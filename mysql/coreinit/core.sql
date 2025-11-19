@@ -162,8 +162,14 @@ VALUES
 
 INSERT INTO reservas (usuario_id,espacio_id,tipo_vehiculo_id,patente,fecha_inicio,fecha_fin,estado)
 VALUES
-    (601,(SELECT id FROM espacios WHERE codigo='A3'),1,'AA123BB',DATE_ADD(NOW(),INTERVAL 1 HOUR),DATE_ADD(NOW(),INTERVAL 3 HOUR),'ACTIVA'),
-    (602,(SELECT id FROM espacios WHERE codigo='C3'),3,'AC345DE',DATE_ADD(NOW(),INTERVAL 1 DAY),DATE_ADD(NOW(),INTERVAL 1 DAY + INTERVAL 2 HOUR),'ACTIVA');
+    (601,(SELECT id FROM espacios WHERE codigo='A3'),1,'AA123BB',
+     DATE_ADD(NOW(),INTERVAL 1 HOUR),
+     DATE_ADD(NOW(),INTERVAL 3 HOUR),'ACTIVA'),
+
+    (602,(SELECT id FROM espacios WHERE codigo='C3'),3,'AC345DE',
+     DATE_ADD(NOW(),INTERVAL 1 DAY),
+     NOW() + INTERVAL 1 DAY + INTERVAL 2 HOUR,
+     'ACTIVA');
 -- =====================================================================
 -- ✅ DATOS PARA REPORTES (Ocupación / Ingresos / Abonos / Franjas)
 -- =====================================================================

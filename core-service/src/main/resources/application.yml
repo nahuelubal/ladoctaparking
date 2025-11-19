@@ -34,8 +34,8 @@ spring:
     time-zone: America/Argentina/Buenos_Aires
 
 mercadopago:
-  access-token: APP_USR-1667432894641088-102218-1c0eb0e8075ce014d4e8722f85cfdfad-2941945189
-  public-key: APP_USR-b9454225-a5ab-49f6-9c78-206650af6546
+  access-token: APP_USR-1910787421085915-102817-26f04c787e1b5ae6315b801f18f4ddb9-2952964927
+  public-key: APP_USR-254138bc-22ce-466f-ae57-a34bb0b6cf2b
 
 server:
   port: 8082

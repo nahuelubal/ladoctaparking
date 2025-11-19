@@ -16,6 +16,8 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
     List<Pago> findByTicketId(Long ticketId);
     List<Pago> findByTicketIdAndEstado(Long ticketId, EstadoPago estadoPago);
     Pago getByAbono_Id(Long abonoId);
+    Pago findTopByAbono_IdOrderByFechaPagoDesc(Long abonoId);
+    Pago findTopByAbono_IdAndEstadoOrderByFechaPagoDesc(Long abonoId, EstadoPago estadoPago);
     @Query("""
     SELECT DATE(p.fechaPago) as fecha, SUM(p.monto) as total, COUNT(p.id) as cantidad
     FROM Pago p
