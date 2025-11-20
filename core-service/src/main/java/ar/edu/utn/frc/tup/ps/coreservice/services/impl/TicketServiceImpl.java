@@ -330,7 +330,7 @@ public class TicketServiceImpl implements TicketService {
         dto.setUsuarioId(t.getUsuarioId());
 
         // ⭐ MANDAMOS SI FUE RESERVA
-        dto.setEsReserva(t.isEsReserva());
+        dto.setEsReserva(Boolean.TRUE.equals(t.getEsReserva()));
 
         return dto;
     }

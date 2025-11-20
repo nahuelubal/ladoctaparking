@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
 @ExtendWith(MockitoExtension.class)
 class TicketServiceImplTest {
 
@@ -59,7 +60,9 @@ class TicketServiceImplTest {
         );
     }
 
-    // -------------------- ENTRADA --------------------
+    // -------------------------------------------------------------------------
+    // REGISTRAR ENTRADA
+    // -------------------------------------------------------------------------
 
     @Test
     void registrarEntrada_conReservaActiva_marcaEsReservaTrue() {
@@ -79,19 +82,15 @@ class TicketServiceImplTest {
         Reserva reserva = new Reserva();
 
         when(tipoVehiculoRepository.findById(1L)).thenReturn(Optional.of(tipo));
-        when(espacioRepository.findFirstByTipoVehiculoAndEstado(tipo, Espacio.EstadoEspacio.LIBRE))
-                .thenReturn(Optional.of(espacio));
-        when(tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipo))
-                .thenReturn(Optional.of(tarifa));
-
-        when(reservaRepository.findReservaActiva(eq("ABC123"), any(LocalDateTime.class)))
-                .thenReturn(Optional.of(reserva));
+        when(espacioRepository.findFirstByTipoVehiculoAndEstado(tipo, Espacio.EstadoEspacio.LIBRE)).thenReturn(Optional.of(espacio));
+        when(tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipo)).thenReturn(Optional.of(tarifa));
+        when(reservaRepository.findReservaActiva(eq("ABC123"), any(LocalDateTime.class))).thenReturn(Optional.of(reserva));
 
         when(ticketRepository.save(any(Ticket.class))).thenAnswer(i -> i.getArgument(0));
 
         TicketEntradaDto result = ticketService.registrarEntrada(dto);
 
-        assertTrue(result.isEsReserva(), "El ticket debe marcarse como reserva activa");
+        assertTrue(result.isEsReserva());
     }
 
     @Test
@@ -110,19 +109,15 @@ class TicketServiceImplTest {
         tarifa.setMontoPorHora(new BigDecimal("10"));
 
         when(tipoVehiculoRepository.findById(1L)).thenReturn(Optional.of(tipo));
-        when(espacioRepository.findFirstByTipoVehiculoAndEstado(tipo, Espacio.EstadoEspacio.LIBRE))
-                .thenReturn(Optional.of(espacio));
-        when(tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipo))
-                .thenReturn(Optional.of(tarifa));
-
-        when(reservaRepository.findReservaActiva(eq("NO-RES-001"), any(LocalDateTime.class)))
-                .thenReturn(Optional.empty());
+        when(espacioRepository.findFirstByTipoVehiculoAndEstado(tipo, Espacio.EstadoEspacio.LIBRE)).thenReturn(Optional.of(espacio));
+        when(tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipo)).thenReturn(Optional.of(tarifa));
+        when(reservaRepository.findReservaActiva(eq("NO-RES-001"), any(LocalDateTime.class))).thenReturn(Optional.empty());
 
         when(ticketRepository.save(any(Ticket.class))).thenAnswer(i -> i.getArgument(0));
 
         TicketEntradaDto result = ticketService.registrarEntrada(dto);
 
-        assertFalse(result.isEsReserva(), "El ticket no debe marcarse como reserva");
+        assertFalse(result.isEsReserva());
     }
 
     @Test
@@ -141,12 +136,9 @@ class TicketServiceImplTest {
         tarifa.setMontoPorHora(new BigDecimal("10"));
 
         when(tipoVehiculoRepository.findById(1L)).thenReturn(Optional.of(tipo));
-        when(espacioRepository.findFirstByTipoVehiculoAndEstado(tipo, Espacio.EstadoEspacio.LIBRE))
-                .thenReturn(Optional.of(espacio));
-        when(tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipo))
-                .thenReturn(Optional.of(tarifa));
-        when(reservaRepository.findReservaActiva(eq("ABC123"), any(LocalDateTime.class)))
-                .thenReturn(Optional.empty());
+        when(espacioRepository.findFirstByTipoVehiculoAndEstado(tipo, Espacio.EstadoEspacio.LIBRE)).thenReturn(Optional.of(espacio));
+        when(tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipo)).thenReturn(Optional.of(tarifa));
+        when(reservaRepository.findReservaActiva(eq("ABC123"), any(LocalDateTime.class))).thenReturn(Optional.empty());
         when(ticketRepository.save(any(Ticket.class))).thenAnswer(i -> i.getArgument(0));
 
         TicketEntradaDto result = ticketService.registrarEntrada(dto);
@@ -168,16 +160,16 @@ class TicketServiceImplTest {
         tipo.setId(1L);
 
         when(tipoVehiculoRepository.findById(1L)).thenReturn(Optional.of(tipo));
-        when(espacioRepository.findFirstByTipoVehiculoAndEstado(tipo, Espacio.EstadoEspacio.LIBRE))
-                .thenReturn(Optional.empty());
+        when(espacioRepository.findFirstByTipoVehiculoAndEstado(tipo, Espacio.EstadoEspacio.LIBRE)).thenReturn(Optional.empty());
 
-        RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> ticketService.registrarEntrada(dto));
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> ticketService.registrarEntrada(dto));
 
         assertEquals("No hay espacios disponibles para este tipo de vehículo", ex.getMessage());
     }
 
-    // -------------------- SALIDA --------------------
+    // -------------------------------------------------------------------------
+    // REGISTRAR SALIDA
+    // -------------------------------------------------------------------------
 
     @Test
     void registrarSalida_ticketActivo_calculaMontoYLiberaEspacio() {
@@ -199,7 +191,6 @@ class TicketServiceImplTest {
 
         TicketEntradaDto result = ticketService.registrarSalida(1L);
 
-//        assertEquals(EstadoTicket.PENDIENTE_PAGO, result.getEstado());
         assertEquals(Espacio.EstadoEspacio.LIBRE, espacio.getEstado());
         assertNotNull(ticket.getHoraSalida());
         assertEquals(new BigDecimal("30"), ticket.getMontoTotal());
@@ -214,13 +205,14 @@ class TicketServiceImplTest {
 
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
 
-        RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> ticketService.registrarSalida(1L));
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> ticketService.registrarSalida(1L));
 
         assertEquals("El ticket ya fue abonado.", ex.getMessage());
     }
 
-    // -------------------- BUSQUEDAS --------------------
+    // -------------------------------------------------------------------------
+    // BUSQUEDAS
+    // -------------------------------------------------------------------------
 
     @Test
     void buscarPorPatente_retornaDTO() {
@@ -230,6 +222,7 @@ class TicketServiceImplTest {
         when(ticketRepository.findAll()).thenReturn(List.of(ticket));
 
         List<TicketEntradaDto> result = ticketService.buscarPorPatente("AAA111");
+
         assertFalse(result.isEmpty());
         assertEquals("AAA111", result.get(0).getPatente());
     }
@@ -239,6 +232,7 @@ class TicketServiceImplTest {
         when(ticketRepository.findAll()).thenReturn(List.of());
 
         List<TicketEntradaDto> result = ticketService.buscarPorPatente("ZZZ999");
+
         assertTrue(result.isEmpty());
     }
 
@@ -250,6 +244,7 @@ class TicketServiceImplTest {
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
 
         Optional<TicketEntradaDto> result = ticketService.buscarPorId(1L);
+
         assertTrue(result.isPresent());
         assertEquals(1L, result.get().getId());
     }
@@ -259,10 +254,13 @@ class TicketServiceImplTest {
         when(ticketRepository.findById(1L)).thenReturn(Optional.empty());
 
         Optional<TicketEntradaDto> result = ticketService.buscarPorId(1L);
+
         assertTrue(result.isEmpty());
     }
 
-    // -------------------- FILTROS --------------------
+    // -------------------------------------------------------------------------
+    // FILTROS
+    // -------------------------------------------------------------------------
 
     @Test
     void filtrarTodos_retornaTodos() {
@@ -271,6 +269,7 @@ class TicketServiceImplTest {
         when(ticketRepository.findAll()).thenReturn(List.of(t1, t2));
 
         List<TicketEntradaDto> result = ticketService.filtrarTodos();
+
         assertEquals(2, result.size());
     }
 
@@ -282,6 +281,7 @@ class TicketServiceImplTest {
         when(ticketRepository.findByEstado(EstadoTicket.ACTIVO)).thenReturn(List.of(t1));
 
         List<TicketEntradaDto> result = ticketService.filtrarActivos();
+
         assertEquals(1, result.size());
         assertEquals(EstadoTicket.ACTIVO.toString(), result.get(0).getEstado());
     }
@@ -294,6 +294,7 @@ class TicketServiceImplTest {
         when(ticketRepository.findByEstado(EstadoTicket.PAGADO)).thenReturn(List.of(t1));
 
         List<TicketEntradaDto> result = ticketService.filtrarPagados();
+
         assertEquals(1, result.size());
         assertEquals(EstadoTicket.PAGADO.toString(), result.get(0).getEstado());
     }
@@ -306,11 +307,14 @@ class TicketServiceImplTest {
         when(ticketRepository.findByEstado(EstadoTicket.CANCELADO)).thenReturn(List.of(t1));
 
         List<TicketEntradaDto> result = ticketService.filtrarCancelados();
+
         assertEquals(1, result.size());
         assertEquals(EstadoTicket.CANCELADO.toString(), result.get(0).getEstado());
     }
 
-    // -------------------- TIPOS VEHICULOS --------------------
+    // -------------------------------------------------------------------------
+    // TIPOS DE VEHICULOS
+    // -------------------------------------------------------------------------
 
     @Test
     void obtenerTiposVehiculos_retornaDTOs() {
@@ -320,8 +324,7 @@ class TicketServiceImplTest {
 
         when(tipoVehiculoRepository.findAll()).thenReturn(List.of(tipo));
 
-        List<ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO> result =
-                ticketService.obtenerTiposVehiculos();
+        var result = ticketService.obtenerTiposVehiculos();
 
         assertEquals(1, result.size());
         assertEquals("Auto", result.get(0).getNombre());

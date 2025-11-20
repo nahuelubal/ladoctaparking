@@ -49,6 +49,7 @@ public class Ticket {
     @Column(name = "usuario_id")
     private Long usuarioId;
     @Column(name = "es_reserva")
-    private boolean esReserva = false;
+    private Boolean esReserva = false;
+
 
 }
