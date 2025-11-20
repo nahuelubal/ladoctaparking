@@ -9,7 +9,6 @@
         <label>Buscar por</label>
         <mat-form-field appearance="outline">
           <mat-select formControlName="searchType">
-            <mat-option value="id">ID de Ticket</mat-option>
             <mat-option value="codigo">Código Único</mat-option>
             <mat-option value="patente">Patente</mat-option>
           </mat-select>
@@ -55,14 +54,19 @@
               <div class="ticket-title">
                 <h3>{{ ticket.patente }}</h3>
                 <span class="estado" [ngClass]="ticket.estado">{{ ticket.estado }}</span>
+
+                @if (ticket.esReserva) {
+                  <span class="reserva-badge">Reserva</span>
+                }
+
                 <span class="vehiculo">
                   <mat-icon>
                     {{
                       ticket.tipoVehiculo === 'Moto'
                         ? 'two_wheeler'
                         : ticket.tipoVehiculo === 'Camioneta'
-                        ? 'airport_shuttle'
-                        : 'directions_car'
+                          ? 'airport_shuttle'
+                          : 'directions_car'
                     }}
                   </mat-icon>
                   {{ ticket.tipoVehiculo }}

@@ -16,7 +16,7 @@ import {Subscription} from 'rxjs';
 })
 export class MisReservasComponent implements OnInit, OnDestroy {
   data = signal<ReservaDTO[]>([]);
-  displayedColumns = ['id','espacioId','inicio','fin','estado','acciones'];
+  displayedColumns = ['id','patente','espacioId','inicio','fin','estado','acciones']; // 👈 agregado 'patente'
   usuarioId = 0;
   private sub = new Subscription();
 

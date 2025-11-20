@@ -26,6 +26,8 @@ public class MapperConfig {
                     TicketEntradaDto::setEspacioCodigo);
             m.map(src -> src.getTarifaUsada() != null ? src.getTarifaUsada().getMontoPorHora() : null,
                     TicketEntradaDto::setMontoPorHora);
+
+            m.map(Ticket::isEsReserva, TicketEntradaDto::setEsReserva);
         });
 
         // === AbonoMensual → AbonoMensualDTO ===

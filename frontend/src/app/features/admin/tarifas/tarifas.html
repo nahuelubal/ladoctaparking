@@ -1,0 +1,50 @@
+<mat-card class="tarifa-card">
+  <h2 class="tarifa-title">Modificar Tarifas</h2>
+  <p class="tarifa-subtitle">Seleccioná el tipo de vehículo y ajustá los valores de la tarifa vigente.</p>
+
+  <form [formGroup]="tarifaForm" (ngSubmit)="guardarCambios()" class="tarifa-form">
+
+    <!-- Tipo de Vehículo -->
+    <mat-form-field appearance="outline" class="vehiculo-select">
+        <mat-label>Tipo de Vehículo</mat-label>
+        <mat-select
+            formControlName="tipoVehiculo"
+            (selectionChange)="onSeleccionarTipo($event.value)">
+            <mat-option *ngFor="let tipo of tiposVehiculo" [value]="tipo.id">
+            {{ tipo.nombre }}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+
+    <!-- Montos -->
+    <div class="tarifas-inputs">
+      <mat-form-field appearance="outline">
+        <mat-label>Monto por Hora</mat-label>
+        <input matInput type="number" formControlName="montoPorHora" min="0" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Monto por Día</mat-label>
+        <input matInput type="number" formControlName="montoPorDia" min="0" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Monto Mensual</mat-label>
+        <input matInput type="number" formControlName="montoMensual" min="0" />
+      </mat-form-field>
+    </div>
+
+    <div class="tarifa-actions">
+    <button
+    mat-raised-button
+    color="primary"
+    type="submit"
+    [style.opacity]="cambiosDetectados ? 1 : 0.7"
+    [disabled]="loading"
+    (click)="intentarGuardar()">
+    <mat-icon>save</mat-icon>
+    Guardar Cambios
+    </button>
+    </div>
+  </form>
+</mat-card>

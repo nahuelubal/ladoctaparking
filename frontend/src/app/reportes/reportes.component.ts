@@ -7,19 +7,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatInputModule } from '@angular/material/input';
 import { MatNativeDateModule } from '@angular/material/core';
+
 import { Chart, registerables } from 'chart.js';
 import { ReportesService } from '../core/services/reportes.service';
 
 Chart.register(...registerables);
-
-// ✅ Definimos el tipo real del DTO que devuelve el backend
-interface OcupacionDTO {
-  capacidadTotal: number;
-  ocupados: number;
-  libres: number;
-  porcentaje: number;
-  ocupacionDiaria: { fecha: string; ocupados: number; porcentaje: number }[];
-}
 
 @Component({
   selector: 'app-reportes',
@@ -39,111 +31,151 @@ interface OcupacionDTO {
   providers: [DatePipe]
 })
 export class ReportesComponent implements OnInit, AfterViewInit {
+
   fromDate: Date = new Date(new Date().setDate(new Date().getDate() - 7));
   toDate: Date = new Date();
 
-  // ✅ Tipado correcto para evitar "Unresolved variable ocupacionDiaria"
-  ocupacion: OcupacionDTO | null = null;
-  ingresos: any;
-  abonosVencidos: any;
+  // 👉 TIPADO SIMPLE (SOLUCIONA EL ERROR)
+  ocupacionChart?: Chart;
+  franjaChart?: Chart;
 
-  private ocupacionChart?: Chart;
-  private franjaChart?: Chart;
+  ocupacion: any = null;
+  ingresos: any = null;
+  abonosVencidos: any = null;
+
+  ingresosMensuales: any[] = [];
+  totalMensual = 0;
+
+  ingresosAnuales: any[] = [];
+  totalAnual = 0;
 
   constructor(private api: ReportesService, private dp: DatePipe) {}
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.cargarDatos();
   }
 
-  ngAfterViewInit(): void {
+  ngAfterViewInit() {
     this.initCharts();
   }
 
+  // ======================================
+  //  CHARTS
+  // ======================================
   private initCharts(): void {
-    const ocupacionCtx = document.getElementById('ocupacionChart') as HTMLCanvasElement;
-    const franjaCtx = document.getElementById('franjaChart') as HTMLCanvasElement;
+    const ocupacionCanvas = document.getElementById('ocupacionChart') as HTMLCanvasElement;
+    const franjaCanvas = document.getElementById('franjaChart') as HTMLCanvasElement;
 
-    this.ocupacionChart = new Chart(ocupacionCtx, {
-      type: 'line',
-      data: {
-        labels: [],
-        datasets: [{
-          label: 'Ocupación (%)',
-          data: [],
-          borderColor: '#1976d2',
-          backgroundColor: 'rgba(25,118,210,0.2)',
-          fill: true,
-          tension: 0.3
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: { y: { beginAtZero: true, max: 100 } }
-      }
-    });
+    // ------- LINE -------
+    if (ocupacionCanvas) {
+      this.ocupacionChart = new Chart(ocupacionCanvas, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Ocupación (%)',
+            data: [],
+            borderColor: '#1976d2',
+            backgroundColor: 'rgba(25,118,210,0.2)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: 100,
+              ticks: { callback: (v: any) => `${v}%` }
+            }
+          }
+        }
+      } as any);
+    }
 
-    this.franjaChart = new Chart(franjaCtx, {
-      type: 'bar',
-      data: {
-        labels: [],
-        datasets: [{
-          label: 'Ocupación promedio (%)',
-          data: [],
-          backgroundColor: '#0077cc'
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: { y: { beginAtZero: true, max: 100 } }
-      }
-    });
+    // ------- BAR -------
+    if (franjaCanvas) {
+      this.franjaChart = new Chart(franjaCanvas, {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Ocupación promedio (%)',
+            data: [],
+            backgroundColor: '#0077cc'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: 100,
+              ticks: { callback: (v: any) => `${v}%` }
+            }
+          }
+        }
+      } as any);
+    }
   }
 
-  cargarDatos(): void {
+  // ======================================
+  //   DATOS
+  // ======================================
+  cargarDatos() {
 
-    // === 🟦 OCUPACIÓN ===
     this.api.getOcupacion(this.fromDate, this.toDate).subscribe(res => {
-      this.ocupacion = res as OcupacionDTO;
+      this.ocupacion = res;
+
+      const datos = this.ocupacion?.ocupacionDiaria ?? [];
 
       if (this.ocupacionChart) {
-        const datos = this.ocupacion?.ocupacionDiaria ?? [];
+        this.ocupacionChart.data.labels = datos.map((d: any) => d.fecha);
 
-        this.ocupacionChart.data.labels = datos.map(d => d.fecha);
-        (this.ocupacionChart.data.datasets[0].data as number[]) = datos.map(d => d.porcentaje);
+        // 👉 CAST NECESARIO
+        (this.ocupacionChart.data.datasets[0].data as any) =
+          datos.map((d: any) => d.porcentaje);
 
         this.ocupacionChart.update();
       }
     });
 
-    // === 💰 INGRESOS ===
-    this.api.getIngresos(this.fromDate, this.toDate).subscribe(res => {
-      this.ingresos = res;
-    });
+    this.api.getIngresos(this.fromDate, this.toDate).subscribe(r => this.ingresos = r);
+    this.api.getAbonosVencidos(this.fromDate, this.toDate).subscribe(r => this.abonosVencidos = r);
 
-    // === ⚠️ ABONOS VENCIDOS ===
-    this.api.getAbonosVencidos(this.fromDate, this.toDate).subscribe(res => {
-      this.abonosVencidos = res;
-    });
+    this.api.getOcupacionPorFranja(this.fromDate, this.toDate, 'HOUR')
+      .subscribe((res: any[]) => {
+        if (!this.franjaChart) return;
 
-    // === ⏰ OCUPACIÓN POR FRANJA ===
-    this.api.getOcupacionPorFranja(this.fromDate, this.toDate, 'HOUR').subscribe((res: any[]) => {
-
-      if (this.franjaChart) {
-        this.franjaChart.data.labels = res.map((f: any) => {
-          const desde = this.dp.transform(f.desde, 'HH:mm');
-          const hasta = this.dp.transform(f.hasta, 'HH:mm');
-          return `${desde} - ${hasta}`;
+        this.franjaChart.data.labels = res.map(r => {
+          const d = this.dp.transform(r.desde, 'HH:mm');
+          const h = this.dp.transform(r.hasta, 'HH:mm');
+          return `${d} - ${h}`;
         });
 
-        (this.franjaChart.data.datasets[0].data as number[]) = res.map((f: any) => f.ocupacionPromedio);
+        (this.franjaChart.data.datasets[0].data as any) =
+          res.map(r => r.ocupacionPromedio);
 
         this.franjaChart.update();
-      }
-    });
+      });
   }
 
+  cargarIngresosMensuales() {
+    this.api.getIngresosMensuales(this.fromDate, this.toDate)
+      .subscribe(res => {
+        this.ingresosMensuales = res.items;
+        this.totalMensual = res.totalGeneral;
+      });
+  }
 
+  cargarIngresosAnuales() {
+    this.api.getIngresosAnuales(this.fromDate, this.toDate)
+      .subscribe(res => {
+        this.ingresosAnuales = res.items;
+        this.totalAnual = res.totalGeneral;
+      });
+  }
 }

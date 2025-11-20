@@ -1,5 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services;
 
+import ar.edu.utn.frc.tup.ps.coreservice.dto.IngresosAnualesResponse;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.IngresosMensualesResponse;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.reportes.AbonoEstadoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.reportes.FranjaHorariaDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.reportes.IngresosResumenDTO;
@@ -30,4 +32,8 @@ public interface ReporteService {
      * Reporte de ocupación promedio y máxima por franja horaria.
      */
     List<FranjaHorariaDTO> getOcupacionPorFranja(LocalDateTime from, LocalDateTime to, String bucket);
+    IngresosMensualesResponse getIngresosMensuales(LocalDate from, LocalDate to);
+
+    IngresosAnualesResponse getIngresosAnuales(LocalDate from, LocalDate to);
+
 }

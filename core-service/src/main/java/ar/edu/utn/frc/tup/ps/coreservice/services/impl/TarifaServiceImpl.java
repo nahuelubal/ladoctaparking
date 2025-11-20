@@ -34,17 +34,25 @@ public class TarifaServiceImpl implements TarifaService {
     }
     @Override
     public Tarifa update(Long id, Tarifa updated) {
-        return tarifaRepository.findById(id)
-                .map(tarifa -> {
-                    tarifa.setMontoPorHora(updated.getMontoPorHora());
-                    tarifa.setMontoPorDia(updated.getMontoPorDia());
-                    tarifa.setMontoMensual(updated.getMontoMensual());
-                    tarifa.setActivo(updated.getActivo());
-                    tarifa.setFechaFin(updated.getFechaFin());
-                    tarifa.setTipoVehiculo(updated.getTipoVehiculo());
-                    return tarifaRepository.save(tarifa);
-                })
+        Tarifa tarifaExistente = tarifaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tarifa no encontrada con ID: " + id));
+
+
+        tarifaExistente.setActivo(false);
+        tarifaExistente.setFechaFin(LocalDateTime.now());
+        tarifaRepository.save(tarifaExistente);
+
+
+        Tarifa nuevaTarifa = new Tarifa();
+        nuevaTarifa.setTipoVehiculo(tarifaExistente.getTipoVehiculo());
+        nuevaTarifa.setMontoPorHora(updated.getMontoPorHora());
+        nuevaTarifa.setMontoPorDia(updated.getMontoPorDia());
+        nuevaTarifa.setMontoMensual(updated.getMontoMensual());
+        nuevaTarifa.setActivo(true);
+        nuevaTarifa.setFechaInicio(LocalDateTime.now());
+        nuevaTarifa.setFechaFin(null);
+
+        return tarifaRepository.save(nuevaTarifa);
     }
     @Override
     public void delete(Long id) {

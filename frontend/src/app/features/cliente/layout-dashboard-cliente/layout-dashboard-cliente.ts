@@ -58,7 +58,7 @@ export class LayoutDashboardClienteComponent implements OnInit {
   }
 
   navegar(ruta: string) {
-    this.router.navigate([`/inicio/${ruta}`]);
+    this.router.navigate([`/cliente/${ruta}`]);
   }
 
   cerrarSesion() {

@@ -23,6 +23,32 @@ export class UserService {
       withCredentials: true
     });
   }
+  getClientesActivos(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/clientes`, { withCredentials: true });
+}
+
+bajaCliente(id: number): Observable<void> {
+  return this.http.delete<void>(`${this.apiUrl}/${id}`, {
+    headers: { 'X-User-Role': 'ADMIN' },
+    withCredentials: true
+  });
+}
+  getEmpleadosActivos(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/empleados`, { withCredentials: true });
+  }
+
+  crearEmpleado(payload: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/empleados`, payload, { withCredentials: true });
+  }
+
+  editarEmpleado(id: number, payload: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/empleados/${id}`, payload, { withCredentials: true });
+  }
+
+  bajaEmpleado(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`, { withCredentials: true });
+  }
+
 
   /** Extrae los datos del usuario del token almacenado */
   getUserDataFromToken() {
@@ -40,4 +66,5 @@ export class UserService {
       return { nombre: '', email: '' };
     }
   }
+
 }

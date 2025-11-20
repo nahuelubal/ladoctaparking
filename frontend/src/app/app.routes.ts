@@ -13,26 +13,36 @@ import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
 import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
 import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
 
-import {ReportesComponent} from './reportes/reportes.component';
-
+import { ReportesComponent } from './reportes/reportes.component';
 import { PagoExitosoComponent } from './features/cliente/pago-exitoso/pago-exitoso';
 import { PagoFallidoComponent } from './features/cliente/pago-fallido/pago-fallido';
 import { PagoPendienteComponent } from './features/cliente/pago-pendiente/pago-pendiente';
+import { LayoutDashboardAdminComponent } from './features/admin/layout-dashboard-admin/layout-dashboard-admin';
+import { DashboardAdminComponent } from './features/admin/dashboard-admin/dashboard-admin';
+import { TarifasComponent } from './features/admin/tarifas/tarifas';
 
+// 🆕 Importamos el nuevo componente standalone
+import { TerminosComponent } from './features/terminos/terminos.component';
+import { EmpleadosComponent } from './features/admin/empleados/empleados';
+import { ClientesComponent } from './features/admin/clientes/clientes';
 
-// 👇 Nueva importación lazy standalone
+// 👇 Rutas
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'pago-exitoso', component: PagoExitosoComponent },
   { path: 'pago-fallido', component: PagoFallidoComponent },
   { path: 'pago-pendiente', component: PagoPendienteComponent },
+
   // Públicas
   { path: 'login', component: LoginComponent },
   { path: 'crear-usuario', component: CreateUserComponent },
 
+  // 🆕 Nueva ruta pública de Términos y Condiciones
+  { path: 'terminos', component: TerminosComponent },
+
   // Dashboard Cliente
   {
-    path: 'inicio',
+    path: 'cliente',
     component: LayoutDashboardClienteComponent,
     canActivate: [authGuard],
     children: [
@@ -55,12 +65,11 @@ export const routes: Routes = [
       { path: 'tickets', component: TicketBuscarComponent },
       { path: 'mapa', component: MapaParkingComponent },
       { path: 'reportes', component: ReportesComponent },
-
       {
         path: 'agenda-reservas',
         loadComponent: () =>
           import('./features/empleado/reservas/agenda-reservas')
-            .then(m => m.AgendaReservasComponent)
+            .then((m) => m.AgendaReservasComponent),
       },
       {
         path: 'notificaciones',
@@ -69,10 +78,23 @@ export const routes: Routes = [
             (m) => m.NotificacionesPage
           ),
       },
-
       { path: '**', redirectTo: 'dashboard' },
     ],
   },
+  {
+  path: 'admin',
+  component: LayoutDashboardAdminComponent,
+  canActivate: [authGuard],
+  children: [
+    { path: 'dashboard', component: DashboardAdminComponent },
+    { path: 'tarifas', component: TarifasComponent },
+    { path: 'empleados', component: EmpleadosComponent },
+    { path: 'clientes', component: ClientesComponent },
+    { path: 'reportes', component: ReportesComponent },
+    { path: '**', redirectTo: 'dashboard' }
+  ],
+},
+
 
   // Catch-all
   { path: '**', redirectTo: 'login' },

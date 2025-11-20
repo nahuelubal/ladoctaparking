@@ -1,4 +1,3 @@
-
 // frontend/src/app/core/services/reserva.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -42,14 +41,12 @@ export class ReservaService {
 
   // (Opcional) forzar refresh manual desde cualquier lado
   notifyReload() { this._changes.next('reload'); }
+
   calcularPrecio(tipoVehiculoId: number, fechaInicio: string, fechaFin: string) {
     return this.http.get<number>(`${this.base}/calcular/precio-estimado`, {
       params: { tipoVehiculoId, fechaInicio, fechaFin }
     });
   }
-
-
-
-
 }
+
 

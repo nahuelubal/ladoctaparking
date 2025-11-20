@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
+import ar.edu.utn.frc.tup.ps.coreservice.dto.*;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.reportes.*;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.EstadoTicket;
@@ -10,6 +11,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.repositories.PagoRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.TicketRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReporteService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -27,6 +29,7 @@ public class ReporteServiceImpl implements ReporteService {
     private final PagoRepository pagoRepository;
     private final AbonoMensualRepository abonoMensualRepository;
     private final EspacioRepository espacioRepository;
+    private final UserServiceClient userClient; // 🔥 AGREGADO (MISMO QUE EL NOTIFIER)
 
     // ======================= OCUPACIÓN ===========================
     @Override
@@ -64,9 +67,9 @@ public class ReporteServiceImpl implements ReporteService {
                 .map(r -> new IngresoItemDTO(
                         r[0].toString(),
                         (BigDecimal) r[1],
-                        ((Long) r[2])
+                        (Long) r[2]
                 ))
-                .collect(Collectors.toList());
+                .toList();
 
         BigDecimal total = items.stream()
                 .map(IngresoItemDTO::getTotal)
@@ -75,9 +78,10 @@ public class ReporteServiceImpl implements ReporteService {
         return new IngresosResumenDTO(items, total);
     }
 
-    // ======================= ABONOS ===========================
+    // ======================= ABONOS VENCIDOS / IMPAGOS ===========================
     @Override
     public AbonoEstadoDTO getAbonosPorEstado(String estado, LocalDate from, LocalDate to) {
+
         AbonoMensual.EstadoAbono est;
         try {
             est = AbonoMensual.EstadoAbono.valueOf(estado.toUpperCase());
@@ -85,30 +89,37 @@ public class ReporteServiceImpl implements ReporteService {
             est = AbonoMensual.EstadoAbono.VENCIDO;
         }
 
-        List<AbonoMensual> abonos;
-        if (from != null && to != null) {
-            abonos = abonoMensualRepository.findByEstadoAndFechaFinBetween(est, from, to);
-        } else {
-            abonos = abonoMensualRepository.findByEstado(est, org.springframework.data.domain.Pageable.unpaged()).getContent();
-        }
+        List<AbonoMensual> abonos = (from != null && to != null)
+                ? abonoMensualRepository.findByEstadoAndFechaFinBetween(est, from, to)
+                : abonoMensualRepository.findByEstado(est, Pageable.unpaged()).getContent();
 
-        List<AbonoItemDTO> items = abonos.stream()
-                .map(a -> new AbonoItemDTO(
-                        a.getId(),
-                        (a.getUsuarioId() != null ? "Usuario " + a.getUsuarioId() : "Sin usuario"),
-                        a.getFechaFin(),
-                        a.getEstado().name()
-                ))
-                .collect(Collectors.toList());
+        List<AbonoItemDTO> items = abonos.stream().map(a -> {
+
+            UserInfoDTO usuario = userClient.obtenerUsuarioPorId(a.getUsuarioId());
+
+            String nombre = (usuario != null) ? usuario.getNombre() : "Desconocido";
+            String email  = (usuario != null) ? usuario.getEmail()  : "Sin email";
+
+            return new AbonoItemDTO(
+                    a.getId(),
+                    nombre,
+                    email,
+                    a.getFechaFin(),
+                    a.getEstado().name()
+            );
+
+        }).toList();
 
         return new AbonoEstadoDTO((long) items.size(), items);
     }
+
 
     // ======================= OCUPACIÓN POR FRANJA ===========================
     @Override
     public List<FranjaHorariaDTO> getOcupacionPorFranja(LocalDateTime from, LocalDateTime to, String bucket) {
         if (from == null) from = LocalDate.now().minusDays(7).atStartOfDay();
         if (to == null) to = LocalDate.now().atTime(23, 59, 59);
+
         int horas = switch (bucket == null ? "HOUR" : bucket.toUpperCase()) {
             case "2H" -> 2;
             case "3H" -> 3;
@@ -126,23 +137,73 @@ public class ReporteServiceImpl implements ReporteService {
             int max = 0;
             List<Integer> muestras = new ArrayList<>();
             LocalDateTime t = cursor;
+
             while (!t.isAfter(fin)) {
-                final LocalDateTime ref = t;
+                LocalDateTime ref = t;
                 int activos = (int) tickets.stream()
-                        .filter(x -> x.getHoraEntrada().isBefore(ref) &&
-                                (x.getHoraSalida() == null || x.getHoraSalida().isAfter(ref)) &&
-                                x.getEstado() != EstadoTicket.CANCELADO)
+                        .filter(x -> x.getHoraEntrada().isBefore(ref)
+                                && (x.getHoraSalida() == null || x.getHoraSalida().isAfter(ref))
+                                && x.getEstado() != EstadoTicket.CANCELADO)
                         .count();
+
                 max = Math.max(max, activos);
                 muestras.add(activos);
                 t = t.plusMinutes(15);
             }
+
             double promedio = muestras.isEmpty() ? 0d :
                     muestras.stream().mapToInt(Integer::intValue).average().orElse(0d);
+
             out.add(new FranjaHorariaDTO(cursor, fin, max, round1(promedio * 100.0 / capacidad)));
             cursor = fin;
         }
+
         return out;
+    }
+
+    // ======================= INGRESOS MENSUALES ===========================
+    @Override
+    public IngresosMensualesResponse getIngresosMensuales(LocalDate from, LocalDate to) {
+        LocalDateTime start = from.atStartOfDay();
+        LocalDateTime end = to.atTime(23, 59, 59);
+
+        List<Object[]> result = pagoRepository.findIngresosAgrupadosPorMes(start, end);
+
+        List<IngresoItemMensualDTO> items = result.stream()
+                .map(r -> new IngresoItemMensualDTO(
+                        ((Number) r[0]).intValue(),
+                        ((Number) r[1]).intValue(),
+                        (BigDecimal) r[2]
+                ))
+                .toList();
+
+        BigDecimal total = items.stream()
+                .map(IngresoItemMensualDTO::getTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return new IngresosMensualesResponse(items, total);
+    }
+
+    // ======================= INGRESOS ANUALES ===========================
+    @Override
+    public IngresosAnualesResponse getIngresosAnuales(LocalDate from, LocalDate to) {
+        LocalDateTime start = from.atStartOfDay();
+        LocalDateTime end = to.atTime(23, 59, 59);
+
+        List<Object[]> result = pagoRepository.findIngresosAgrupadosPorAnio(start, end);
+
+        List<IngresoItemAnualDTO> items = result.stream()
+                .map(r -> new IngresoItemAnualDTO(
+                        ((Number) r[0]).intValue(),
+                        (BigDecimal) r[1]
+                ))
+                .toList();
+
+        BigDecimal total = items.stream()
+                .map(IngresoItemAnualDTO::getTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return new IngresosAnualesResponse(items, total);
     }
 
     // ======================= HELPERS ===========================

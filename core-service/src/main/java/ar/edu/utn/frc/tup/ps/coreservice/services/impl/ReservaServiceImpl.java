@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -35,45 +36,68 @@ public class ReservaServiceImpl implements ReservaService {
     @Transactional
     public Reserva crearReserva(CrearReservaRequest req) {
 
-        // 🧩 Validaciones previas
         if (req.getEspacioId() == null || req.getTipoVehiculoId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar espacioId y tipoVehiculoId");
         }
 
-        // ⚙️ Referencias administradas (evita detached entities)
         Espacio espacio = espacioRepository.getReferenceById(req.getEspacioId());
         TipoVehiculo tipoVehiculo = tipoVehiculoRepository.getReferenceById(req.getTipoVehiculoId());
 
-        // 🔍 Validación: espacio disponible
+
+        LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+
+        LocalDateTime inicio = req.getFechaInicio();
+        LocalDateTime fin = req.getFechaFin();
+
+        if (inicio == null || fin == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar fechaInicio y fechaFin");
+        }
+
+        if (inicio.isBefore(ahora)) {
+            inicio = redondearALaSiguienteMediaHora(ahora);
+        }
+
+        if (!fin.isAfter(inicio)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha de fin debe ser posterior a la fecha de inicio.");
+        }
+
+        req.setFechaInicio(inicio);
+        req.setFechaFin(fin);
+
         var solapadas = reservaRepository.findReservasSuperpuestas(
-                req.getEspacioId(), req.getFechaInicio(), req.getFechaFin());
+                req.getEspacioId(), inicio, fin
+        );
+
         if (!solapadas.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El espacio ya está reservado en ese horario");
         }
 
-        // 🧱 Crear reserva
         Reserva r = new Reserva();
         r.setUsuarioId(req.getUsuarioId());
         r.setEspacio(espacio);
         r.setTipoVehiculo(tipoVehiculo);
-        r.setFechaInicio(req.getFechaInicio());
-        r.setFechaFin(req.getFechaFin());
+        r.setFechaInicio(inicio);
+        r.setFechaFin(fin);
         r.setEstado(Reserva.EstadoReserva.ACTIVA);
 
-        // 👇 Aseguramos compatibilidad con la columna NOT NULL en BD
-        if (req.getPatente() == null || req.getPatente().isBlank()) {
-            r.setPatente("SIN-PATENTE"); // evita null constraint
+        String patente = req.getPatente();
+        if (patente == null || patente.isBlank()) {
+            r.setPatente("SIN-PATENTE");
         } else {
-            r.setPatente(req.getPatente().trim().toUpperCase());
+            r.setPatente(patente.trim().toUpperCase());
         }
 
         Reserva saved = reservaRepository.saveAndFlush(r);
 
-        // 📧 Intentamos enviar notificación (sin romper si falla)
+        if (espacio.getEstado() == Espacio.EstadoEspacio.LIBRE) {
+            espacio.setEstado(Espacio.EstadoEspacio.RESERVADO);
+            espacioRepository.save(espacio);
+        }
+
         try {
             reservaNotificationService.sendConfirmacion(saved);
         } catch (Exception e) {
-            System.err.println("⚠ No se pudo enviar la notificación de confirmación: " + e.getMessage());
+            System.err.println("⚠ No se pudo enviar la notificación: " + e.getMessage());
         }
 
         return saved;
@@ -84,6 +108,10 @@ public class ReservaServiceImpl implements ReservaService {
         return reservaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva no encontrada"));
     }
+    public boolean tieneReservaActiva(String patente) {
+        return reservaRepository.findReservaActiva(patente, LocalDateTime.now()).isPresent();
+    }
+
 
     @Override
     public List<Reserva> listarReservas(Long usuarioId) {
@@ -127,5 +155,18 @@ public class ReservaServiceImpl implements ReservaService {
                 .multiply(BigDecimal.valueOf(horas))
                 .doubleValue();
 
+    }
+    private LocalDateTime redondearALaSiguienteMediaHora(LocalDateTime dt) {
+        int minuto = dt.getMinute();
+
+        if (minuto == 0 || minuto == 30) {
+            return dt.withSecond(0).withNano(0);
+        }
+
+        if (minuto < 30) {
+            return dt.withMinute(30).withSecond(0).withNano(0);
+        } else {
+            return dt.withMinute(0).withSecond(0).withNano(0).plusHours(1);
+        }
     }
 }

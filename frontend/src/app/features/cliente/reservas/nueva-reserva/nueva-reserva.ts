@@ -10,8 +10,8 @@ import { ReservaService } from '../../../../core/services/reserva.service';
 import { EspacioService, EspacioDTO } from '../../../../core/services/espacio.service';
 import { CalendarioDisponibilidadComponent } from '../calendario/calendario-disponibilidad';
 import { TokenserviceService } from '../../../../core/services/tokenservice.service';
-import { TipoVehiculoService, TipoVehiculoDTO } from '../../../../core/services/tipo-vehiculo.service'; // ✅ nuevo import
-import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs'; // 👈 nuevo import
+import { TipoVehiculoService, TipoVehiculoDTO } from '../../../../core/services/tipo-vehiculo.service';
+import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
   selector: 'app-nueva-reserva',
@@ -29,8 +29,8 @@ export class NuevaReservaComponent implements OnInit {
   espacios = signal<EspacioDTO[]>([]);
   tiposVehiculo = signal<TipoVehiculoDTO[]>([]);
   cargando = signal<boolean>(false);
-
-  // 🟢 nuevo
+  fechaMinima = '';
+  // 💰 cálculo estimado
   precioEstimado = signal<number>(0);
   horasEstimadas = signal<number>(0);
 
@@ -46,6 +46,13 @@ export class NuevaReservaComponent implements OnInit {
   ) {
     this.form = this.fb.group({
       usuarioId: [null, Validators.required],
+      patente: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(/^[A-Z0-9]{6,7}$/)   // misma validación que en generar-ticket
+        ]
+      ],
       tipoVehiculoId: [null, Validators.required],
       espacioId: [null, Validators.required],
       fechaInicio: ['', Validators.required],
@@ -56,7 +63,10 @@ export class NuevaReservaComponent implements OnInit {
   ngOnInit(): void {
     const id = this.tokenService.getUserId?.() ?? 0;
     if (id) this.form.patchValue({ usuarioId: id });
+    const ahora = new Date();
+    ahora.setSeconds(0, 0);
 
+    this.fechaMinima = ahora.toISOString().slice(0, 16);
     this.cargarEspaciosLibres();
     this.cargarTiposVehiculo();
 
@@ -93,7 +103,6 @@ export class NuevaReservaComponent implements OnInit {
       .slice(0, 16);
 
     this.form.patchValue({ fechaInicio: inicioLocal, fechaFin: finLocal });
-
   }
 
   private recalcularPrecio() {
@@ -134,10 +143,25 @@ export class NuevaReservaComponent implements OnInit {
 
   crear() {
     if (this.form.invalid) return;
+    const inicio = new Date(this.form.value.fechaInicio);
+    const ahora = new Date();
+
+    if (inicio < ahora) {
+      alert('La fecha de inicio de reserva no puede ser anterior a la fecha del dia de hoy.');
+      return;
+    }
+
+    const fin = new Date(this.form.value.fechaFin);
+
+    if (fin <= inicio) {
+      alert('La fecha de fin debe ser posterior al inicio.');
+      return;
+    }
 
     const raw = this.form.value;
     const body = {
       ...raw,
+      patente: raw.patente?.toString().toUpperCase(),          // 👈 importante
       fechaInicio: raw.fechaInicio?.toString().replace(' ', 'T'),
       fechaFin: raw.fechaFin?.toString().replace(' ', 'T')
     };

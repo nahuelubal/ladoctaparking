@@ -63,7 +63,7 @@
           @if (alias) {
             <p>O transferí al alias: <span class="alias">{{ alias }}</span></p>
           }
-          <p>Luego presioná <strong>“Marcar como Pagado”</strong>.</p>
+          
         } @else if (qrUrl) {
           <p>Enlace generado:</p>
           <a [href]="qrUrl" target="_blank" class="alias-link">👉 Abrir en Mercado Pago</a>

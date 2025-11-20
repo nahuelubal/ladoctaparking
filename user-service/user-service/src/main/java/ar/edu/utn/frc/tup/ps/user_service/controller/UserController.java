@@ -30,11 +30,8 @@ public class UserController {
     }
 
     @PostMapping("/empleados")
-    public ResponseEntity<UserDto> registrarEmpleado(@Valid @RequestBody ClienteRegisterRequest empleadoRegisterRequest,
-                                                     @RequestHeader("X-User-Role") String role) {
-        if (!"ADMIN".equalsIgnoreCase(role)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+    public ResponseEntity<UserDto> registrarEmpleado(@Valid @RequestBody ClienteRegisterRequest empleadoRegisterRequest) {
+
         UserDto nuevoEmpleado = userService.crearEmpleado(empleadoRegisterRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoEmpleado);
     }
@@ -44,9 +41,29 @@ public class UserController {
     }
 
     @GetMapping("/empleados")
-    @PreAuthorize("hasRole('ADMIN')")
     public List<UserDto> getEmpleadosActivos() {
         return userService.getAllEmpleadosActivos();
+    }
+    @GetMapping("/empleados/{id}")
+    public ResponseEntity<UserDto> getEmpleadoById(@PathVariable Long id) {
+        return userService.findById(id)
+                .map(user -> ResponseEntity.ok(
+                        UserDto.builder()
+                                .id(user.getId())
+                                .nombre(user.getNombre())
+                                .email(user.getEmail())
+                                .rol(user.getRol().getNombre())
+                                .build()))
+                .orElse(ResponseEntity.notFound().build());
+    }
+    @PutMapping("/empleados/{id}/activar")
+    public ResponseEntity<Void> activarEmpleado(@PathVariable Long id) {
+        userService.findById(id).ifPresent(user -> {
+            user.setActivo(true);
+            userService.editarUsuario(Long.valueOf(user.getId()),
+                    new UpdateUserRequest(user.getNombre(), user.getEmail()));
+        });
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/cliente/actualizar")
