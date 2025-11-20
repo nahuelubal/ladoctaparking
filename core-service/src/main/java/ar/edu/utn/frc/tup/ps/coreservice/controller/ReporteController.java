@@ -42,7 +42,7 @@ public class ReporteController {
     // ==========================================================
     //                   📌 INGRESOS DIARIOS
     // ==========================================================
-    @GetMapping("/ingresos")
+    @GetMapping("/ingresos/diarios")
     @PreAuthorize("hasAnyRole('ADMIN','EMPLEADO')")
     public ResponseEntity<IngresosResumenDTO> getIngresos(
             @RequestParam(required = false)
