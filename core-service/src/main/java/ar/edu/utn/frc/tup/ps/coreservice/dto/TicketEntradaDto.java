@@ -23,6 +23,8 @@ public class TicketEntradaDto {
     private Long usuarioId;
     private LocalDateTime horaSalida;
     private BigDecimal montoTotal;
+    private boolean esReserva;
+
 }
 
 

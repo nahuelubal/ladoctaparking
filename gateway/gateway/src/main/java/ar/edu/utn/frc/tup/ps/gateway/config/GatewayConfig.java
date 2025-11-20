@@ -42,7 +42,6 @@ public class GatewayConfig {
                         .path("/api/reportes/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
-
                 .build();
     }
 

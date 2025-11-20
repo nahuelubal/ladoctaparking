@@ -17,6 +17,14 @@
       <p><strong>Patente:</strong> {{ data.patente }}</p>
       <p><strong>Tipo:</strong> {{ data.tipoVehiculo }}</p>
       <p><strong>Espacio:</strong> <span class="highlight">{{ data.espacioCodigo }}</span></p>
+
+      @if (data.esReserva) {
+        <p class="reserva-msg">
+          <mat-icon class="icon-reserva">event</mat-icon>
+          Este ticket corresponde a una RESERVA.
+        </p>
+      }
+
       <p><strong>Entrada:</strong> {{ data.horaEntrada | date:'dd/MM/yyyy, HH:mm:ss' }}</p>
     </div>
   </div>

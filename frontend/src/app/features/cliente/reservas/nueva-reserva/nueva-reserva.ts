@@ -10,8 +10,8 @@ import { ReservaService } from '../../../../core/services/reserva.service';
 import { EspacioService, EspacioDTO } from '../../../../core/services/espacio.service';
 import { CalendarioDisponibilidadComponent } from '../calendario/calendario-disponibilidad';
 import { TokenserviceService } from '../../../../core/services/tokenservice.service';
-import { TipoVehiculoService, TipoVehiculoDTO } from '../../../../core/services/tipo-vehiculo.service'; // ✅ nuevo import
-import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs'; // 👈 nuevo import
+import { TipoVehiculoService, TipoVehiculoDTO } from '../../../../core/services/tipo-vehiculo.service';
+import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
   selector: 'app-nueva-reserva',
@@ -30,7 +30,7 @@ export class NuevaReservaComponent implements OnInit {
   tiposVehiculo = signal<TipoVehiculoDTO[]>([]);
   cargando = signal<boolean>(false);
 
-  // 🟢 nuevo
+  // 💰 cálculo estimado
   precioEstimado = signal<number>(0);
   horasEstimadas = signal<number>(0);
 
@@ -46,6 +46,13 @@ export class NuevaReservaComponent implements OnInit {
   ) {
     this.form = this.fb.group({
       usuarioId: [null, Validators.required],
+      patente: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(/^[A-Z0-9]{6,7}$/)   // misma validación que en generar-ticket
+        ]
+      ],
       tipoVehiculoId: [null, Validators.required],
       espacioId: [null, Validators.required],
       fechaInicio: ['', Validators.required],
@@ -93,7 +100,6 @@ export class NuevaReservaComponent implements OnInit {
       .slice(0, 16);
 
     this.form.patchValue({ fechaInicio: inicioLocal, fechaFin: finLocal });
-
   }
 
   private recalcularPrecio() {
@@ -138,6 +144,7 @@ export class NuevaReservaComponent implements OnInit {
     const raw = this.form.value;
     const body = {
       ...raw,
+      patente: raw.patente?.toString().toUpperCase(),          // 👈 importante
       fechaInicio: raw.fechaInicio?.toString().replace(' ', 'T'),
       fechaFin: raw.fechaFin?.toString().replace(' ', 'T')
     };

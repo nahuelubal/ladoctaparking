@@ -1,6 +1,7 @@
 <div class="container">
   <h1 class="title">📊 Reportes</h1>
 
+  <!-- ================= FILTROS ================= -->
   <div class="filters">
     <mat-form-field appearance="outline">
       <mat-label>Desde</mat-label>
@@ -19,7 +20,9 @@
     <button mat-raised-button color="primary" (click)="cargarDatos()">Actualizar</button>
   </div>
 
+  <!-- ================= TARJETAS ================= -->
   <div class="cards">
+
     <mat-card class="card">
       <mat-card-title>🚗 Ocupación actual</mat-card-title>
       <mat-card-content>
@@ -29,7 +32,7 @@
     </mat-card>
 
     <mat-card class="card">
-      <mat-card-title>💰 Ingresos totales</mat-card-title>
+      <mat-card-title>💰 Ingresos diarios</mat-card-title>
       <mat-card-content>
         <h2>${{ ingresos?.grandTotal | number:'1.0-0' }}</h2>
         <p>{{ ingresos?.items?.length || 0 }} días</p>
@@ -43,9 +46,110 @@
         <p>Clientes con abono vencido</p>
       </mat-card-content>
     </mat-card>
+
   </div>
 
+  <!-- ================= TABLA DE ABONOS VENCIDOS ================= -->
+  <mat-card class="card full-width" style="margin-top: 20px;">
+    <mat-card-title>⚠️ Abonos vencidos — Detalle</mat-card-title>
+
+    <mat-card-content>
+
+      <table class="table-report" *ngIf="abonosVencidos?.items?.length > 0">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Fecha de vencimiento</th>
+          <th>Estado</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let a of abonosVencidos.items">
+          <td>{{ a.id }}</td>
+          <td>{{ a.nombre }}</td>
+          <td>{{ a.email }}</td>
+          <td>{{ a.fechaFin }}</td>
+          <td>{{ a.estado }}</td>
+        </tr>
+        </tbody>
+      </table>
+
+      <p *ngIf="abonosVencidos?.items?.length === 0">
+        No hay abonos vencidos en este período.
+      </p>
+
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ================= INGRESOS MENSUALES ================= -->
+  <mat-card class="card full-width">
+    <mat-card-title>📅 Ingresos Mensuales</mat-card-title>
+    <mat-card-content>
+
+      <button mat-raised-button color="primary" (click)="cargarIngresosMensuales()">
+        Calcular ingresos mensuales
+      </button>
+
+      <h2 *ngIf="totalMensual > 0">
+        Total: ${{ totalMensual | number:'1.0-2' }}
+      </h2>
+
+      <table *ngIf="ingresosMensuales.length" class="table-report">
+        <thead>
+        <tr>
+          <th>Año</th>
+          <th>Mes</th>
+          <th>Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let item of ingresosMensuales">
+          <td>{{ item.anio }}</td>
+          <td>{{ item.mes }}</td>
+          <td>${{ item.total }}</td>
+        </tr>
+        </tbody>
+      </table>
+
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ================= INGRESOS ANUALES ================= -->
+  <mat-card class="card full-width">
+    <mat-card-title>📆 Ingresos Anuales</mat-card-title>
+    <mat-card-content>
+
+      <button mat-raised-button color="accent" (click)="cargarIngresosAnuales()">
+        Calcular ingresos anuales
+      </button>
+
+      <h2 *ngIf="totalAnual > 0">
+        Total: ${{ totalAnual | number:'1.0-2' }}
+      </h2>
+
+      <table *ngIf="ingresosAnuales.length" class="table-report">
+        <thead>
+        <tr>
+          <th>Año</th>
+          <th>Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let item of ingresosAnuales">
+          <td>{{ item.anio }}</td>
+          <td>${{ item.total }}</td>
+        </tr>
+        </tbody>
+      </table>
+
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ================= GRÁFICOS ================= -->
   <div class="charts">
+
     <mat-card class="chart-card">
       <mat-card-title>📆 Ocupación diaria</mat-card-title>
       <canvas id="ocupacionChart"></canvas>
@@ -55,6 +159,6 @@
       <mat-card-title>⏰ Ocupación por franja</mat-card-title>
       <canvas id="franjaChart"></canvas>
     </mat-card>
+
   </div>
 </div>
-

@@ -34,6 +34,9 @@ public class TicketServiceImpl implements TicketService {
     private final EmailService emailService;
     private final PagoRepository pagoRepository;
 
+    // ⭐ Agregado: necesitamos consultar reservas
+    private final ReservaRepository reservaRepository;
+
     @Override
     public TicketEntradaDto registrarEntrada(TicketCreateDTO dto) {
         // 1️⃣ Validar tipo de vehículo
@@ -59,7 +62,14 @@ public class TicketServiceImpl implements TicketService {
         ticket.setEstado(EstadoTicket.ACTIVO);
         ticket.setTarifaUsada(tarifaActiva);
 
-        // 5️⃣ Nuevo campo: asociar usuario si viene desde DTO
+        // ⭐ LÓGICA DE RESERVA
+        boolean esReserva = reservaRepository
+                .findReservaActiva(dto.getPatente(), LocalDateTime.now())
+                .isPresent();
+
+        ticket.setEsReserva(esReserva);
+
+        // 5️⃣ Asociar usuario si viene desde DTO
         ticket.setUsuarioId(dto.getUsuarioId());
 
         // 6️⃣ Marcar espacio como ocupado
@@ -69,7 +79,7 @@ public class TicketServiceImpl implements TicketService {
         // 7️⃣ Guardar ticket
         Ticket saved = ticketRepository.save(ticket);
 
-        // 8️⃣ Si hay usuario, obtener sus datos desde user-service y enviar correo
+        // 8️⃣ Si hay usuario, enviar correo
         if (saved.getUsuarioId() != null) {
             var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
             if (usuario != null && usuario.getEmail() != null) {
@@ -106,14 +116,14 @@ public class TicketServiceImpl implements TicketService {
 
 
 
-    @Override
+    // -------------------------------------
+    // SALIDA
+    // -------------------------------------
     @Transactional
     public TicketEntradaDto registrarSalida(Long ticketId) {
-        // 1️⃣ Buscar ticket existente
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
-        // 2️⃣ Validar estados
         if (ticket.getEstado() == EstadoTicket.PAGADO) {
             throw new RuntimeException("El ticket ya fue abonado.");
         }
@@ -126,27 +136,22 @@ public class TicketServiceImpl implements TicketService {
 
         ticket.setHoraSalida(LocalDateTime.now((ZoneId.of("America/Argentina/Buenos_Aires"))));
 
-        // 4️⃣ Calcular monto según la tarifa usada
         Tarifa tarifa = ticket.getTarifaUsada();
         if (tarifa != null) {
             long minutos = Duration.between(ticket.getHoraEntrada(), ticket.getHoraSalida()).toMinutes();
-            long horasCompletas = Math.max(1, (minutos + 59) / 60); // redondeo
+            long horasCompletas = Math.max(1, (minutos + 59) / 60);
             BigDecimal monto = tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horasCompletas));
             ticket.setMontoTotal(monto);
         }
 
-        // 5️⃣ Cambiar estado del ticket
         ticket.setEstado(EstadoTicket.PENDIENTE_PAGO);
 
-        // 6️⃣ Liberar el espacio
         Espacio espacio = ticket.getEspacio();
         espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
         espacioRepository.save(espacio);
 
-        // 7️⃣ Guardar ticket actualizado
         Ticket saved = ticketRepository.saveAndFlush(ticket);
 
-        // 8️⃣ Si hay usuario asociado, enviar correo de salida
         if (saved.getUsuarioId() != null) {
             var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
             if (usuario != null && usuario.getEmail() != null) {
@@ -175,11 +180,14 @@ public class TicketServiceImpl implements TicketService {
             }
         }
 
-        // 9️⃣ Devolver DTO
-
         return convertToDto(saved);
     }
 
+
+
+    // -------------------------------------
+    // CANCELAR
+    // -------------------------------------
     @Override
     public TicketEntradaDto cancelarTicket(Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
@@ -189,14 +197,12 @@ public class TicketServiceImpl implements TicketService {
             throw new RuntimeException("No se puede cancelar un ticket ya pagado.");
         }
 
-        // Cancelar pagos pendientes asociados
         List<Pago> pagosPendientes = pagoRepository.findByTicketIdAndEstado(ticketId, EstadoPago.PENDIENTE);
         pagosPendientes.forEach(p -> p.setEstado(EstadoPago.FALLIDO));
         if (!pagosPendientes.isEmpty()) {
             pagoRepository.saveAll(pagosPendientes);
         }
 
-        // Liberar espacio si correspondía
         Espacio espacio = ticket.getEspacio();
         if (espacio != null) {
             espacio.setEstado(Espacio.EstadoEspacio.LIBRE);
@@ -209,6 +215,10 @@ public class TicketServiceImpl implements TicketService {
     }
 
 
+
+    // -------------------------------------
+    // BÚSQUEDAS / LISTADOS
+    // -------------------------------------
     @Override
     public List<TicketEntradaDto> buscarPorCodigo(String codigoUnico) {
         return ticketRepository.findAll().stream()
@@ -217,7 +227,6 @@ public class TicketServiceImpl implements TicketService {
                 .map(this::convertToDto)
                 .toList();
     }
-
 
     @Override
     public List<TipoVehiculoDTO> obtenerTiposVehiculos() {
@@ -238,50 +247,34 @@ public class TicketServiceImpl implements TicketService {
                 .toList();
     }
 
-
     @Override
     public Optional<TicketEntradaDto> buscarPorId(Long id) {
-        return ticketRepository.findById(id)
-                .map(this::convertToDto);
+        return ticketRepository.findById(id).map(this::convertToDto);
     }
 
     @Override
     public List<TicketEntradaDto> filtrarTodos() {
-        return ticketRepository.findAll()
-                .stream()
-                .map(this::convertToDto)
-                .toList();
+        return ticketRepository.findAll().stream().map(this::convertToDto).toList();
     }
 
     @Override
     public List<TicketEntradaDto> filtrarActivos() {
-        return ticketRepository.findByEstado(EstadoTicket.ACTIVO)
-                .stream()
-                .map(this::convertToDto)
-                .toList();
+        return ticketRepository.findByEstado(EstadoTicket.ACTIVO).stream().map(this::convertToDto).toList();
     }
 
     @Override
     public List<TicketEntradaDto> filtrarPagados() {
-        return ticketRepository.findByEstado(EstadoTicket.PAGADO)
-                .stream()
-                .map(this::convertToDto)
-                .toList();
+        return ticketRepository.findByEstado(EstadoTicket.PAGADO).stream().map(this::convertToDto).toList();
     }
 
     @Override
     public List<TicketEntradaDto> filtrarCancelados() {
-        return ticketRepository.findByEstado(EstadoTicket.CANCELADO)
-                .stream()
-                .map(this::convertToDto)
-                .toList();
+        return ticketRepository.findByEstado(EstadoTicket.CANCELADO).stream().map(this::convertToDto).toList();
     }
 
     @Override
     public List<TicketEntradaDto> filtrarPendientePago() {
-        return ticketRepository.findByEstado(EstadoTicket.PENDIENTE_PAGO).stream()
-                .map(this::convertToDto)
-                .toList();
+        return ticketRepository.findByEstado(EstadoTicket.PENDIENTE_PAGO).stream().map(this::convertToDto).toList();
     }
 
     @Override
@@ -296,7 +289,6 @@ public class TicketServiceImpl implements TicketService {
             tickets = ticketRepository.findAll();
         }
 
-        // Orden: ACTIVO primero, luego por fecha más cercana a ahora (desc)
         LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
         tickets.sort(Comparator
                 .comparing((Ticket t) -> t.getEstado() != EstadoTicket.ACTIVO)
@@ -305,10 +297,14 @@ public class TicketServiceImpl implements TicketService {
                     return ref == null ? Duration.ofDays(9999) : Duration.between(ref, ahora).abs();
                 })
         );
+
         return tickets.stream().map(this::convertToDto).toList();
     }
 
 
+    // -------------------------------------
+    // DTO MAPPER
+    // -------------------------------------
     private TicketEntradaDto convertToDto(Ticket t) {
         TicketEntradaDto dto = new TicketEntradaDto();
         dto.setId(t.getId());
@@ -330,7 +326,11 @@ public class TicketServiceImpl implements TicketService {
         if (t.getTarifaUsada() != null) {
             dto.setMontoPorHora(t.getTarifaUsada().getMontoPorHora());
         }
+
         dto.setUsuarioId(t.getUsuarioId());
+
+        // ⭐ MANDAMOS SI FUE RESERVA
+        dto.setEsReserva(t.isEsReserva());
 
         return dto;
     }

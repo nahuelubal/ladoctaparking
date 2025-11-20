@@ -1,5 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
+import ar.edu.utn.frc.tup.ps.coreservice.dto.IngresosAnualesResponse;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.IngresosMensualesResponse;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -98,4 +100,61 @@ class ReporteServiceImplTest {
         assertThat(franjas).isNotEmpty();
         assertThat(franjas.get(0).getOcupacionMax()).isGreaterThanOrEqualTo(1);
     }
+    @Test
+    void testGetIngresosMensuales_ok() {
+        Object[] row1 = {2025, 1, new BigDecimal("1200.00")};
+        Object[] row2 = {2025, 2, new BigDecimal("800.00")};
+
+        when(pagoRepository.findIngresosAgrupadosPorMes(any(), any()))
+                .thenReturn(List.of(row1, row2));
+
+        IngresosMensualesResponse dto = reporteService.getIngresosMensuales(
+                LocalDate.of(2025, 1, 1),
+                LocalDate.of(2025, 12, 31)
+        );
+
+        assertThat(dto.getItems()).hasSize(2);
+
+        assertThat(dto.getItems().get(0).getAnio()).isEqualTo(2025);
+        assertThat(dto.getItems().get(0).getMes()).isEqualTo(1);
+        assertThat(dto.getItems().get(0).getTotal()).isEqualByComparingTo("1200.00");
+
+        assertThat(dto.getTotalGeneral()).isEqualByComparingTo("2000.00");
+    }
+    @Test
+    void testGetIngresosAnuales_ok() {
+        Object[] row1 = {2024, new BigDecimal("5000.00")};
+        Object[] row2 = {2025, new BigDecimal("7000.00")};
+
+        when(pagoRepository.findIngresosAgrupadosPorAnio(any(), any()))
+                .thenReturn(List.of(row1, row2));
+
+        IngresosAnualesResponse dto = reporteService.getIngresosAnuales(
+                LocalDate.of(2024, 1, 1),
+                LocalDate.of(2025, 12, 31)
+        );
+
+        assertThat(dto.getItems()).hasSize(2);
+
+        assertThat(dto.getItems().get(0).getAnio()).isEqualTo(2024);
+        assertThat(dto.getItems().get(0).getTotal()).isEqualByComparingTo("5000.00");
+
+        assertThat(dto.getTotalGeneral()).isEqualByComparingTo("12000.00");
+    }
+    @Test
+    void testGetIngresosAnuales_empty() {
+        when(pagoRepository.findIngresosAgrupadosPorAnio(any(), any()))
+                .thenReturn(List.of());
+
+        IngresosAnualesResponse dto = reporteService.getIngresosAnuales(
+                LocalDate.now().minusYears(2),
+                LocalDate.now()
+        );
+
+        assertThat(dto.getItems()).isEmpty();
+        assertThat(dto.getTotalGeneral()).isEqualByComparingTo("0.00");
+    }
+
+
+
 }

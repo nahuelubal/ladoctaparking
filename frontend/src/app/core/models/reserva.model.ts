@@ -1,4 +1,5 @@
 // src/app/core/models/reserva.model.ts
+
 export type EstadoReserva = 'ACTIVA' | 'CANCELADA' | 'FINALIZADA';
 
 export interface ReservaDTO {
@@ -6,15 +7,22 @@ export interface ReservaDTO {
   usuarioId: number;
   espacioId: number;
   tipoVehiculoId: number;
+
+  patente: string;   // viene del backend
+
   estado: EstadoReserva;
-  fechaInicio: string; // 'yyyy-MM-dd HH:mm'
-  fechaFin: string;    // idem
+  fechaInicio: string;
+  fechaFin: string;
 }
 
 export interface CrearReservaRequest {
   usuarioId: number;
   espacioId: number;
   tipoVehiculoId: number;
-  fechaInicio: string; // ISO local (con minutos)
+
+  patente: string;  // requerido por tu backend
+
+  fechaInicio: string; // 'yyyy-MM-ddTHH:mm'
   fechaFin: string;
 }
+
