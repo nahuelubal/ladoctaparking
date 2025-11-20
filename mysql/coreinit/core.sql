@@ -1,220 +1,306 @@
--- =========================
--- TABLAS BASE
--- =========================
+-- ===========================================
+--  TABLAS BASE
+-- ===========================================
 
-CREATE TABLE tipo_vehiculos (
-                                id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                                nombre VARCHAR(50) NOT NULL UNIQUE
-);
+CREATE TABLE IF NOT EXISTS tipo_vehiculos (
+                                              id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                              nombre VARCHAR(50) NOT NULL UNIQUE
+    );
 
-CREATE TABLE tarifas (
-                         id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                         tipo_vehiculo_id BIGINT NOT NULL,
-                         monto_por_hora DECIMAL(10,2) NOT NULL,
-                         monto_por_dia DECIMAL(10,2),
-                         monto_mensual DECIMAL(10,2),
-                         activo BOOLEAN DEFAULT TRUE,
-                         fecha_inicio DATETIME NOT NULL,
-                         fecha_fin DATETIME,
-                         FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id)
-);
+CREATE TABLE IF NOT EXISTS tarifas (
+                                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                       tipo_vehiculo_id BIGINT NOT NULL,
+                                       monto_por_hora DECIMAL(10,2) NOT NULL,
+    monto_por_dia DECIMAL(10,2),
+    monto_mensual DECIMAL(10,2),
+    activo BOOLEAN DEFAULT TRUE,
+    fecha_inicio DATETIME NOT NULL,
+    fecha_fin DATETIME,
+    FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id)
+    );
 
-CREATE TABLE espacios (
-                          id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                          codigo VARCHAR(20) NOT NULL UNIQUE,
-                          estado ENUM('LIBRE','OCUPADO','RESERVADO','MANTENIMIENTO') DEFAULT 'LIBRE',
-                          tipo_vehiculo_id BIGINT NOT NULL,
-                          FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id)
-);
+CREATE TABLE IF NOT EXISTS espacios (
+                                        id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                        codigo VARCHAR(20) NOT NULL UNIQUE,
+    estado ENUM('LIBRE','OCUPADO','RESERVADO','MANTENIMIENTO') DEFAULT 'LIBRE',
+    tipo_vehiculo_id BIGINT NOT NULL,
+    FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id)
+    );
 
-CREATE TABLE tickets (
-                         id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                         codigo_unico VARCHAR(50) NOT NULL UNIQUE,
-                         patente VARCHAR(20) NOT NULL,
-                         tipo_vehiculo_id BIGINT NOT NULL,
-                         espacio_id BIGINT,
-                         tarifa_id BIGINT,
-                         hora_entrada DATETIME NOT NULL,
-                         hora_salida DATETIME,
-                         monto_total DECIMAL(10,2),
-                         estado ENUM('ACTIVO','PAGADO','CANCELADO','PENDIENTE_PAGO') DEFAULT 'ACTIVO',
-                         FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
-                         FOREIGN KEY (espacio_id) REFERENCES espacios(id),
-                         FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
-);
+CREATE TABLE IF NOT EXISTS tickets (
+                                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                       codigo_unico VARCHAR(50) NOT NULL UNIQUE,
+    patente VARCHAR(20) NOT NULL,
+    tipo_vehiculo_id BIGINT NOT NULL,
+    espacio_id BIGINT,
+    tarifa_id BIGINT,
+    hora_entrada DATETIME NOT NULL,
+    hora_salida DATETIME,
+    monto_total DECIMAL(10,2),
+    estado ENUM('ACTIVO','PAGADO','CANCELADO','PENDIENTE_PAGO') DEFAULT 'ACTIVO',
+    FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
+    FOREIGN KEY (espacio_id) REFERENCES espacios(id),
+    FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
+    );
 
-CREATE TABLE metodos_pago (
-                              id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                              nombre VARCHAR(50) NOT NULL UNIQUE
-);
+CREATE TABLE IF NOT EXISTS metodos_pago (
+                                            id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                            nombre VARCHAR(50) NOT NULL UNIQUE
+    );
 
-CREATE TABLE reservas (
-                          id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                          usuario_id BIGINT NOT NULL,
-                          espacio_id BIGINT,
-                          tipo_vehiculo_id BIGINT NOT NULL,
-                          patente VARCHAR(20) NOT NULL,
-                          fecha_inicio DATETIME NOT NULL,
-                          fecha_fin DATETIME NOT NULL,
-                          estado ENUM('ACTIVA','CANCELADA','FINALIZADA') DEFAULT 'ACTIVA',
-                          FOREIGN KEY (espacio_id) REFERENCES espacios(id),
-                          FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id)
-);
+CREATE TABLE IF NOT EXISTS reservas (
+                                        id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                        usuario_id BIGINT NOT NULL,
+                                        espacio_id BIGINT,
+                                        tipo_vehiculo_id BIGINT NOT NULL,
+                                        patente VARCHAR(20) NOT NULL,
+    fecha_inicio DATETIME NOT NULL,
+    fecha_fin DATETIME NOT NULL,
+    estado ENUM('ACTIVA','CANCELADA','FINALIZADA') DEFAULT 'ACTIVA',
+    FOREIGN KEY (espacio_id) REFERENCES espacios(id),
+    FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id)
+    );
 
-CREATE TABLE abonos_mensuales (
-                                  id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                                  usuario_id BIGINT NOT NULL,
-                                  espacio_id BIGINT NOT NULL,
-                                  tipo_vehiculo_id BIGINT NOT NULL,
-                                  tarifa_id BIGINT NOT NULL,
-                                  patente VARCHAR(20) NOT NULL,
-                                  fecha_inicio DATE NOT NULL,
-                                  fecha_fin DATE NOT NULL,
-                                  estado ENUM('ACTIVO','VENCIDO','CANCELADO') DEFAULT 'ACTIVO',
-                                  FOREIGN KEY (espacio_id) REFERENCES espacios(id),
-                                  FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
-                                  FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
-);
+CREATE TABLE IF NOT EXISTS abonos_mensuales (
+                                                id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                                usuario_id BIGINT NOT NULL,
+                                                espacio_id BIGINT NOT NULL,
+                                                tipo_vehiculo_id BIGINT NOT NULL,
+                                                tarifa_id BIGINT NOT NULL,
+                                                patente VARCHAR(20) NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    estado ENUM('ACTIVO','VENCIDO','CANCELADO') DEFAULT 'ACTIVO',
+    FOREIGN KEY (espacio_id) REFERENCES espacios(id),
+    FOREIGN KEY (tipo_vehiculo_id) REFERENCES tipo_vehiculos(id),
+    FOREIGN KEY (tarifa_id) REFERENCES tarifas(id)
+    );
 
-CREATE TABLE pagos (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    ticket_id BIGINT NULL,
-    abono_id BIGINT NULL,
-    metodo_pago_id BIGINT NOT NULL,
-    monto DECIMAL(10,2) NOT NULL,
+CREATE TABLE IF NOT EXISTS pagos (
+                                     id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                     ticket_id BIGINT NULL,
+                                     abono_id BIGINT NULL,
+                                     metodo_pago_id BIGINT NOT NULL,
+                                     monto DECIMAL(10,2) NOT NULL,
     fecha_pago DATETIME NOT NULL,
     estado ENUM('PENDIENTE','COMPLETADO','FALLIDO') DEFAULT 'PENDIENTE',
     FOREIGN KEY (ticket_id) REFERENCES tickets(id),
     FOREIGN KEY (abono_id) REFERENCES abonos_mensuales(id),
     FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
-);
+    );
+-- ===========================================
+--  SEED BÁSICO
+-- ===========================================
 
--- =========================
--- DATA BASE
--- =========================
-
-INSERT INTO tipo_vehiculos (nombre) VALUES ('Auto'), ('Moto'), ('Camioneta');
+INSERT INTO tipo_vehiculos (nombre)
+VALUES ('Auto'), ('Moto'), ('Camioneta');
 
 INSERT INTO tarifas (tipo_vehiculo_id, monto_por_hora, monto_por_dia, monto_mensual, activo, fecha_inicio)
 VALUES
+    (1,2000,10000,70000,TRUE,NOW()),
+    (2,1500, 8000,40000,TRUE,NOW()),
+    (3,2500,12000,85000,TRUE,NOW());
 
-    (1, 2000.00, 10000.00, 70000.00, TRUE, NOW()),  -- Auto
-    (2, 1500.00, 8000.00, 40000.00, TRUE, NOW()),  -- Moto
-    (3, 2500.00, 12000.00, 85000.00, TRUE, NOW()); -- Camioneta
+INSERT INTO metodos_pago (nombre)
+VALUES ('Efectivo'), ('Mercado Pago');
 
-INSERT INTO metodos_pago (nombre) VALUES ('Efectivo'), ('Mercado Pago');
+-- 50 autos
+INSERT INTO espacios (codigo, estado, tipo_vehiculo_id)
+SELECT CONCAT('A', n), 'LIBRE', 1
+FROM (SELECT 1 n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION
+      SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10 UNION
+      SELECT 11 UNION SELECT 12 UNION SELECT 13 UNION SELECT 14 UNION SELECT 15 UNION
+      SELECT 16 UNION SELECT 17 UNION SELECT 18 UNION SELECT 19 UNION SELECT 20 UNION
+      SELECT 21 UNION SELECT 22 UNION SELECT 23 UNION SELECT 24 UNION SELECT 25 UNION
+      SELECT 26 UNION SELECT 27 UNION SELECT 28 UNION SELECT 29 UNION SELECT 30 UNION
+      SELECT 31 UNION SELECT 32 UNION SELECT 33 UNION SELECT 34 UNION SELECT 35 UNION
+      SELECT 36 UNION SELECT 37 UNION SELECT 38 UNION SELECT 39 UNION SELECT 40 UNION
+      SELECT 41 UNION SELECT 42 UNION SELECT 43 UNION SELECT 44 UNION SELECT 45 UNION
+      SELECT 46 UNION SELECT 47 UNION SELECT 48 UNION SELECT 49 UNION SELECT 50) AS numbers;
 
--- =========================
--- ESPACIOS (80 TOTAL)
--- =========================
+-- 20 motos
+INSERT INTO espacios (codigo, estado, tipo_vehiculo_id)
+SELECT CONCAT('M', n), 'LIBRE', 2
+FROM (SELECT 1 n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION
+      SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10 UNION
+      SELECT 11 UNION SELECT 12 UNION SELECT 13 UNION SELECT 14 UNION SELECT 15 UNION
+      SELECT 16 UNION SELECT 17 UNION SELECT 18 UNION SELECT 19 UNION SELECT 20) AS numbers;
 
--- 50 Autos (A1-A50)
-INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-                                                            ('A1','OCUPADO',1),('A2','OCUPADO',1),('A3','RESERVADO',1),('A4','RESERVADO',1),
-                                                            ('A5','LIBRE',1),('A6','LIBRE',1),('A7','LIBRE',1),('A8','LIBRE',1),('A9','LIBRE',1),
-                                                            ('A10','LIBRE',1),('A11','LIBRE',1),('A12','LIBRE',1),('A13','LIBRE',1),('A14','LIBRE',1),
-                                                            ('A15','LIBRE',1),('A16','OCUPADO',1),('A17','OCUPADO',1),('A18','LIBRE',1),('A19','LIBRE',1),
-                                                            ('A20','LIBRE',1),('A21','RESERVADO',1),('A22','LIBRE',1),('A23','LIBRE',1),('A24','LIBRE',1),
-                                                            ('A25','LIBRE',1),('A26','LIBRE',1),('A27','LIBRE',1),('A28','LIBRE',1),('A29','LIBRE',1),
-                                                            ('A30','LIBRE',1),('A31','LIBRE',1),('A32','LIBRE',1),('A33','LIBRE',1),('A34','LIBRE',1),
-                                                            ('A35','LIBRE',1),('A36','LIBRE',1),('A37','LIBRE',1),('A38','LIBRE',1),('A39','LIBRE',1),
-                                                            ('A40','LIBRE',1),('A41','LIBRE',1),('A42','LIBRE',1),('A43','LIBRE',1),('A44','LIBRE',1),
-                                                            ('A45','LIBRE',1),('A46','LIBRE',1),('A47','LIBRE',1),('A48','LIBRE',1),('A49','LIBRE',1),
-                                                            ('A50','LIBRE',1);
+-- 10 camionetas
+INSERT INTO espacios (codigo, estado, tipo_vehiculo_id)
+SELECT CONCAT('C', n), 'LIBRE', 3
+FROM (SELECT 1 n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION
+      SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10) AS numbers;
+-- ===========================================================
+--  🔵 OCUPACIÓN FUERTE PARA PRUEBAS
+-- ===========================================================
 
--- 20 Motos (M1-M20)
-INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-                                                            ('M1','LIBRE',2),('M2','OCUPADO',2),('M3','OCUPADO',2),('M4','RESERVADO',2),
-                                                            ('M5','LIBRE',2),('M6','LIBRE',2),('M7','LIBRE',2),('M8','LIBRE',2),('M9','LIBRE',2),
-                                                            ('M10','LIBRE',2),('M11','LIBRE',2),('M12','LIBRE',2),('M13','LIBRE',2),('M14','LIBRE',2),
-                                                            ('M15','LIBRE',2),('M16','MANTENIMIENTO',2),('M17','LIBRE',2),('M18','LIBRE',2),('M19','LIBRE',2),('M20','LIBRE',2);
+UPDATE espacios
+SET estado='OCUPADO'
+WHERE codigo IN (
+                 'A1','A2','A3','A4','A5','A6','A7','A8','A9','A10',
+                 'M1','M2','M3','M4','M5',
+                 'C1','C2','C3','C4','C5'
+    );
 
--- 10 Camionetas (C1-C10)
-INSERT INTO espacios (codigo, estado, tipo_vehiculo_id) VALUES
-                                                            ('C1','OCUPADO',3),('C2','LIBRE',3),('C3','RESERVADO',3),
-                                                            ('C4','LIBRE',3),('C5','LIBRE',3),('C6','LIBRE',3),('C7','LIBRE',3),
-                                                            ('C8','LIBRE',3),('C9','LIBRE',3),('C10','LIBRE',3);
+-- Tickets activos sobre esos espacios
+INSERT INTO tickets (codigo_unico, patente, tipo_vehiculo_id, espacio_id, tarifa_id,
+                     hora_entrada, estado)
+SELECT
+    CONCAT('DEMO-', codigo),
+    CONCAT('PRU', id),
+    tipo_vehiculo_id,
+    id,
+    tipo_vehiculo_id,
+    DATE_SUB(NOW(), INTERVAL FLOOR(RAND()*180) MINUTE),
+    'ACTIVO'
+FROM espacios
+WHERE estado='OCUPADO';
 
--- =========================
--- TICKETS + INGRESOS
--- =========================
-INSERT INTO tickets (codigo_unico, patente, tipo_vehiculo_id, espacio_id, tarifa_id, hora_entrada, hora_salida, monto_total, estado)
+-- ===========================================================
+--  🔵 TICKETS ACTIVOS AHORA (para ocupación actual)
+-- ===========================================================
+
+INSERT INTO tickets (codigo_unico, patente, tipo_vehiculo_id, espacio_id,
+                     tarifa_id, hora_entrada, hora_salida, monto_total, estado)
 VALUES
-    ('TCK-1001','AA111AA',1,(SELECT id FROM espacios WHERE codigo='A1'),1,DATE_SUB(NOW(),INTERVAL 1 DAY),NOW(),3500,'PAGADO'),
-    ('TCK-1002','BB222BB',1,(SELECT id FROM espacios WHERE codigo='A2'),1,DATE_SUB(NOW(),INTERVAL 3 DAY),DATE_SUB(NOW(),INTERVAL 3 DAY),4500,'PAGADO'),
-    ('TCK-1003','CC333CC',2,(SELECT id FROM espacios WHERE codigo='M2'),2,DATE_SUB(NOW(),INTERVAL 2 DAY),DATE_SUB(NOW(),INTERVAL 2 DAY),1200,'PAGADO');
+    ('TCK-ACT-01','AA101AA',1,(SELECT id FROM espacios WHERE codigo='A1'),1,
+     NOW() - INTERVAL 90 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-02','BB202BB',1,(SELECT id FROM espacios WHERE codigo='A2'),1,
+     NOW() - INTERVAL 40 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-03','CC303CC',1,(SELECT id FROM espacios WHERE codigo='A3'),1,
+     NOW() - INTERVAL 25 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-04','DD404DD',1,(SELECT id FROM espacios WHERE codigo='A4'),1,
+     NOW() - INTERVAL 70 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-05','EE505EE',1,(SELECT id FROM espacios WHERE codigo='A5'),1,
+     NOW() - INTERVAL 15 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-06','FF606FF',1,(SELECT id FROM espacios WHERE codigo='A6'),1,
+     NOW() - INTERVAL 110 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-07','GG707GG',1,(SELECT id FROM espacios WHERE codigo='A7'),1,
+     NOW() - INTERVAL 55 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-08','HH808HH',1,(SELECT id FROM espacios WHERE codigo='A8'),1,
+     NOW() - INTERVAL 35 MINUTE, NULL, NULL,'ACTIVO'),
 
-INSERT INTO pagos (ticket_id, metodo_pago_id, monto, fecha_pago, estado)
-SELECT id,2,monto_total,hora_salida,'COMPLETADO' FROM tickets WHERE estado='PAGADO';
+    ('TCK-ACT-09','MM101MM',2,(SELECT id FROM espacios WHERE codigo='M1'),2,
+     NOW() - INTERVAL 80 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-10','NN202NN',2,(SELECT id FROM espacios WHERE codigo='M2'),2,
+     NOW() - INTERVAL 50 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-11','OO303OO',2,(SELECT id FROM espacios WHERE codigo='M3'),2,
+     NOW() - INTERVAL 20 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-12','PP404PP',2,(SELECT id FROM espacios WHERE codigo='M4'),2,
+     NOW() - INTERVAL 10 MINUTE, NULL, NULL,'ACTIVO'),
 
--- =========================
--- ABONOS VENCIDOS / ACTIVOS
--- =========================
+    ('TCK-ACT-13','QQ505QQ',3,(SELECT id FROM espacios WHERE codigo='C1'),3,
+     NOW() - INTERVAL 95 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-14','RR606RR',3,(SELECT id FROM espacios WHERE codigo='C2'),3,
+     NOW() - INTERVAL 65 MINUTE, NULL, NULL,'ACTIVO'),
+    ('TCK-ACT-15','SS707SS',3,(SELECT id FROM espacios WHERE codigo='C3'),3,
+     NOW() - INTERVAL 30 MINUTE, NULL, NULL,'ACTIVO');
 
-INSERT INTO abonos_mensuales (usuario_id,espacio_id,tipo_vehiculo_id,tarifa_id,patente,fecha_inicio,fecha_fin,estado)
+-- ===========================================================
+--  🔵 TICKETS PAGADOS (últimos 4 días) para reportes
+-- ===========================================================
+
+INSERT INTO tickets (codigo_unico, patente, tipo_vehiculo_id, espacio_id, tarifa_id,
+                     hora_entrada, hora_salida, monto_total, estado)
 VALUES
-    (501,(SELECT id FROM espacios WHERE codigo='A5'),1,1,'ZZ111ZZ',DATE_SUB(CURDATE(),INTERVAL 40 DAY),DATE_SUB(CURDATE(),INTERVAL 10 DAY),'VENCIDO'),
-    (502,(SELECT id FROM espacios WHERE codigo='A6'),1,1,'YY222YY',DATE_SUB(CURDATE(),INTERVAL 10 DAY),DATE_ADD(CURDATE(),INTERVAL 20 DAY),'ACTIVO');
-
--- =========================
--- RESERVAS
--- =========================
-
-INSERT INTO reservas (usuario_id,espacio_id,tipo_vehiculo_id,patente,fecha_inicio,fecha_fin,estado)
-VALUES
-    (601,(SELECT id FROM espacios WHERE codigo='A3'),1,'AA123BB',DATE_ADD(NOW(),INTERVAL 1 HOUR),DATE_ADD(NOW(),INTERVAL 3 HOUR),'ACTIVA'),
-    (602,(SELECT id FROM espacios WHERE codigo='C3'),3,'AC345DE',DATE_ADD(NOW(),INTERVAL 1 DAY),DATE_ADD(NOW(),INTERVAL 1 DAY + INTERVAL 2 HOUR),'ACTIVA');
--- =====================================================================
--- ✅ DATOS PARA REPORTES (Ocupación / Ingresos / Abonos / Franjas)
--- =====================================================================
-
--- TICKETS PAGOS (últimos días para ingresos + gráficos)
-INSERT INTO tickets (codigo_unico, patente, tipo_vehiculo_id, espacio_id, tarifa_id, hora_entrada, hora_salida, monto_total, estado)
-VALUES
-    ('TCK-9001','AAA111',1,(SELECT id FROM espacios WHERE codigo='A1'),1,
-     DATE_SUB(NOW(), INTERVAL 1 DAY),
-     DATE_SUB(DATE_SUB(NOW(), INTERVAL 1 DAY), INTERVAL 2 HOUR),
+    -- Ayer (-1)
+    ('TCK-D1-01','DIA1A11',1,(SELECT id FROM espacios WHERE codigo='A10'),1,
+     NOW() - INTERVAL 1 DAY - INTERVAL 6 HOUR,
+     NOW() - INTERVAL 1 DAY - INTERVAL 4 HOUR,
+     4000,'PAGADO'),
+    ('TCK-D1-02','DIA1B22',2,(SELECT id FROM espacios WHERE codigo='M5'),2,
+     NOW() - INTERVAL 1 DAY - INTERVAL 5 HOUR,
+     NOW() - INTERVAL 1 DAY - INTERVAL 3 HOUR,
      3000,'PAGADO'),
 
-    ('TCK-9002','BBB222',1,(SELECT id FROM espacios WHERE codigo='A2'),1,
-     DATE_SUB(NOW(), INTERVAL 2 DAY),
-     DATE_SUB(DATE_SUB(NOW(), INTERVAL 2 DAY), INTERVAL 3 HOUR),
+    -- Hace 2 días
+    ('TCK-D2-01','DIA2A33',1,(SELECT id FROM espacios WHERE codigo='A11'),1,
+     NOW() - INTERVAL 2 DAY - INTERVAL 7 HOUR,
+     NOW() - INTERVAL 2 DAY - INTERVAL 4 HOUR,
+     6000,'PAGADO'),
+    ('TCK-D2-02','DIA2C44',3,(SELECT id FROM espacios WHERE codigo='C4'),3,
+     NOW() - INTERVAL 2 DAY - INTERVAL 8 HOUR,
+     NOW() - INTERVAL 2 DAY - INTERVAL 5 HOUR,
+     7500,'PAGADO'),
+
+    -- Hace 3 días
+    ('TCK-D3-01','DIA3A55',1,(SELECT id FROM espacios WHERE codigo='A12'),1,
+     NOW() - INTERVAL 3 DAY - INTERVAL 9 HOUR,
+     NOW() - INTERVAL 3 DAY - INTERVAL 6 HOUR,
+     8000,'PAGADO'),
+    ('TCK-D3-02','DIA3B66',2,(SELECT id FROM espacios WHERE codigo='M6'),2,
+     NOW() - INTERVAL 3 DAY - INTERVAL 10 HOUR,
+     NOW() - INTERVAL 3 DAY - INTERVAL 7 HOUR,
      4500,'PAGADO'),
 
-    ('TCK-9003','CCC333',2,(SELECT id FROM espacios WHERE codigo='M2'),2,
-     DATE_SUB(NOW(), INTERVAL 3 DAY),
-     DATE_SUB(DATE_SUB(NOW(), INTERVAL 3 DAY), INTERVAL 1 HOUR),
-     1200,'PAGADO');
+    -- Hace 4 días
+    ('TCK-D4-01','DIA4A77',1,(SELECT id FROM espacios WHERE codigo='A13'),1,
+     NOW() - INTERVAL 4 DAY - INTERVAL 8 HOUR,
+     NOW() - INTERVAL 4 DAY - INTERVAL 5 HOUR,
+     7000,'PAGADO'),
+    ('TCK-D4-02','DIA4C88',3,(SELECT id FROM espacios WHERE codigo='C5'),3,
+     NOW() - INTERVAL 4 DAY - INTERVAL 7 HOUR,
+     NOW() - INTERVAL 4 DAY - INTERVAL 4 HOUR,
+     9000,'PAGADO');
 
+-- Pagos correspondientes
 INSERT INTO pagos (ticket_id, metodo_pago_id, monto, fecha_pago, estado)
 SELECT id, 2, monto_total, hora_salida, 'COMPLETADO'
 FROM tickets
-WHERE codigo_unico IN ('TCK-9001','TCK-9002','TCK-9003');
+WHERE codigo_unico LIKE 'TCK-D%';
 
+-- ===========================================================
+--  🔵 ABONOS EXTRA
+-- ===========================================================
 
--- TICKET ACTIVO (para ocupación actual)
-INSERT INTO tickets (codigo_unico, patente, tipo_vehiculo_id, espacio_id, tarifa_id, hora_entrada, estado)
+INSERT INTO abonos_mensuales (usuario_id, espacio_id, tipo_vehiculo_id, tarifa_id,
+                              patente, fecha_inicio, fecha_fin, estado)
 VALUES
-    ('TCK-ACTIVO-001','DDD444',1,(SELECT id FROM espacios WHERE codigo='A3'),1,
-     DATE_SUB(NOW(), INTERVAL 30 MINUTE),
-     'ACTIVO');
+    (601,(SELECT id FROM espacios WHERE codigo='A20'),1,1,'VV111VV',
+     CURDATE() - INTERVAL 70 DAY,
+     CURDATE() - INTERVAL 10 DAY,'VENCIDO'),
 
-UPDATE espacios SET estado='OCUPADO' WHERE codigo='A3';
+    (602,(SELECT id FROM espacios WHERE codigo='A21'),1,1,'VV222VV',
+     CURDATE() - INTERVAL 50 DAY,
+     CURDATE() - INTERVAL 5 DAY,'VENCIDO'),
 
+    (603,(SELECT id FROM espacios WHERE codigo='A22'),1,1,'AA999AA',
+     CURDATE() - INTERVAL 5 DAY,
+     CURDATE() + INTERVAL 25 DAY,'ACTIVO'),
 
--- ABONOS VENCIDOS (para KPI Abonos)
-INSERT INTO abonos_mensuales (usuario_id, espacio_id, tipo_vehiculo_id, tarifa_id, patente, fecha_inicio, fecha_fin, estado)
+    (604,(SELECT id FROM espacios WHERE codigo='M7'),2,2,'MM777MM',
+     CURDATE() - INTERVAL 3 DAY,
+     CURDATE() + INTERVAL 27 DAY,'ACTIVO');
+-- ===========================================================
+--  🔵 RESERVAS EXTRA (para reportes y agenda)
+-- ===========================================================
+
+INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente,
+                      fecha_inicio, fecha_fin, estado)
 VALUES
-    (501,(SELECT id FROM espacios WHERE codigo='A5'),1,1,'EE111EE',DATE_SUB(CURDATE(), INTERVAL 45 DAY),DATE_SUB(CURDATE(), INTERVAL 5 DAY),'VENCIDO'),
-    (502,(SELECT id FROM espacios WHERE codigo='A6'),1,1,'FF222FF',DATE_SUB(CURDATE(), INTERVAL 60 DAY),DATE_SUB(CURDATE(), INTERVAL 10 DAY),'VENCIDO');
+    -- Hoy, rango 2 horas
+    (701,(SELECT id FROM espacios WHERE codigo='A30'),1,'RES111AA',
+     NOW() + INTERVAL 1 HOUR,
+     NOW() + INTERVAL 3 HOUR,
+     'ACTIVA'),
 
+    -- Mañana
+    (702,(SELECT id FROM espacios WHERE codigo='A31'),1,'RES222BB',
+     NOW() + INTERVAL 1 DAY,
+     NOW() + INTERVAL 1 DAY + INTERVAL 3 HOUR,
+     'ACTIVA'),
 
--- RESERVA ACTIVA (para gráfico de franjas horarias)
-INSERT INTO reservas (usuario_id, espacio_id, tipo_vehiculo_id, patente, fecha_inicio, fecha_fin, estado)
-VALUES
-    (601,(SELECT id FROM espacios WHERE codigo='A4'),1,'GG333GG',
-     NOW(),
-     DATE_ADD(NOW(), INTERVAL 2 HOUR),
+    -- Pasado mañana
+    (703,(SELECT id FROM espacios WHERE codigo='C6'),3,'RES333CC',
+     NOW() + INTERVAL 2 DAY,
+     NOW() + INTERVAL 2 DAY + INTERVAL 4 HOUR,
      'ACTIVA');
 
-UPDATE espacios SET estado='RESERVADO' WHERE codigo='A4';
+-- ===========================================================
+-- 🔵 Marcamos espacios como RESERVADO
+-- ===========================================================
+
+UPDATE espacios
+SET estado = 'RESERVADO'
+WHERE codigo IN ('A30','A31','C6');

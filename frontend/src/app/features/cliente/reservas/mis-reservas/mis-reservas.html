@@ -4,6 +4,11 @@
     <td mat-cell *matCellDef="let r">{{ r.id }}</td>
   </ng-container>
 
+  <ng-container matColumnDef="patente">
+    <th mat-header-cell *matHeaderCellDef>Patente</th>
+    <td mat-cell *matCellDef="let r">{{ r.patente }}</td>
+  </ng-container>
+
   <ng-container matColumnDef="espacioId">
     <th mat-header-cell *matHeaderCellDef>Espacio</th>
     <td mat-cell *matCellDef="let r">{{ r.espacioId }}</td>

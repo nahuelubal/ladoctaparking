@@ -8,7 +8,7 @@ export interface ReservaDTO {
   espacioId: number;
   tipoVehiculoId: number;
 
-  patente: string;   // <-- NUEVO: viene del backend
+  patente: string;   // viene del backend
 
   estado: EstadoReserva;
   fechaInicio: string;
@@ -20,8 +20,9 @@ export interface CrearReservaRequest {
   espacioId: number;
   tipoVehiculoId: number;
 
-  patente: string;  // <-- NUEVO: requerido por tu backend
+  patente: string;  // requerido por tu backend
 
   fechaInicio: string; // 'yyyy-MM-ddTHH:mm'
   fechaFin: string;
 }
+

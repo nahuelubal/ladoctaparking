@@ -5,6 +5,8 @@
     <div class="reserva-item" *ngFor="let r of hoy()">
       <span>
         <strong>#{{ r.id }}</strong> — Espacio {{ r.espacioId }}<br>
+        Patente: <strong>{{ r.patente }}</strong><br>
+        Cliente ID: {{ r.usuarioId }}<br>
         {{ r.fechaInicio | date: 'shortTime' }} → {{ r.fechaFin | date: 'shortTime' }}
       </span>
       <span class="estado {{ r.estado }}">{{ r.estado }}</span>

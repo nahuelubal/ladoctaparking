@@ -12,7 +12,6 @@ import { ReportesService } from '../core/services/reportes.service';
 
 Chart.register(...registerables);
 
-// ✅ Definimos el tipo real del DTO que devuelve el backend
 interface OcupacionDTO {
   capacidadTotal: number;
   ocupados: number;
@@ -42,7 +41,6 @@ export class ReportesComponent implements OnInit, AfterViewInit {
   fromDate: Date = new Date(new Date().setDate(new Date().getDate() - 7));
   toDate: Date = new Date();
 
-  // ✅ Tipado correcto para evitar "Unresolved variable ocupacionDiaria"
   ocupacion: OcupacionDTO | null = null;
   ingresos: any;
   abonosVencidos: any;
@@ -64,6 +62,7 @@ export class ReportesComponent implements OnInit, AfterViewInit {
     const ocupacionCtx = document.getElementById('ocupacionChart') as HTMLCanvasElement;
     const franjaCtx = document.getElementById('franjaChart') as HTMLCanvasElement;
 
+    // 🔵 GRÁFICO DE OCUPACIÓN DIARIA
     this.ocupacionChart = new Chart(ocupacionCtx, {
       type: 'line',
       data: {
@@ -80,10 +79,19 @@ export class ReportesComponent implements OnInit, AfterViewInit {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        scales: { y: { beginAtZero: true, max: 100 } }
+        scales: {
+          y: {
+            beginAtZero: true,
+            suggestedMax: 30,  // 🔥 ESCALA AMPLIFICADA
+            ticks: {
+              callback: (value) => value + '%'
+            }
+          }
+        }
       }
     });
 
+    // 🔵 GRÁFICO POR FRANJA HORARIA
     this.franjaChart = new Chart(franjaCtx, {
       type: 'bar',
       data: {
@@ -97,7 +105,15 @@ export class ReportesComponent implements OnInit, AfterViewInit {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        scales: { y: { beginAtZero: true, max: 100 } }
+        scales: {
+          y: {
+            beginAtZero: true,
+            suggestedMax: 30,   // 🔥 Igual amplificación
+            ticks: {
+              callback: (value) => value + '%'
+            }
+          }
+        }
       }
     });
   }
@@ -144,6 +160,4 @@ export class ReportesComponent implements OnInit, AfterViewInit {
       }
     });
   }
-
-
 }

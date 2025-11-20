@@ -1,9 +1,12 @@
 <mat-card>
   <h2>Nueva reserva</h2>
-  <app-calendario-disponibilidad (rangoSeleccionado)="onRangoSeleccionado($event)"></app-calendario-disponibilidad>
+  <app-calendario-disponibilidad
+    (rangoSeleccionado)="onRangoSeleccionado($event)">
+  </app-calendario-disponibilidad>
 
   <form [formGroup]="form" class="grid">
 
+    <!-- Tipo de vehículo -->
     <mat-form-field appearance="outline">
       <mat-label>Tipo de vehículo</mat-label>
       <mat-select formControlName="tipoVehiculoId">
@@ -13,6 +16,20 @@
       </mat-select>
     </mat-form-field>
 
+    <!-- Patente -->
+    <mat-form-field appearance="outline">
+      <mat-label>Patente</mat-label>
+      <input
+        matInput
+        formControlName="patente"
+        maxlength="7"
+        style="text-transform: uppercase"
+        (input)="form.get('patente')?.setValue($event.target.value.toUpperCase(), { emitEvent: true })"
+        placeholder="Ej: ABC123"
+      />
+    </mat-form-field>
+
+    <!-- Espacio -->
     <mat-form-field appearance="outline">
       <mat-label>Espacio</mat-label>
       <mat-select formControlName="espacioId">
@@ -22,11 +39,13 @@
       </mat-select>
     </mat-form-field>
 
+    <!-- Inicio -->
     <mat-form-field appearance="outline">
       <mat-label>Inicio (yyyy-MM-dd HH:mm)</mat-label>
       <input matInput type="datetime-local" formControlName="fechaInicio">
     </mat-form-field>
 
+    <!-- Fin -->
     <mat-form-field appearance="outline">
       <mat-label>Fin (yyyy-MM-dd HH:mm)</mat-label>
       <input matInput type="datetime-local" formControlName="fechaFin">
@@ -39,6 +58,12 @@
       💰 Estimado: <strong>${{ precioEstimado() | number:'1.2-2' }}</strong>
     </div>
 
-    <button mat-raised-button color="primary" (click)="crear()" [disabled]="cargando()">Reservar</button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="crear()"
+      [disabled]="cargando()">
+      Reservar
+    </button>
   </form>
 </mat-card>
