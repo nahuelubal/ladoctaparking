@@ -11,7 +11,8 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class AbonoItemDTO {
     private Long id;
-    private String cliente;       // nombre/apellido o email (según tengas)
+    private String nombre;
+    private String email;
     private LocalDate fechaFin;
-    private String estado;        // ACTIVO / VENCIDO / PENDIENTE
+    private String estado;      // ACTIVO / VENCIDO / PENDIENTE
 }

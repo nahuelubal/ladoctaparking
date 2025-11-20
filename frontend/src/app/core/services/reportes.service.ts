@@ -47,4 +47,21 @@ export class ReportesService {
       .set('bucket', bucket);
     return this.http.get(`${API_BASE}/ocupacion/franja`, { params });
   }
+  getIngresosMensuales(from: Date, to: Date): Observable<any> {
+    const params = new HttpParams()
+      .set('from', this.formatDate(from))
+      .set('to', this.formatDate(to));
+
+    return this.http.get(`${API_BASE}/ingresos/mensuales`, { params });
+  }
+
+  getIngresosAnuales(from: Date, to: Date): Observable<any> {
+    const params = new HttpParams()
+      .set('from', this.formatDate(from))
+      .set('to', this.formatDate(to));
+
+    return this.http.get(`${API_BASE}/ingresos/anuales`, { params });
+  }
+
+
 }

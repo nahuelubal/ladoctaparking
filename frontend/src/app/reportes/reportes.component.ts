@@ -38,15 +38,23 @@ interface OcupacionDTO {
   providers: [DatePipe]
 })
 export class ReportesComponent implements OnInit, AfterViewInit {
+
   fromDate: Date = new Date(new Date().setDate(new Date().getDate() - 7));
   toDate: Date = new Date();
 
   ocupacion: OcupacionDTO | null = null;
-  ingresos: any;
-  abonosVencidos: any;
+  ingresos: any = null;
+  abonosVencidos: any = null;
 
-  private ocupacionChart?: Chart;
-  private franjaChart?: Chart;
+  ingresosMensuales: any[] = [];
+  totalMensual: number = 0;
+
+  ingresosAnuales: any[] = [];
+  totalAnual: number = 0;
+
+  // 🎯 TIPO CORRECTO PARA CHART.JS
+  private ocupacionChart?: Chart<"line", number[], string>;
+  private franjaChart?: Chart<"bar", number[], string>;
 
   constructor(private api: ReportesService, private dp: DatePipe) {}
 
@@ -58,18 +66,19 @@ export class ReportesComponent implements OnInit, AfterViewInit {
     this.initCharts();
   }
 
+  // ====================== CHARTS ======================
   private initCharts(): void {
     const ocupacionCtx = document.getElementById('ocupacionChart') as HTMLCanvasElement;
     const franjaCtx = document.getElementById('franjaChart') as HTMLCanvasElement;
 
-    // 🔵 GRÁFICO DE OCUPACIÓN DIARIA
-    this.ocupacionChart = new Chart(ocupacionCtx, {
+    // === OCUPACIÓN DIARIA ===
+    this.ocupacionChart = new Chart<"line", number[], string>(ocupacionCtx, {
       type: 'line',
       data: {
-        labels: [],
+        labels: [] as string[],
         datasets: [{
           label: 'Ocupación (%)',
-          data: [],
+          data: [] as number[],
           borderColor: '#1976d2',
           backgroundColor: 'rgba(25,118,210,0.2)',
           fill: true,
@@ -82,23 +91,21 @@ export class ReportesComponent implements OnInit, AfterViewInit {
         scales: {
           y: {
             beginAtZero: true,
-            suggestedMax: 30,  // 🔥 ESCALA AMPLIFICADA
-            ticks: {
-              callback: (value) => value + '%'
-            }
+            suggestedMax: 30,
+            ticks: { callback: v => v + '%' }
           }
         }
       }
     });
 
-    // 🔵 GRÁFICO POR FRANJA HORARIA
-    this.franjaChart = new Chart(franjaCtx, {
+    // === OCUPACIÓN POR FRANJA ===
+    this.franjaChart = new Chart<"bar", number[], string>(franjaCtx, {
       type: 'bar',
       data: {
-        labels: [],
+        labels: [] as string[],
         datasets: [{
           label: 'Ocupación promedio (%)',
-          data: [],
+          data: [] as number[],
           backgroundColor: '#0077cc'
         }]
       },
@@ -108,56 +115,73 @@ export class ReportesComponent implements OnInit, AfterViewInit {
         scales: {
           y: {
             beginAtZero: true,
-            suggestedMax: 30,   // 🔥 Igual amplificación
-            ticks: {
-              callback: (value) => value + '%'
-            }
+            suggestedMax: 30,
+            ticks: { callback: v => v + '%' }
           }
         }
       }
     });
   }
 
+  // ====================== CARGAR DATOS ======================
   cargarDatos(): void {
 
-    // === 🟦 OCUPACIÓN ===
+    // === OCUPACIÓN DIARIA ===
     this.api.getOcupacion(this.fromDate, this.toDate).subscribe(res => {
       this.ocupacion = res as OcupacionDTO;
 
-      if (this.ocupacionChart) {
-        const datos = this.ocupacion?.ocupacionDiaria ?? [];
+      if (this.ocupacionChart && this.ocupacion) {
+        const datos = this.ocupacion.ocupacionDiaria;
 
         this.ocupacionChart.data.labels = datos.map(d => d.fecha);
-        (this.ocupacionChart.data.datasets[0].data as number[]) = datos.map(d => d.porcentaje);
+        this.ocupacionChart.data.datasets[0].data = datos.map(d => d.porcentaje);
 
         this.ocupacionChart.update();
       }
     });
 
-    // === 💰 INGRESOS ===
+    // === INGRESOS DIARIOS ===
     this.api.getIngresos(this.fromDate, this.toDate).subscribe(res => {
       this.ingresos = res;
     });
 
-    // === ⚠️ ABONOS VENCIDOS ===
+    // === ABONOS VENCIDOS ===
     this.api.getAbonosVencidos(this.fromDate, this.toDate).subscribe(res => {
       this.abonosVencidos = res;
     });
 
-    // === ⏰ OCUPACIÓN POR FRANJA ===
-    this.api.getOcupacionPorFranja(this.fromDate, this.toDate, 'HOUR').subscribe((res: any[]) => {
+    // === OCUPACIÓN POR FRANJA ===
+    this.api.getOcupacionPorFranja(this.fromDate, this.toDate, 'HOUR')
+      .subscribe((res: any[]) => {
 
-      if (this.franjaChart) {
-        this.franjaChart.data.labels = res.map((f: any) => {
-          const desde = this.dp.transform(f.desde, 'HH:mm');
-          const hasta = this.dp.transform(f.hasta, 'HH:mm');
-          return `${desde} - ${hasta}`;
-        });
+        if (this.franjaChart) {
 
-        (this.franjaChart.data.datasets[0].data as number[]) = res.map((f: any) => f.ocupacionPromedio);
+          this.franjaChart.data.labels = res.map(r => {
+            const desde = this.dp.transform(r.desde, 'HH:mm');
+            const hasta = this.dp.transform(r.hasta, 'HH:mm');
+            return `${desde} - ${hasta}`;
+          });
 
-        this.franjaChart.update();
-      }
+          this.franjaChart.data.datasets[0].data = res.map(r => r.ocupacionPromedio);
+
+          this.franjaChart.update();
+        }
+      });
+  }
+
+  // ====================== INGRESOS MENSUALES ======================
+  cargarIngresosMensuales(): void {
+    this.api.getIngresosMensuales(this.fromDate, this.toDate).subscribe(res => {
+      this.ingresosMensuales = res.items;
+      this.totalMensual = res.totalGeneral;
+    });
+  }
+
+  // ====================== INGRESOS ANUALES ======================
+  cargarIngresosAnuales(): void {
+    this.api.getIngresosAnuales(this.fromDate, this.toDate).subscribe(res => {
+      this.ingresosAnuales = res.items;
+      this.totalAnual = res.totalGeneral;
     });
   }
 }

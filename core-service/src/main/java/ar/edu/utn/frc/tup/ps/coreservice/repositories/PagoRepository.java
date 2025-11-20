@@ -26,6 +26,27 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
 """)
     List<Object[]> findIngresosAgrupadosPorDia(@Param("from") LocalDateTime from,
                                                @Param("to") LocalDateTime to);
+    @Query("""
+       SELECT YEAR(p.fechaPago),
+              MONTH(p.fechaPago),
+              SUM(p.monto)
+       FROM Pago p
+       WHERE p.fechaPago BETWEEN :from AND :to
+       GROUP BY YEAR(p.fechaPago), MONTH(p.fechaPago)
+       ORDER BY 1, 2
+       """)
+    List<Object[]> findIngresosAgrupadosPorMes(LocalDateTime from, LocalDateTime to);
+
+    @Query("""
+       SELECT YEAR(p.fechaPago) AS anio,
+              SUM(p.monto) AS total
+       FROM Pago p
+       WHERE p.fechaPago BETWEEN :from AND :to
+       GROUP BY YEAR(p.fechaPago)
+       ORDER BY 1
+       """)
+    List<Object[]> findIngresosAgrupadosPorAnio(LocalDateTime from, LocalDateTime to);
+
 
 }
 
