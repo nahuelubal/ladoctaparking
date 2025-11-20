@@ -31,6 +31,7 @@ export class AbonoDialogComponent implements OnInit {
   fechaInicio: string = '';
   usuarioId = Number(localStorage.getItem('idUsuario')) 
   metodoPago = 'MERCADO_PAGO';
+  hoy: string = new Date().toISOString().split('T')[0];
 
   constructor(
     private abonoService: AbonoService,
@@ -56,6 +57,12 @@ export class AbonoDialogComponent implements OnInit {
   contratarAbono(): void {
     if (!this.tipoSeleccionado || !this.patente || !this.fechaInicio) {
       alert('Completa todos los campos.');
+      return;
+    }
+    const hoy = new Date().toISOString().split('T')[0];
+
+    if (this.fechaInicio < hoy) {
+      alert('La fecha de inicio de abono no puede ser anterior a la fecha del dia de hoy.');
       return;
     }
 

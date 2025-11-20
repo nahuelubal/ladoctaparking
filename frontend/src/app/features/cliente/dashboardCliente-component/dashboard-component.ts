@@ -20,19 +20,19 @@ export class DashboardClienteComponent {
       icon: 'event',
       title: 'Mis Reservas',
       description: 'Consultar, modificar o cancelar tus reservas activas.',
-      route: '/inicio/reservas'
+      route: '/cliente/reservas'
     },
     {
       icon: 'payments',
       title: 'Abonos',
       description: 'Gestionar tus abonos mensuales o ver su estado actual.',
-      route: '/inicio/abonos'
+      route: '/cliente/abonos'
     },
     {
       icon: 'settings',
       title: 'Configuración',
       description: 'Actualizar tus datos personales o cambiar contraseña.',
-      route: '/inicio/configuracion'
+      route: '/cliente/configuracion'
     }
   ];
 

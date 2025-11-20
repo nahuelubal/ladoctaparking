@@ -45,7 +45,7 @@ export class TicketBuscarComponent implements OnInit {
 
   ngOnInit() {
     this.form = this.fb.group({
-      searchType: ['id'],
+      searchType: ['codigo'],
       searchTerm: [''],
       status: ['all']
     });
@@ -75,12 +75,7 @@ export class TicketBuscarComponent implements OnInit {
     const term = searchTerm.trim().toUpperCase(); // 🔹 forzamos mayúsculas
 
     if (term) {
-      if (searchType === 'id') {
-        this.ticketService.buscarPorId(Number(term)).subscribe({
-          next: (ticket) => this.filteredTickets = ticket ? [ticket] : [],
-          error: () => this.filteredTickets = []
-        });
-      } else if (searchType === 'codigo') {
+      if (searchType === 'codigo') {
         this.ticketService.buscarPorCodigo(term).subscribe({
           next: (ticket) => this.filteredTickets = ticket ? [ticket] : [],
           error: () => this.filteredTickets = []

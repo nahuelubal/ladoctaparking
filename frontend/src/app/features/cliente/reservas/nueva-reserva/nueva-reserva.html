@@ -42,13 +42,23 @@
     <!-- Inicio -->
     <mat-form-field appearance="outline">
       <mat-label>Inicio (yyyy-MM-dd HH:mm)</mat-label>
-      <input matInput type="datetime-local" formControlName="fechaInicio">
+      <input 
+      matInput 
+      type="datetime-local" 
+      formControlName="fechaInicio"
+      [min]="fechaMinima"
+      >
     </mat-form-field>
 
     <!-- Fin -->
     <mat-form-field appearance="outline">
       <mat-label>Fin (yyyy-MM-dd HH:mm)</mat-label>
-      <input matInput type="datetime-local" formControlName="fechaFin">
+      <input 
+      matInput 
+      type="datetime-local" 
+      formControlName="fechaFin"
+      [min]="fechaMinima"
+      >
     </mat-form-field>
 
     <!-- 💰 Muestra automática -->

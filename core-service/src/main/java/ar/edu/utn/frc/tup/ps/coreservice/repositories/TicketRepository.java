@@ -41,6 +41,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
       AND t.estado <> ar.edu.utn.frc.tup.ps.coreservice.entities.EstadoTicket.CANCELADO
 """)
     long countActivosEn(@Param("instant") LocalDateTime instant);
-
+    boolean existsByPatenteAndEstadoIn(String patente, List<EstadoTicket> estados);
 
 }

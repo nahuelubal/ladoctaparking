@@ -29,7 +29,7 @@ export class NuevaReservaComponent implements OnInit {
   espacios = signal<EspacioDTO[]>([]);
   tiposVehiculo = signal<TipoVehiculoDTO[]>([]);
   cargando = signal<boolean>(false);
-
+  fechaMinima = '';
   // 💰 cálculo estimado
   precioEstimado = signal<number>(0);
   horasEstimadas = signal<number>(0);
@@ -63,7 +63,10 @@ export class NuevaReservaComponent implements OnInit {
   ngOnInit(): void {
     const id = this.tokenService.getUserId?.() ?? 0;
     if (id) this.form.patchValue({ usuarioId: id });
+    const ahora = new Date();
+    ahora.setSeconds(0, 0);
 
+    this.fechaMinima = ahora.toISOString().slice(0, 16);
     this.cargarEspaciosLibres();
     this.cargarTiposVehiculo();
 
@@ -140,6 +143,20 @@ export class NuevaReservaComponent implements OnInit {
 
   crear() {
     if (this.form.invalid) return;
+    const inicio = new Date(this.form.value.fechaInicio);
+    const ahora = new Date();
+
+    if (inicio < ahora) {
+      alert('La fecha de inicio de reserva no puede ser anterior a la fecha del dia de hoy.');
+      return;
+    }
+
+    const fin = new Date(this.form.value.fechaFin);
+
+    if (fin <= inicio) {
+      alert('La fecha de fin debe ser posterior al inicio.');
+      return;
+    }
 
     const raw = this.form.value;
     const body = {
