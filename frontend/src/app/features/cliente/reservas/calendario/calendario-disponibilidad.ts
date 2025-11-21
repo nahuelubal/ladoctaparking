@@ -42,6 +42,9 @@ export class CalendarioDisponibilidadComponent implements OnInit {
       alert('⚠️ Selecciona las fechas de inicio y fin.');
       return;
     }
+    const ahora = new Date();
+
+    
     const inicio = this.combinarFechaHora(this.fechaInicio, this.horaInicio);
     const fin = this.combinarFechaHora(this.fechaFin, this.horaFin);
 
@@ -49,7 +52,10 @@ export class CalendarioDisponibilidadComponent implements OnInit {
       alert('⚠️ La fecha y hora de fin deben ser posteriores al inicio.');
       return;
     }
-
+    if (inicio < ahora) {
+      alert('⚠️ La fecha/hora de inicio no puede ser en el pasado.');
+      return;
+    }
     this.rangoSeleccionado.emit({ inicio, fin });
   }
 

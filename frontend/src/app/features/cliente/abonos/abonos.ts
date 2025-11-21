@@ -132,7 +132,7 @@ export class AbonosComponent implements OnInit {
     localStorage.setItem('abonoEnPago', abono.id.toString());
     this.pagoService.crearPagoAbono(abono.id, metodoPagoId).subscribe({
       next: (pago) => {
-        if (pago.qrUrl) window.location.href = pago.qrUrl;
+        if (pago.qrUrl) window.open(pago.qrUrl, '_blank');
         else alert('Error al generar el link de pago.');
       },
       error: (err) => console.error('Error al realizar pago', err)

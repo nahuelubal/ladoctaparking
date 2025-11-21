@@ -3,9 +3,11 @@ package ar.edu.utn.frc.tup.ps.coreservice.services;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.MetodoPago;
+import com.mercadopago.exceptions.MPApiException;
 import com.mercadopago.exceptions.MPException;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface PagoService {
@@ -46,6 +48,6 @@ public interface PagoService {
      * Confirmar el pago de abono
      */
     public void confirmarPagoAbono(Long abonoId);
-
+    void procesarWebhook(Map<String, Object> body, String type, String idTopic) throws MPException, MPApiException;
 }
 

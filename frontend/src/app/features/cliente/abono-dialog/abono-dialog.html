@@ -42,12 +42,13 @@
     <!-- Fecha inicio -->
     <mat-form-field appearance="outline">
       <mat-label>Fecha de Inicio</mat-label>
-      <input
-        matInput
-        type="date"
-        [(ngModel)]="fechaInicio"
-        name="fechaInicio"
-        required
+      <input 
+      matInput
+      type="date"
+      [(ngModel)]="fechaInicio"
+      name="fechaInicio"
+      required
+      [min]="hoy"
       />
     </mat-form-field>
 

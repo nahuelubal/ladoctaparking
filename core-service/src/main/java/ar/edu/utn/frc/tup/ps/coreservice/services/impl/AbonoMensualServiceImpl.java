@@ -31,6 +31,19 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
     @Override
     @Transactional
     public AbonoMensualDTO crearAbono(CrearAbonoRequest req) {
+
+        // Validaciones de fecha
+        LocalDate hoy = LocalDate.now();
+        LocalDate inicio = req.getFechaInicio() != null ? req.getFechaInicio() : hoy;
+        LocalDate fin = inicio.plusMonths(1);
+
+        if (inicio.isBefore(hoy)) {
+            throw new IllegalArgumentException("La fecha de inicio del abono no puede ser anterior a la fecha actual");
+        }
+
+
+        req.setFechaInicio(inicio);
+
         TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(req.getTipoVehiculoId())
                 .orElseThrow(() -> new EntityNotFoundException("Tipo de vehículo no encontrado"));
         Tarifa tarifa = tarifaRepository.findById(req.getTarifaId())
@@ -45,10 +58,6 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         ).orElseThrow(() ->
                 new IllegalStateException("No hay espacios disponibles para el tipo de vehículo: " + tipoVehiculo.getNombre())
         );
-
-
-        LocalDate inicio = LocalDate.now();
-        LocalDate fin = inicio.plusMonths(1);
 
         AbonoMensual abono = new AbonoMensual();
         abono.setUsuarioId(req.getUsuarioId());
@@ -172,11 +181,8 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         dto.setEspacio(abono.getEspacio().getCodigo() != null ? abono.getEspacio().getCodigo() : null);
         dto.setMontoMensual(abono.getTarifa().getMontoMensual() != null ? abono.getTarifa().getMontoMensual() : null);
 
-        Pago pago = pagoRepository.getByAbono_Id(abono.getId());
-        boolean pagado = false;
-        if (pago != null){
-            pagado = pago.getEstado().equals(EstadoPago.COMPLETADO);
-        }
+        Pago pago = pagoRepository.findTopByAbono_IdOrderByFechaPagoDesc(abono.getId());
+        boolean pagado = pago != null && pago.getEstado() == EstadoPago.COMPLETADO;
         dto.setPagado(pagado);
 
         return dto;

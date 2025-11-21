@@ -3,15 +3,20 @@ import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.MetodoPago;
 import ar.edu.utn.frc.tup.ps.coreservice.services.PagoService;
+import com.mercadopago.exceptions.MPApiException;
+import com.mercadopago.exceptions.MPException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/pagos")
 @RequiredArgsConstructor
+@Slf4j
 public class PagoController {
 
     private final PagoService pagoService;
@@ -68,5 +73,17 @@ public class PagoController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error al confirmar pago: " + e.getMessage());
         }
+    }
+    @PostMapping("/webhook")
+    public ResponseEntity<String> recibirWebhook(@RequestBody Map<String, Object> data,
+                                                 @RequestParam(name = "type", required = false) String type,
+                                                 @RequestParam(name = "id", required = false) String idTopic) throws MPException, MPApiException {
+
+        log.info("📩 Webhook recibido: {}", data);
+        log.info("Query params -> type: {}, id: {}", type, idTopic);
+
+        pagoService.procesarWebhook(data, type, idTopic);
+
+        return ResponseEntity.ok("ok");
     }
 }

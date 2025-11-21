@@ -34,67 +34,85 @@ public class TicketServiceImpl implements TicketService {
     private final EmailService emailService;
     private final PagoRepository pagoRepository;
 
-    // ⭐ Agregado: necesitamos consultar reservas
+
     private final ReservaRepository reservaRepository;
 
     @Override
+    @Transactional
     public TicketEntradaDto registrarEntrada(TicketCreateDTO dto) {
-        // 1️⃣ Validar tipo de vehículo
+
         TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(dto.getTipoVehiculoId())
                 .orElseThrow(() -> new RuntimeException("Tipo de vehículo no encontrado"));
 
-        // 2️⃣ Buscar un espacio libre
-        Espacio espacioLibre = espacioRepository.findFirstByTipoVehiculoAndEstado(
-                tipoVehiculo, Espacio.EstadoEspacio.LIBRE
-        ).orElseThrow(() -> new RuntimeException("No hay espacios disponibles para este tipo de vehículo"));
+        boolean patenteOcupada = ticketRepository.existsByPatenteAndEstadoIn(
+                dto.getPatente(),
+                List.of(EstadoTicket.ACTIVO, EstadoTicket.PENDIENTE_PAGO)
+        );
 
-        // 3️⃣ Obtener la tarifa activa
+        if (patenteOcupada) {
+            throw new RuntimeException("Ya existe un vehículo ingresado con esa patente.");
+        }
+
+        LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+
+        var reservaOpt = reservaRepository.findReservaActiva(dto.getPatente(), ahora);
+
+        Espacio espacioAUsar;
+        boolean esReserva = reservaOpt.isPresent();
+
+        if (esReserva) {
+            Reserva reserva = reservaOpt.get();
+            espacioAUsar = reserva.getEspacio();
+
+            if (espacioAUsar.getEstado() == Espacio.EstadoEspacio.OCUPADO) {
+                throw new RuntimeException("El espacio reservado ya está ocupado.");
+            }
+
+            reserva.setEstado(Reserva.EstadoReserva.FINALIZADA);
+            reservaRepository.save(reserva);
+
+        } else {
+            espacioAUsar = espacioRepository.findFirstByTipoVehiculoAndEstado(
+                    tipoVehiculo, Espacio.EstadoEspacio.LIBRE
+            ).orElseThrow(() -> new RuntimeException("No hay espacios disponibles para este tipo de vehículo"));
+        }
+
         Tarifa tarifaActiva = tarifaRepository.findTopByTipoVehiculoAndActivoTrueOrderByFechaInicioDesc(tipoVehiculo)
                 .orElseThrow(() -> new RuntimeException("No hay tarifa activa para este tipo de vehículo"));
 
-        // 4️⃣ Crear el ticket
         Ticket ticket = new Ticket();
         ticket.setCodigoUnico(UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         ticket.setPatente(dto.getPatente());
         ticket.setTipoVehiculo(tipoVehiculo);
-        ticket.setEspacio(espacioLibre);
-        ticket.setHoraEntrada(LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires")));
+        ticket.setEspacio(espacioAUsar);
+        ticket.setHoraEntrada(ahora);
         ticket.setEstado(EstadoTicket.ACTIVO);
         ticket.setTarifaUsada(tarifaActiva);
 
-        // ⭐ LÓGICA DE RESERVA
-        boolean esReserva = reservaRepository
-                .findReservaActiva(dto.getPatente(), LocalDateTime.now())
-                .isPresent();
-
         ticket.setEsReserva(esReserva);
-
-        // 5️⃣ Asociar usuario si viene desde DTO
         ticket.setUsuarioId(dto.getUsuarioId());
 
-        // 6️⃣ Marcar espacio como ocupado
-        espacioLibre.setEstado(Espacio.EstadoEspacio.OCUPADO);
-        espacioRepository.save(espacioLibre);
+        espacioAUsar.setEstado(Espacio.EstadoEspacio.OCUPADO);
+        espacioRepository.save(espacioAUsar);
 
-        // 7️⃣ Guardar ticket
         Ticket saved = ticketRepository.save(ticket);
 
-        // 8️⃣ Si hay usuario, enviar correo
+
         if (saved.getUsuarioId() != null) {
             var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
             if (usuario != null && usuario.getEmail() != null) {
                 String body = String.format("""
-                Hola %s,
+            Hola %s,
 
-                Se registró tu ingreso al estacionamiento.
+            Se registró tu ingreso al estacionamiento.
 
-                🪪 Código de ticket: %s
-                🚗 Vehículo: %s
-                📍 Espacio: %s
-                🕒 Hora de entrada: %s
+            🪪 Código de ticket: %s
+            🚗 Vehículo: %s
+            📍 Espacio: %s
+            🕒 Hora de entrada: %s
 
-                ¡Gracias por usar LaDoctaParking!
-                """,
+            ¡Gracias por usar LaDoctaParking!
+            """,
                         usuario.getNombre(),
                         saved.getCodigoUnico(),
                         saved.getTipoVehiculo().getNombre(),
@@ -110,7 +128,6 @@ public class TicketServiceImpl implements TicketService {
             }
         }
 
-        // 9️⃣ Devolver DTO
         return convertToDto(saved);
     }
 
