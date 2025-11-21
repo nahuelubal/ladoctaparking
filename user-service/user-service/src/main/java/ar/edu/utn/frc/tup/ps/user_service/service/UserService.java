@@ -24,4 +24,6 @@ public interface UserService {
 
     void bajaLogica(Long id);
     Optional<User> findById(Long id);
+    void solicitarResetPassword(String email);
+    void resetearPassword(String token, String newPassword);
 }

@@ -4,15 +4,19 @@ import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
 import ar.edu.utn.frc.tup.ps.user_service.dto.UpdatePasswordRequest;
 import ar.edu.utn.frc.tup.ps.user_service.dto.UpdateUserRequest;
 import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
+import ar.edu.utn.frc.tup.ps.user_service.entities.PasswordResetToken;
 import ar.edu.utn.frc.tup.ps.user_service.entities.Role;
 import ar.edu.utn.frc.tup.ps.user_service.entities.User;
+import ar.edu.utn.frc.tup.ps.user_service.repository.PasswordResetTokenRepository;
 import ar.edu.utn.frc.tup.ps.user_service.repository.RoleRepository;
 import ar.edu.utn.frc.tup.ps.user_service.repository.UserRepository;
+import ar.edu.utn.frc.tup.ps.user_service.service.EmailService;
 import ar.edu.utn.frc.tup.ps.user_service.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +26,9 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailService emailService;
+
 
     @Override
     public UserDto crearCliente(ClienteRegisterRequest userDto) {
@@ -122,6 +129,67 @@ public class UserServiceImpl implements UserService {
     @Override
     public Optional<User> findById(Long id) {
         return userRepository.findById(id);
+    }
+
+    @Override
+    public void solicitarResetPassword(String email) {
+        Optional<User> optUser = userRepository.findByEmail(email);
+
+        // Por seguridad, si no existe, no revelamos nada
+        if (optUser.isEmpty()) {
+            return; // respondemos 200 igual desde el controller
+        }
+
+        User user = optUser.get();
+
+        String token = java.util.UUID.randomUUID().toString();
+
+        PasswordResetToken resetToken = PasswordResetToken.builder()
+                .token(token)
+                .user(user)
+                .expiration(LocalDateTime.now().plusHours(1))
+                .used(false)
+                .build();
+
+        passwordResetTokenRepository.save(resetToken);
+
+        String link = "http://localhost:4200/reset-password?token=" + token;
+
+        String body = """
+            <h3>Recuperación de contraseña - La Docta Parking</h3>
+            <p>Hola %s,</p>
+            <p>Hacé clic en el siguiente enlace para restablecer tu contraseña:</p>
+            <p><a href="%s">Restablecer contraseña</a></p>
+            <p>Si vos no solicitaste esto, podés ignorar este correo.</p>
+            """.formatted(user.getNombre(), link);
+
+        emailService.sendEmail(
+                user.getEmail(),
+                "Recuperación de contraseña",
+                body
+        );
+    }
+
+    @Override
+    public void resetearPassword(String token, String newPassword) {
+        PasswordResetToken resetToken = passwordResetTokenRepository
+                .findByToken(token)
+                .orElseThrow(() -> new RuntimeException("Token inválido"));
+
+        if (resetToken.isUsed()) {
+            throw new RuntimeException("El token ya fue utilizado");
+        }
+
+        if (resetToken.getExpiration().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("El token ha expirado");
+        }
+
+        User user = resetToken.getUser();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        resetToken.setUsed(true);
+        passwordResetTokenRepository.save(resetToken);
     }
 
 
