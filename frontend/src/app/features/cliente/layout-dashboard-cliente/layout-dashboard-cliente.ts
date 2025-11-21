@@ -40,6 +40,7 @@ export class LayoutDashboardClienteComponent implements OnInit {
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard' },
     { id: 'reservas', label: 'Reservas', icon: 'event', route: 'reservas' },
     { id: 'abonos', label: 'Abonos', icon: 'payments', route: 'abonos' },
+    { id: 'historial', label: 'Historial de Pagos', icon: 'receipt_long', route: 'pagos' },
     { id: 'configuracion', label: 'Configuración', icon: 'settings', route: 'configuracion' }
   ];
 

@@ -49,6 +49,10 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
        """)
     List<Object[]> findIngresosAgrupadosPorAnio(LocalDateTime from, LocalDateTime to);
 
+    List<Pago> findByTicket_UsuarioIdOrderByFechaPagoDesc(Long usuarioId);
 
+    List<Pago> findByAbono_UsuarioIdOrderByFechaPagoDesc(Long usuarioId);
+
+    List<Pago> findByTicket_UsuarioIdOrAbono_UsuarioIdOrderByFechaPagoDesc(Long id1, Long id2);
 }
 
