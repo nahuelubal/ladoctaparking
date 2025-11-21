@@ -17,10 +17,12 @@
       <mat-datepicker #p2></mat-datepicker>
     </mat-form-field>
 
-    <button mat-raised-button color="primary" (click)="cargarDatos()">Actualizar</button>
+    <button mat-raised-button color="primary" (click)="cargarDatos()">
+      Actualizar
+    </button>
   </div>
 
-  <!-- ================= TARJETAS ================= -->
+  <!-- ================= TARJETAS PRINCIPALES ================= -->
   <div class="cards">
 
     <mat-card class="card">
@@ -92,9 +94,10 @@
         Calcular ingresos mensuales
       </button>
 
-      <h2 *ngIf="totalMensual > 0">
-        Total: ${{ totalMensual | number:'1.0-2' }}
-      </h2>
+      <div class="total-box" *ngIf="totalMensual > 0">
+        <span class="total-label">Total mensual:</span>
+        <span class="total-value">${{ totalMensual | number:'1.0-2' }}</span>
+      </div>
 
       <table *ngIf="ingresosMensuales.length" class="table-report">
         <thead>
@@ -125,9 +128,10 @@
         Calcular ingresos anuales
       </button>
 
-      <h2 *ngIf="totalAnual > 0">
-        Total: ${{ totalAnual | number:'1.0-2' }}
-      </h2>
+      <div class="total-box" *ngIf="totalAnual > 0">
+        <span class="total-label">Total anual:</span>
+        <span class="total-value">${{ totalAnual | number:'1.0-2' }}</span>
+      </div>
 
       <table *ngIf="ingresosAnuales.length" class="table-report">
         <thead>

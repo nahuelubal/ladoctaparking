@@ -1,13 +1,20 @@
-/* General layout */
+/* =============================
+      DASHBOARD LAYOUT
+============================= */
 .dashboard-container {
   display: flex;
   height: 100vh;
   background: #f8fafc;
   font-family: Arial, sans-serif;
-  overflow: hidden;
+
+  /* 🔥 Permite scroll vertical */
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
-/* Sidebar base */
+/* =============================
+           SIDEBAR
+============================= */
 .sidebar {
   width: 250px;
   background: #fff;
@@ -21,12 +28,11 @@
   z-index: 10;
 }
 
-/* Collapsed sidebar */
 .sidebar.collapsed {
   width: 80px;
 }
 
-/* Logo */
+/* -------- LOGO ---------- */
 .logo {
   display: flex;
   align-items: center;
@@ -53,7 +59,7 @@
   color: #0a2342;
 }
 
-/* Navigation */
+/* -------- NAVIGATION ---------- */
 .nav-list {
   flex: 1;
   display: flex;
@@ -83,7 +89,7 @@
   color: white !important;
 }
 
-/* Bottom section */
+/* -------- BOTTOM SECTION ---------- */
 .bottom-section {
   border-top: 1px solid #e5e7eb;
   padding: 0.8rem 0.8rem 1rem;
@@ -138,7 +144,9 @@
   margin-right: 0.5rem;
 }
 
-/* Header */
+/* =============================
+            HEADER
+============================= */
 .header {
   background: #fff;
   color: #0a2342;
@@ -171,8 +179,16 @@
   border-radius: 50%;
 }
 
+/* =============================
+         MAIN CONTENT
+============================= */
 .main-content {
   flex: 1;
+
+  /* 🔥 Esto permite que todo lo de reportes scrollee */
+  height: 100vh;
+  overflow-y: auto !important;
+
   transition: all 0.3s ease;
   background: #f8fafc;
   display: flex;
@@ -183,11 +199,21 @@
   margin-left: 0 !important;
 }
 
+/* =============================
+          INNER CONTENT
+============================= */
 .content {
   padding: 1.5rem;
+
+  /* 🔥 Fijo crítico para scroll correcto */
+  overflow-y: auto !important;
+  flex: 1;
+  min-height: 0;
 }
 
-/* Responsive sidebar */
+/* =============================
+          RESPONSIVE
+============================= */
 @media (max-width: 768px) {
   .sidebar {
     position: absolute;

@@ -1,78 +1,85 @@
+/* --- CONTENEDOR GENERAL --- */
 .container {
-  padding: 20px 40px;
+  padding: 24px 32px;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 24px;
+  width: 100%;
 
-  /* ✅ Scroll y altura corregidos */
-  height: calc(100vh - 64px);     /* Ajusta según el alto del header */
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding-bottom: 60px;           /* Para que no se corte el último chart */
+  /* ❗ YA NO FORZAMOS HEIGHT */
+  /* height: calc(100vh - 64px);  <-- ELIMINADO */
+  /* overflow-y: auto;            <-- ELIMINADO */
 }
 
-/* Título principal */
+/* --- TÍTULO --- */
 .title {
-  font-size: 1.8rem;
+  font-size: 1.9rem;
   font-weight: 600;
   color: #1976d2;
-  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-/* Filtros de fechas */
+/* --- FILTROS DE FECHAS --- */
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 16px;
   align-items: center;
 }
 
-/* Tarjetas de KPIs */
+/* --- TARJETAS DE KPIs --- */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
 }
 
 .card {
   text-align: center;
+  padding: 14px;
 }
 
 .card h2 {
-  margin: 0;
-  font-size: 1.8rem;
+  margin-top: 6px;
+  font-size: 2rem;
+  font-weight: 700;
   color: #1976d2;
 }
 
-/* Contenedor de gráficos */
+/* --- TABLAS --- */
+.table-report {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+
+.table-report th, .table-report td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #ddd;
+}
+
+.table-report th {
+  background: #f3f6fb;
+  font-weight: 600;
+}
+
+/* --- CONTENEDOR DE GRÁFICOS --- */
 .charts {
+  margin-top: 20px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-  gap: 2rem;
+  gap: 24px;
   width: 100%;
-  padding-bottom: 2rem;
 }
 
-/* Tarjeta individual del gráfico */
+/* Tarjeta individual de gráfico */
 .chart-card {
-  height: 400px;
-  padding: 12px;
-  overflow: hidden;         /* Evita desbordes internos */
+  height: 380px;
+  padding: 16px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-}
-
-/* Scroll visual más lindo (opcional) */
-.container::-webkit-scrollbar {
-  width: 8px;
-}
-
-.container::-webkit-scrollbar-thumb {
-  background-color: rgba(25, 118, 210, 0.4);
-  border-radius: 4px;
-}
-
-.container::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(25, 118, 210, 0.7);
+  gap: 10px;
 }
