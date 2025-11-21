@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearReservaRequest;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.ReservaDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Espacio;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Reserva;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.Tarifa;
@@ -32,6 +33,9 @@ public class ReservaServiceImpl implements ReservaService {
     private final ReservaNotificationService reservaNotificationService;
     private final TarifaRepository tarifaRepository;
 
+    // ============================================================
+    // =                   CREAR RESERVA                          =
+    // ============================================================
     @Override
     @Transactional
     public Reserva crearReserva(CrearReservaRequest req) {
@@ -40,12 +44,13 @@ public class ReservaServiceImpl implements ReservaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar espacioId y tipoVehiculoId");
         }
 
-        Espacio espacio = espacioRepository.getReferenceById(req.getEspacioId());
-        TipoVehiculo tipoVehiculo = tipoVehiculoRepository.getReferenceById(req.getTipoVehiculoId());
+        Espacio espacio = espacioRepository.findById(req.getEspacioId())
+                .orElseThrow(() -> new RuntimeException("Espacio no encontrado"));
 
+        TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(req.getTipoVehiculoId())
+                .orElseThrow(() -> new RuntimeException("Tipo de vehículo no encontrado"));
 
         LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
-
         LocalDateTime inicio = req.getFechaInicio();
         LocalDateTime fin = req.getFechaFin();
 
@@ -58,7 +63,7 @@ public class ReservaServiceImpl implements ReservaService {
         }
 
         if (!fin.isAfter(inicio)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha de fin debe ser posterior a la fecha de inicio.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha de fin debe ser posterior a inicio.");
         }
 
         req.setFechaInicio(inicio);
@@ -81,11 +86,7 @@ public class ReservaServiceImpl implements ReservaService {
         r.setEstado(Reserva.EstadoReserva.ACTIVA);
 
         String patente = req.getPatente();
-        if (patente == null || patente.isBlank()) {
-            r.setPatente("SIN-PATENTE");
-        } else {
-            r.setPatente(patente.trim().toUpperCase());
-        }
+        r.setPatente(patente == null || patente.isBlank() ? "SIN-PATENTE" : patente.trim().toUpperCase());
 
         Reserva saved = reservaRepository.saveAndFlush(r);
 
@@ -97,21 +98,20 @@ public class ReservaServiceImpl implements ReservaService {
         try {
             reservaNotificationService.sendConfirmacion(saved);
         } catch (Exception e) {
-            System.err.println("⚠ No se pudo enviar la notificación: " + e.getMessage());
+            System.err.println("⚠ No se pudo enviar notificación: " + e.getMessage());
         }
 
         return saved;
     }
 
+    // ============================================================
+    // =                   OBTENER / LISTAR / CANCELAR            =
+    // ============================================================
     @Override
     public Reserva obtenerReserva(Long id) {
         return reservaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva no encontrada"));
     }
-    public boolean tieneReservaActiva(String patente) {
-        return reservaRepository.findReservaActiva(patente, LocalDateTime.now()).isPresent();
-    }
-
 
     @Override
     public List<Reserva> listarReservas(Long usuarioId) {
@@ -125,48 +125,123 @@ public class ReservaServiceImpl implements ReservaService {
     public Reserva cancelarReserva(Long id) {
         Reserva r = obtenerReserva(id);
         r.setEstado(Reserva.EstadoReserva.CANCELADA);
-        Reserva saved = reservaRepository.saveAndFlush(r);
-
-        try {
-            reservaNotificationService.sendCancelacion(saved);
-        } catch (Exception e) {
-            System.err.println("⚠ No se pudo enviar la notificación de cancelación: " + e.getMessage());
-        }
-
-        return saved;
+        return reservaRepository.saveAndFlush(r);
     }
 
+    // ============================================================
+    // =               CALCULAR PRECIO ESTIMADO                   =
+    // ============================================================
     @Override
     public Double calcularPrecioEstimado(Long tipoVehiculoId, LocalDateTime inicio, LocalDateTime fin) {
         if (inicio == null || fin == null || tipoVehiculoId == null)
-            throw new IllegalArgumentException("Parámetros inválidos para cálculo de precio");
+            throw new IllegalArgumentException("Parámetros inválidos");
 
         long horas = Duration.between(inicio, fin).toHours();
         if (horas <= 0) return 0.0;
 
         TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(tipoVehiculoId)
-                .orElseThrow(() -> new RuntimeException("Tipo de vehículo no encontrado"));
+                .orElseThrow(() -> new RuntimeException("Tipo vehículo no encontrado"));
 
-        // ✅ usamos tu método existente (vigente en la fecha de inicio)
         Tarifa tarifa = tarifaRepository.findVigenteByTipoVehiculo(tipoVehiculo, inicio)
-                .orElseThrow(() -> new RuntimeException("No hay tarifa vigente para este tipo de vehículo"));
+                .orElseThrow(() -> new RuntimeException("No hay tarifa vigente"));
 
-        return tarifa.getMontoPorHora()
-                .multiply(BigDecimal.valueOf(horas))
-                .doubleValue();
-
+        return tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horas)).doubleValue();
     }
+
+    // ============================================================
+    // =                MODIFICAR RESERVA                          =
+    // ============================================================
+    @Override
+    @Transactional
+    public ReservaDTO modificarReserva(Long id, CrearReservaRequest request) {
+
+        Reserva reserva = reservaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
+
+        if (request.getFechaInicio().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("La fecha de inicio no puede ser en el pasado");
+        }
+
+        if (!request.getFechaFin().isAfter(request.getFechaInicio())) {
+            throw new RuntimeException("La fecha fin debe ser posterior a inicio");
+        }
+
+        // 💥 Aquí usamos la query CORRECTA (excluye mi propia reserva)
+        boolean solapada = !reservaRepository.findSolapadasExcluyendo(
+                id,
+                request.getEspacioId(),
+                request.getFechaInicio(),
+                request.getFechaFin()
+        ).isEmpty();
+
+        if (solapada) {
+            throw new RuntimeException("El horario solicitado se superpone con otra reserva");
+        }
+
+        Espacio espacio = espacioRepository.findById(request.getEspacioId())
+                .orElseThrow(() -> new RuntimeException("Espacio no encontrado"));
+
+        TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(request.getTipoVehiculoId())
+                .orElseThrow(() -> new RuntimeException("Tipo vehículo no encontrado"));
+
+        reserva.setFechaInicio(request.getFechaInicio());
+        reserva.setFechaFin(request.getFechaFin());
+        reserva.setTipoVehiculo(tipoVehiculo);
+        reserva.setEspacio(espacio);
+        reserva.setUsuarioId(request.getUsuarioId());
+        reserva.setPatente(
+                request.getPatente() == null || request.getPatente().isBlank()
+                        ? "SIN-PATENTE"
+                        : request.getPatente().trim().toUpperCase()
+        );
+
+        Reserva guardada = reservaRepository.save(reserva);
+
+        ReservaDTO dto = new ReservaDTO();
+        dto.setId(guardada.getId());
+        dto.setUsuarioId(guardada.getUsuarioId());
+        dto.setEspacioId(guardada.getEspacio().getId());
+        dto.setTipoVehiculoId(guardada.getTipoVehiculo().getId());
+        dto.setEstado(guardada.getEstado().name());
+        dto.setPatente(guardada.getPatente());
+        dto.setFechaInicio(guardada.getFechaInicio());
+        dto.setFechaFin(guardada.getFechaFin());
+
+        return dto;
+    }
+
+    // ============================================================
+    // =             DISPONIBILIDAD EXCLUYENDO RESERVA            =
+    // ============================================================
+    @Override
+    public boolean estaDisponible(Long espacioId, LocalDateTime inicio, LocalDateTime fin) {
+
+        var solapadas = reservaRepository.findReservasSuperpuestas(
+                espacioId, inicio, fin
+        );
+
+        return solapadas.isEmpty();
+    }
+
+    @Override
+    public boolean estaDisponibleExcluyendo(Long reservaId, Long espacioId, LocalDateTime inicio, LocalDateTime fin) {
+
+        var solapadas = reservaRepository.findSolapadasExcluyendo(
+                reservaId, espacioId, inicio, fin
+        );
+
+        return solapadas.isEmpty();
+    }
+
+    // ============================================================
+    // =                      UTILIDAD                             =
+    // ============================================================
     private LocalDateTime redondearALaSiguienteMediaHora(LocalDateTime dt) {
         int minuto = dt.getMinute();
 
-        if (minuto == 0 || minuto == 30) {
-            return dt.withSecond(0).withNano(0);
-        }
+        if (minuto <= 0) return dt.withSecond(0).withNano(0);
+        if (minuto <= 30) return dt.withMinute(30).withSecond(0).withNano(0);
 
-        if (minuto < 30) {
-            return dt.withMinute(30).withSecond(0).withNano(0);
-        } else {
-            return dt.withMinute(0).withSecond(0).withNano(0).plusHours(1);
-        }
+        return dt.plusHours(1).withMinute(0).withSecond(0).withNano(0);
     }
 }

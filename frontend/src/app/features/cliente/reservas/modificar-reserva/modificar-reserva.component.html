@@ -1,0 +1,74 @@
+<div class="container" *ngIf="!loading; else loadingTpl">
+
+  <h2>Modificar Reserva</h2>
+  <p class="subtitle">Actualizá los datos y guardá los cambios.</p>
+
+  <form [formGroup]="form" class="form-grid">
+
+    <!-- Espacio -->
+    <mat-form-field appearance="outline">
+      <mat-label>Espacio</mat-label>
+      <input matInput type="number" formControlName="espacioId">
+    </mat-form-field>
+
+    <!-- Tipo Vehículo -->
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo de Vehículo</mat-label>
+      <mat-select formControlName="tipoVehiculoId">
+        <mat-option *ngFor="let tv of tiposVehiculo" [value]="tv.id">
+          {{ tv.nombre }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Patente -->
+    <mat-form-field appearance="outline">
+      <mat-label>Patente</mat-label>
+      <input matInput formControlName="patente">
+    </mat-form-field>
+
+    <!-- Fecha Inicio -->
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha Inicio</mat-label>
+      <input matInput type="datetime-local" formControlName="fechaInicio">
+    </mat-form-field>
+
+    <!-- Fecha Fin -->
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha Fin</mat-label>
+      <input matInput type="datetime-local" formControlName="fechaFin">
+    </mat-form-field>
+
+  </form>
+
+  <!-- Errores de fecha -->
+  <div class="error" *ngIf="form.errors?.['inicioPasado']">
+    La fecha de inicio no puede ser anterior a ahora.
+  </div>
+  <div class="error" *ngIf="form.errors?.['finInvalida']">
+    La fecha de fin debe ser posterior a la fecha de inicio.
+  </div>
+
+  <div class="buttons">
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="guardar()"
+      [disabled]="form.invalid || loading">
+      Guardar cambios
+    </button>
+
+    <button
+      mat-button
+      color="warn"
+      (click)="volver.emit()">
+      Cancelar
+    </button>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="loader">
+    Cargando...
+  </div>
+</ng-template>
