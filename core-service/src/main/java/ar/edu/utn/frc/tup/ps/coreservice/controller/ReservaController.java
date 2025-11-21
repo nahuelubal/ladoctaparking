@@ -18,93 +18,73 @@ public class ReservaController {
 
     private final ReservaService reservaService;
 
-    // =======================
-    //   🟢 Conversión manual
-    // =======================
     private ReservaDTO toDto(Reserva r) {
         ReservaDTO dto = new ReservaDTO();
         dto.setId(r.getId());
         dto.setUsuarioId(r.getUsuarioId());
-        dto.setEspacioId(r.getEspacio() != null ? r.getEspacio().getId() : null);
-        dto.setTipoVehiculoId(r.getTipoVehiculo() != null ? r.getTipoVehiculo().getId() : null);
-        dto.setEstado(r.getEstado() != null ? r.getEstado().name() : null);
+        dto.setEspacioId(r.getEspacio().getId());
+        dto.setTipoVehiculoId(r.getTipoVehiculo().getId());
+        dto.setEstado(r.getEstado().name());
         dto.setFechaInicio(r.getFechaInicio());
         dto.setFechaFin(r.getFechaFin());
         dto.setPatente(r.getPatente());
         return dto;
     }
 
-    // =======================
-    //   💰 GET /calcular/precio-estimado
-    // =======================
-    @GetMapping("/calcular/precio-estimado")
-    public ResponseEntity<Double> calcularPrecioEstimado(
-            @RequestParam Long tipoVehiculoId,
-            @RequestParam String fechaInicio,
-            @RequestParam String fechaFin) {
-
-        LocalDateTime inicio = LocalDateTime.parse(fechaInicio);
-        LocalDateTime fin = LocalDateTime.parse(fechaFin);
-        Double total = reservaService.calcularPrecioEstimado(tipoVehiculoId, inicio, fin);
-        return ResponseEntity.ok(total);
-    }
-
-    // =======================
-    //   POST /
-    // =======================
+    // crear
     @PostMapping
     public ResponseEntity<ReservaDTO> crear(@RequestBody CrearReservaRequest request) {
         Reserva r = reservaService.crearReserva(request);
-
-        // Evitar LazyInitialization en la serialización
-        Hibernate.initialize(r.getEspacio());
-        Hibernate.initialize(r.getTipoVehiculo());
-
-        System.out.println("🟢 Reserva creada correctamente:");
-        System.out.println("   ID = " + r.getId());
-        System.out.println("   Usuario = " + r.getUsuarioId());
-        System.out.println("   Espacio = " + (r.getEspacio() != null ? r.getEspacio().getId() : "null"));
-        System.out.println("   TipoVehiculo = " + (r.getTipoVehiculo() != null ? r.getTipoVehiculo().getId() : "null"));
-        System.out.println("   Patente = " + r.getPatente());
-        System.out.println("   Estado = " + r.getEstado());
-
         return ResponseEntity.ok(toDto(r));
     }
 
-    // =======================
-    //   GET /
-    // =======================
+    // listar
     @GetMapping
     public ResponseEntity<List<ReservaDTO>> listar(@RequestParam(required = false) Long usuarioId) {
-        List<ReservaDTO> list = reservaService.listarReservas(usuarioId).stream()
-                .peek(r -> {
-                    Hibernate.initialize(r.getEspacio());
-                    Hibernate.initialize(r.getTipoVehiculo());
-                })
-                .map(this::toDto)
-                .toList();
+        List<ReservaDTO> list = reservaService.listarReservas(usuarioId)
+                .stream().map(this::toDto).toList();
         return ResponseEntity.ok(list);
     }
 
-    // =======================
-    //   GET /{id}
-    // =======================
+    // obtener
     @GetMapping("/{id}")
     public ResponseEntity<ReservaDTO> obtener(@PathVariable Long id) {
         Reserva r = reservaService.obtenerReserva(id);
-        Hibernate.initialize(r.getEspacio());
-        Hibernate.initialize(r.getTipoVehiculo());
         return ResponseEntity.ok(toDto(r));
     }
 
-    // =======================
-    //   PUT /{id}/cancelar
-    // =======================
+    // cancelar
     @PutMapping("/{id}/cancelar")
     public ResponseEntity<ReservaDTO> cancelar(@PathVariable Long id) {
         Reserva r = reservaService.cancelarReserva(id);
-        Hibernate.initialize(r.getEspacio());
-        Hibernate.initialize(r.getTipoVehiculo());
         return ResponseEntity.ok(toDto(r));
     }
+
+    // modificar
+    @PutMapping("/{id}")
+    public ResponseEntity<ReservaDTO> modificar(
+            @PathVariable Long id,
+            @RequestBody CrearReservaRequest request) {
+        return ResponseEntity.ok(reservaService.modificarReserva(id, request));
+    }
+
+    // disponibilidad excluyendo la misma reserva (clave)
+    @GetMapping("/disponible")
+    public ResponseEntity<Boolean> disponible(
+            @RequestParam Long reservaId,
+            @RequestParam Long espacioId,
+            @RequestParam String inicio,
+            @RequestParam String fin
+    ) {
+        LocalDateTime inicioDt = LocalDateTime.parse(inicio);
+        LocalDateTime finDt = LocalDateTime.parse(fin);
+
+        boolean ok = reservaService.estaDisponibleExcluyendo(
+                reservaId, espacioId, inicioDt, finDt
+        );
+
+        return ResponseEntity.ok(ok);
+    }
 }
+
+

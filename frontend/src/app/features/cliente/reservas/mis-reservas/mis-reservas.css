@@ -46,3 +46,26 @@ button[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
 }
+.full-width {
+  width: 100%;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: white;
+  font-weight: 600;
+}
+
+.badge-activa {
+  background-color: #2e7d32;
+}
+
+.badge-cancelada {
+  background-color: #c62828;
+}
+
+.badge-finalizada {
+  background-color: #1565c0;
+}
+

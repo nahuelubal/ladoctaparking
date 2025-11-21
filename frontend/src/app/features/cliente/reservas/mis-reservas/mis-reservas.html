@@ -1,41 +1,96 @@
-<table mat-table [dataSource]="data()">
-  <ng-container matColumnDef="id">
-    <th mat-header-cell *matHeaderCellDef>#</th>
-    <td mat-cell *matCellDef="let r">{{ r.id }}</td>
-  </ng-container>
+<!-- 🌟 Si estamos editando, mostramos el componente de modificación -->
+<div *ngIf="modoEdicion">
+  <app-modificar-reserva
+    *ngIf="reservaSeleccionada"
+    [reserva]="reservaSeleccionada!"
+    (volver)="salirModoEdicion()">
+  </app-modificar-reserva>
+</div>
 
-  <ng-container matColumnDef="patente">
-    <th mat-header-cell *matHeaderCellDef>Patente</th>
-    <td mat-cell *matCellDef="let r">{{ r.patente }}</td>
-  </ng-container>
+<!-- 🌟 Si NO estamos editando, mostramos la tabla -->
+<div *ngIf="!modoEdicion">
 
-  <ng-container matColumnDef="espacioId">
-    <th mat-header-cell *matHeaderCellDef>Espacio</th>
-    <td mat-cell *matCellDef="let r">{{ r.espacioId }}</td>
-  </ng-container>
+  <table mat-table [dataSource]="data()" class="mat-elevation-z2 full-width">
 
-  <ng-container matColumnDef="inicio">
-    <th mat-header-cell *matHeaderCellDef>Inicio</th>
-    <td mat-cell *matCellDef="let r">{{ r.fechaInicio }}</td>
-  </ng-container>
+    <!-- ID -->
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>#</th>
+      <td mat-cell *matCellDef="let r">{{ r.id }}</td>
+    </ng-container>
 
-  <ng-container matColumnDef="fin">
-    <th mat-header-cell *matHeaderCellDef>Fin</th>
-    <td mat-cell *matCellDef="let r">{{ r.fechaFin }}</td>
-  </ng-container>
+    <!-- PATENTE -->
+    <ng-container matColumnDef="patente">
+      <th mat-header-cell *matHeaderCellDef>Patente</th>
+      <td mat-cell *matCellDef="let r">{{ r.patente }}</td>
+    </ng-container>
 
-  <ng-container matColumnDef="estado">
-    <th mat-header-cell *matHeaderCellDef>Estado</th>
-    <td mat-cell *matCellDef="let r">{{ r.estado }}</td>
-  </ng-container>
+    <!-- ESPACIO -->
+    <ng-container matColumnDef="espacioId">
+      <th mat-header-cell *matHeaderCellDef>Espacio</th>
+      <td mat-cell *matCellDef="let r">{{ r.espacioId }}</td>
+    </ng-container>
 
-  <ng-container matColumnDef="acciones">
-    <th mat-header-cell *matHeaderCellDef></th>
-    <td mat-cell *matCellDef="let r">
-      <button mat-button color="warn" (click)="cancelar(r.id)" [disabled]="r.estado!=='ACTIVA'">Cancelar</button>
-    </td>
-  </ng-container>
+    <!-- INICIO -->
+    <ng-container matColumnDef="inicio">
+      <th mat-header-cell *matHeaderCellDef>Inicio</th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.fechaInicio | date:'dd/MM/yyyy HH:mm' }}
+      </td>
+    </ng-container>
 
-  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-</table>
+    <!-- FIN -->
+    <ng-container matColumnDef="fin">
+      <th mat-header-cell *matHeaderCellDef>Fin</th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.fechaFin | date:'dd/MM/yyyy HH:mm' }}
+      </td>
+    </ng-container>
+
+    <!-- ESTADO -->
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let r">
+        <span class="badge"
+              [ngClass]="{
+                'badge-activa': r.estado === 'ACTIVA',
+                'badge-cancelada': r.estado === 'CANCELADA',
+                'badge-finalizada': r.estado === 'FINALIZADA'
+              }">
+          {{ r.estado }}
+        </span>
+      </td>
+    </ng-container>
+
+    <!-- ACCIONES -->
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let r">
+
+        <!-- 🔵 MODIFICAR -->
+        <button
+          mat-stroked-button
+          color="primary"
+          (click)="editar(r.id)"
+          [disabled]="r.estado !== 'ACTIVA'"
+          style="margin-right: 8px">
+          Modificar
+        </button>
+
+        <!-- 🔴 CANCELAR -->
+        <button
+          mat-button
+          color="warn"
+          (click)="cancelar(r.id)"
+          [disabled]="r.estado !== 'ACTIVA'">
+          Cancelar
+        </button>
+
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+  </table>
+
+</div>

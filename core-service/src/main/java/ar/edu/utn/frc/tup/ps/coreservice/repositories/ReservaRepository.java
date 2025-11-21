@@ -34,5 +34,33 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             String patente,
             LocalDateTime now
     );
+    @Query("""
+        SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END
+        FROM Reserva r
+        WHERE r.id <> :id
+        AND r.espacio.id = :espacioId
+        AND (r.fechaInicio <= :fin AND r.fechaFin >= :inicio)
+        """)
+    boolean existeReservaSuperpuestaModificar(Long id,
+                                              LocalDateTime inicio,
+                                              LocalDateTime fin,
+                                              Long espacioId);
+    @Query("""
+    SELECT r FROM Reserva r
+    WHERE r.espacio.id = :espacioId
+      AND r.id <> :reservaId
+      AND (
+            (r.fechaInicio <= :fin AND r.fechaFin >= :inicio)
+          )
+      AND r.estado = 'ACTIVA'
+""")
+    List<Reserva> findSolapadasExcluyendo(
+            Long reservaId,
+            Long espacioId,
+            LocalDateTime inicio,
+            LocalDateTime fin
+    );
+
+
 
 }
