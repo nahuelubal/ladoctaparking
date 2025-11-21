@@ -1,67 +1,63 @@
 :host {
   display: block;
   padding: 1.5rem;
-  height: 100%;
 }
 
-mat-card {
-  background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  padding: 1.5rem 2rem;
-  max-width: 600px;
+/* Card principal */
+.reserva-wrapper {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  max-width: 1200px;
   margin: 0 auto;
-  max-height: 80vh;        /* 👈 limita alto visible */
-  overflow-y: auto;        /* 👈 habilita scroll interno */
-  scrollbar-width: thin;
-  scrollbar-color: #90caf9 #f1f1f1;
 }
 
-/* Scroll personalizado para Chrome */
-mat-card::-webkit-scrollbar {
-  width: 8px;
-}
-mat-card::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 8px;
-}
-mat-card::-webkit-scrollbar-thumb {
-  background: #90caf9;
-  border-radius: 8px;
-}
-
-h2 {
-  margin-top: 0;
-  margin-bottom: 1rem;
-  font-size: 1.4rem;
-  font-weight: 600;
-  color: #1976d2;
+/* Título */
+.titulo {
   text-align: center;
+  margin-bottom: 2rem;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: #1a56db;
 }
 
-.grid {
+/* GRID GENERAL (dos columnas) */
+.reserva-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 2rem;
 }
 
-mat-form-field {
-  width: 100%;
-}
-
-button {
-  grid-column: 1 / -1;
-  justify-self: end;
-  margin-top: 0.5rem;
-  font-weight: 500;
-  text-transform: uppercase;
-}
-
-app-calendario-disponibilidad {
+/* Sección izquierda (calendario) */
+.col-izq app-calendario-disponibilidad {
   display: block;
-  margin-bottom: 1.5rem;
-  background-color: #f9fafc;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
+  background: #f9fafc;
   padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+/* Sección derecha (formulario) */
+.form-reserva {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+/* Precio */
+.precio {
+  background: #eef6ff;
+  border: 1px solid #bcdcff;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+  .reserva-grid {
+    grid-template-columns: 1fr;
+  }
 }

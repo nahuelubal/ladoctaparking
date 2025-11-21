@@ -23,6 +23,7 @@ import { UserService } from '../../../core/services/user.service';
     MatIconModule,
     HttpClientModule
   ],
+  standalone: true,
   styleUrls: ['./configuracion-component.css']
 })
 export class ConfiguracionComponent implements OnInit {

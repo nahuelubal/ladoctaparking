@@ -1,79 +1,77 @@
-<mat-card>
-  <h2>Nueva reserva</h2>
-  <app-calendario-disponibilidad
-    (rangoSeleccionado)="onRangoSeleccionado($event)">
-  </app-calendario-disponibilidad>
+<mat-card class="reserva-wrapper">
 
-  <form [formGroup]="form" class="grid">
+  <h2 class="titulo">Nueva reserva</h2>
 
-    <!-- Tipo de vehículo -->
-    <mat-form-field appearance="outline">
-      <mat-label>Tipo de vehículo</mat-label>
-      <mat-select formControlName="tipoVehiculoId">
-        <mat-option *ngFor="let tipo of tiposVehiculo()" [value]="tipo.id">
-          {{ tipo.nombre }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+  <div class="reserva-grid">
 
-    <!-- Patente -->
-    <mat-form-field appearance="outline">
-      <mat-label>Patente</mat-label>
-      <input
-        matInput
-        formControlName="patente"
-        maxlength="7"
-        style="text-transform: uppercase"
-        (input)="form.get('patente')?.setValue($event.target.value.toUpperCase(), { emitEvent: true })"
-        placeholder="Ej: ABC123"
-      />
-    </mat-form-field>
-
-    <!-- Espacio -->
-    <mat-form-field appearance="outline">
-      <mat-label>Espacio</mat-label>
-      <mat-select formControlName="espacioId">
-        <mat-option *ngFor="let e of espacios()" [value]="e.id">
-          {{ e.codigo }} — {{ e.estado }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <!-- Inicio -->
-    <mat-form-field appearance="outline">
-      <mat-label>Inicio (yyyy-MM-dd HH:mm)</mat-label>
-      <input 
-      matInput 
-      type="datetime-local" 
-      formControlName="fechaInicio"
-      [min]="fechaMinima"
-      >
-    </mat-form-field>
-
-    <!-- Fin -->
-    <mat-form-field appearance="outline">
-      <mat-label>Fin (yyyy-MM-dd HH:mm)</mat-label>
-      <input 
-      matInput 
-      type="datetime-local" 
-      formControlName="fechaFin"
-      [min]="fechaMinima"
-      >
-    </mat-form-field>
-
-    <!-- 💰 Muestra automática -->
-    <div class="precio" *ngIf="horasEstimadas() > 0">
-      ⏱️ <strong>{{ horasEstimadas() }}</strong> hora(s)
-      &nbsp;•&nbsp;
-      💰 Estimado: <strong>${{ precioEstimado() | number:'1.2-2' }}</strong>
+    <!-- COLUMNA IZQUIERDA -->
+    <div class="col-izq">
+      <app-calendario-disponibilidad
+        (rangoSeleccionado)="onRangoSeleccionado($event)">
+      </app-calendario-disponibilidad>
     </div>
 
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="crear()"
-      [disabled]="cargando()">
-      Reservar
-    </button>
-  </form>
+    <!-- COLUMNA DERECHA -->
+    <div class="col-der">
+      <form [formGroup]="form" class="form-reserva">
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de vehículo</mat-label>
+          <mat-select formControlName="tipoVehiculoId">
+            <mat-option *ngFor="let tipo of tiposVehiculo()" [value]="tipo.id">
+              {{ tipo.nombre }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Patente</mat-label>
+          <input
+            matInput
+            maxlength="7"
+            formControlName="patente"
+            style="text-transform: uppercase"
+            (input)="form.get('patente')?.setValue($event.target.value.toUpperCase(), { emitEvent: true })"
+            placeholder="Ej: ABC123"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Espacio</mat-label>
+          <mat-select formControlName="espacioId">
+            <mat-option *ngFor="let e of espacios()" [value]="e.id">
+              {{ e.codigo }} — {{ e.estado }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Inicio (yyyy-MM-dd HH:mm)</mat-label>
+          <input matInput type="datetime-local" formControlName="fechaInicio" [min]="fechaMinima">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fin (yyyy-MM-dd HH:mm)</mat-label>
+          <input matInput type="datetime-local" formControlName="fechaFin" [min]="fechaMinima">
+        </mat-form-field>
+
+        <div class="precio" *ngIf="horasEstimadas() > 0">
+          ⏱️ <strong>{{ horasEstimadas() }}</strong> hora(s)
+          &nbsp;•&nbsp;
+          💰 Estimado: <strong>${{ precioEstimado() | number:'1.2-2' }}</strong>
+        </div>
+
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="crear()"
+          [disabled]="cargando()">
+          Reservar
+        </button>
+
+      </form>
+    </div>
+
+  </div>
+
 </mat-card>
