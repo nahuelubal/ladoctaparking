@@ -25,6 +25,7 @@ import { TarifasComponent } from './features/admin/tarifas/tarifas';
 import { TerminosComponent } from './features/terminos/terminos.component';
 import { EmpleadosComponent } from './features/admin/empleados/empleados';
 import { ClientesComponent } from './features/admin/clientes/clientes';
+import { HistorialPagosComponent } from './features/cliente/historial-pagos/historial-pagos';
 
 // 👇 Rutas
 export const routes: Routes = [
@@ -49,6 +50,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardClienteComponent },
       { path: 'reservas', component: ReservasComponent },
       { path: 'abonos', component: AbonosComponent },
+      { path: 'pagos', component: HistorialPagosComponent },
       { path: 'configuracion', component: ConfiguracionComponent },
       { path: '**', redirectTo: 'dashboard' },
     ],

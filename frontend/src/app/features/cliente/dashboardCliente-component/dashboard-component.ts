@@ -29,6 +29,12 @@ export class DashboardClienteComponent {
       route: '/cliente/abonos'
     },
     {
+      icon: 'receipt_long',
+      title: 'Historial de Pagos',
+      description: 'Consultar tu historial de pagos',
+      route: '/cliente/pagos'
+    },
+    {
       icon: 'settings',
       title: 'Configuración',
       description: 'Actualizar tus datos personales o cambiar contraseña.',

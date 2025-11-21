@@ -1,0 +1,110 @@
+<div class="ticket-container">
+
+  <!-- CABECERA -->
+  <div class="filter-card">
+
+    <div>
+      <h2>Historial de Pagos</h2>
+      <p class="subtitle">Consulta tus pagos de tickets y abonos</p>
+    </div>
+
+    <div class="actions-header">
+
+      <!-- FILTRO ESTADO -->
+      <div class="filtro-box">
+        <mat-icon>filter_list</mat-icon>
+        <mat-select [(ngModel)]="filtroEstado" (selectionChange)="cargarPagos()">
+          <mat-option value="TODOS">Todos</mat-option>
+          <mat-option value="COMPLETADO">Completados</mat-option>
+          <mat-option value="PENDIENTE">Pendientes</mat-option>
+          <mat-option value="FALLIDO">Fallidos</mat-option>
+        </mat-select>
+      </div>
+
+      <!-- FILTRO TIPO -->
+      <div class="filtro-box">
+        <mat-icon>payments</mat-icon>
+        <mat-select [(ngModel)]="filtroTipo" (selectionChange)="cargarPagos()">
+          <mat-option value="TODOS">Todos los tipos</mat-option>
+          <mat-option value="TICKET">Tickets</mat-option>
+          <mat-option value="ABONO">Abonos</mat-option>
+        </mat-select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LISTA DE PAGOS -->
+  @if (pagosFiltrados().length > 0) {
+    <div class="tickets-list">
+      @for (pago of pagosFiltrados(); track pago.id) {
+
+        <div class="ticket-card">
+
+          <!-- HEADER -->
+          <div class="ticket-header">
+            <h3 class="titulo-pago">
+            @if (pago.ticketId) {
+                Pago de Ticket #{{ pago.patente }}
+            } @else {
+                Pago de Abono #{{ pago.patente }}
+            }
+            </h3>
+
+            <span class="estado" [ngClass]="pago.estado">
+              {{ pago.estado }}
+            </span>
+          </div>
+
+          <!-- CUERPO -->
+          <div class="ticket-content">
+
+            <!-- IZQUIERDA -->
+            <div class="ticket-info">
+
+              <div class="row-item">
+                <mat-icon>calendar_month</mat-icon>
+                {{ pago.fechaPago | date:'dd/MM/yyyy HH:mm' }}
+              </div>
+
+              <div class="row-item">
+                <mat-icon>credit_card</mat-icon>
+                {{ pago.metodoPago }}
+              </div>
+
+              @if (pago.ticketId) {
+                <div class="tipo-tag ticket">
+                  <mat-icon>local_parking</mat-icon>
+                  Ticket – {{ pago.patente ?? "-" }}
+                </div>
+              }
+
+              @if (pago.abonoId) {
+                <div class="tipo-tag abono">
+                    <mat-icon>event</mat-icon>
+                    Abono ({{ pago.abonoMes }}) – {{ pago.patente }}
+                </div>
+                }
+
+            </div>
+
+            <!-- DERECHA -->
+            <div class="ticket-side">
+              <p class="monto-label">Monto</p>
+              <p class="monto-valor">${{ pago.monto | number }}</p>
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+    </div>
+
+  } @else {
+    <div class="results-card">
+      <p>No se encontraron pagos con este filtro</p>
+    </div>
+  }
+
+</div>

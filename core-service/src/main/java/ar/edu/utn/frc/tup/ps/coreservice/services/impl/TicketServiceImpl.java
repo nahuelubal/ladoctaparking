@@ -59,11 +59,12 @@ public class TicketServiceImpl implements TicketService {
 
         Espacio espacioAUsar;
         boolean esReserva = reservaOpt.isPresent();
+        Long userId = null;
 
         if (esReserva) {
             Reserva reserva = reservaOpt.get();
             espacioAUsar = reserva.getEspacio();
-
+            userId = reserva.getUsuarioId();
             if (espacioAUsar.getEstado() == Espacio.EstadoEspacio.OCUPADO) {
                 throw new RuntimeException("El espacio reservado ya está ocupado.");
             }
@@ -90,7 +91,7 @@ public class TicketServiceImpl implements TicketService {
         ticket.setTarifaUsada(tarifaActiva);
 
         ticket.setEsReserva(esReserva);
-        ticket.setUsuarioId(dto.getUsuarioId());
+        ticket.setUsuarioId(userId);
 
         espacioAUsar.setEstado(Espacio.EstadoEspacio.OCUPADO);
         espacioRepository.save(espacioAUsar);

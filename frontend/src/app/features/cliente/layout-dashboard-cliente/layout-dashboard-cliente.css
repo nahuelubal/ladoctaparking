@@ -1,18 +1,19 @@
 /* ============================
    CONTENEDOR PRINCIPAL
-   ============================ */
+============================ */
 .dashboard-container {
   display: flex;
-  min-height: 100vh;   /* permite que la página crezca sin cortar */
-  height: auto;
-  overflow: visible;   /* habilita scroll natural */
+  height: 100vh;              /* 🔥 altura fija correcta */
   background: #f8fafc;
   font-family: Arial, sans-serif;
+
+  overflow-x: hidden;
+  overflow-y: hidden;         /* 🔥 evita scroll doble */
 }
 
 /* ============================
    SIDEBAR
-   ============================ */
+============================ */
 .sidebar {
   width: 250px;
   background: #fff;
@@ -24,6 +25,9 @@
   transition: width 0.3s ease;
   position: relative;
   z-index: 10;
+
+  height: 100vh;               /* 🔥 sidebar fija */
+  overflow: hidden;
 }
 
 .sidebar.collapsed {
@@ -63,6 +67,8 @@
   display: flex;
   flex-direction: column;
   padding: 1rem 0.5rem;
+
+  overflow-y: auto;            /* 🔥 si hay muchos items, scroll sólo aquí */
 }
 
 .nav-item {
@@ -92,6 +98,9 @@
   border-top: 1px solid #e5e7eb;
   padding: 0.8rem 0.8rem 1rem;
   background: #fff;
+
+  /* 🔥 levanta el cierre de sesión para que no quede pegado */
+  margin-bottom: 0rem;
 }
 
 .empleado-info {
@@ -144,7 +153,7 @@
 
 /* ============================
    HEADER
-   ============================ */
+============================ */
 .header {
   background: #fff;
   color: #0a2342;
@@ -179,26 +188,31 @@
 
 /* ============================
    MAIN CONTENT
-   ============================ */
+============================ */
 .main-content {
   flex: 1;
+
+  height: 100vh;               /* 🔥 fijo para scroll */
+  overflow-y: auto !important; /* 🔥 todo scroll ocurre acá */
+
   background: #f8fafc;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
 }
 
-/* Sidebar responsive */
 .sidebar.collapsed + .main-content {
   margin-left: 0 !important;
 }
 
+/* ============================
+   INNER CONTENT
+============================ */
 .content {
   padding: 1.5rem;
-  width: 100%;
-  min-height: calc(100vh - 64px);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;               /* 🔥 evita expansión infinita */
 }
-
 /* ============================
    FOOTER TÉRMINOS
    ============================ */
@@ -223,10 +237,9 @@
   color: #fbbf24;
   text-decoration: underline;
 }
-
 /* ============================
-   RESPONSIVE - MOBILE
-   ============================ */
+   RESPONSIVE
+============================ */
 @media (max-width: 768px) {
   .sidebar {
     position: absolute;
