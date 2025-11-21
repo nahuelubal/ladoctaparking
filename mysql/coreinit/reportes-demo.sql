@@ -192,54 +192,45 @@ INSERT INTO pagos (ticket_id, metodo_pago_id, monto, fecha_pago, estado)
 SELECT id, 2, monto_total, hora_salida, 'COMPLETADO'
 FROM tickets
 WHERE codigo_unico LIKE 'PEAK-%';
--- ===========================================================
--- 🔵 NOTIFICACIONES DEMO (ENVIADAS, PENDIENTES Y FALLIDAS)
--- ===========================================================
-
 INSERT INTO notificaciones
 (canal, destinatario, asunto, cuerpo, tipo, estado, usuario_id, creado_en, enviado_en, error)
 VALUES
-    -- 🔹 Notificaciones enviadas correctamente
-    ('EMAIL', 'cliente1@test.com', 'Bienvenido/a a LaDoctaParking',
-     '<p>Tu cuenta fue creada con éxito. ¡Gracias por registrarte!</p>',
+    -- Enviada correctamente
+    ('EMAIL', 'cliente1@test.com', 'Bienvenida',
+     '<p>Hola, gracias por registrarte en La Docta Parking.</p>',
      'GENERICA', 'ENVIADA', 101,
      NOW() - INTERVAL 3 DAY,
      NOW() - INTERVAL 3 DAY,
      NULL),
 
-    ('EMAIL', 'cliente2@test.com', 'Pago recibido',
-     '<p>Tu pago fue procesado correctamente. ¡Gracias por utilizar el servicio!</p>',
-     'PAGO_OK', 'ENVIADA', 102,
-     NOW() - INTERVAL 2 DAY,
-     NOW() - INTERVAL 2 DAY,
-     NULL),
-
-    -- 🔹 Notificaciones pendientes (para mostrar alertas)
-    ('EMAIL', 'cliente3@test.com', 'Tu abono está por vencer',
+    -- Pendiente de envío
+    ('EMAIL', 'usuario2@test.com', 'Tu abono está por vencer',
      '<p>Recordá que tu abono mensual vence en 5 días.</p>',
-     'ABONO_VENCE', 'PENDIENTE', 103,
+     'ABONO_VENCE', 'PENDIENTE', 102,
      NOW() - INTERVAL 1 DAY,
      NULL,
      NULL),
 
-    ('EMAIL', 'cliente4@test.com', 'Reserva confirmada',
-     '<p>Tu reserva fue creada con éxito. Te esperamos en el horario indicado.</p>',
-     'RESERVA', 'PENDIENTE', 104,
-     NOW() - INTERVAL 12 HOUR,
-     NULL,
-     NULL),
-
-    -- 🔹 Notificaciones fallidas (para reportes de errores)
-    ('EMAIL', 'cliente5@test.com', 'Error en tu pago',
-     '<p>No pudimos procesar tu pago. Intentá nuevamente o contactanos.</p>',
-     'ERROR_PAGO', 'FALLIDA', 105,
-     NOW() - INTERVAL 3 DAY,
-     NULL,
-     'SMTP timeout error'),
-
-    ('EMAIL', 'cliente6@test.com', 'Error al enviar notificación',
-     '<p>Se produjo un error inesperado. Estamos verificando la situación.</p>',
-     'GENERICA', 'FALLIDA', 106,
+    -- Fallida
+    ('EMAIL', 'cliente3@test.com', 'Error al procesar tu pago',
+     '<p>No pudimos debitar el pago del abono. Intentá nuevamente.</p>',
+     'GENERICA', 'FALLIDA', 103,
      NOW() - INTERVAL 2 DAY,
      NULL,
-     'Connection refused');
+     'SMTP connection timeout'),
+
+    -- Nueva: Recordatorio de reserva
+    ('EMAIL', 'cliente4@test.com', 'Recordatorio de reserva',
+     '<p>Tu reserva comienza en 2 horas.</p>',
+     'RESERVA', 'ENVIADA', 104,
+     NOW() - INTERVAL 12 HOUR,
+     NOW() - INTERVAL 12 HOUR,
+     NULL),
+
+    -- Nueva: Abono vencido (para dashboard)
+    ('EMAIL', 'cliente5@test.com', 'Tu abono ha vencido',
+     '<p>Tu abono mensual venció ayer. Renovalo para evitar inconvenientes.</p>',
+     'ABONO_VENCIDO', 'PENDIENTE', 105,
+     NOW() - INTERVAL 1 DAY,
+     NULL,
+     NULL);
