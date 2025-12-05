@@ -25,7 +25,8 @@ export class AuthService {
   resetPassword(token: string, newPassword: string): Observable<any> {
     return this.http.post(`${this.baseUrl}/reset-password`, {
       token,
-      password: newPassword
+      newPassword    // <-- AHORA SÍ MATCHEA EL BACK
     });
   }
+
 }

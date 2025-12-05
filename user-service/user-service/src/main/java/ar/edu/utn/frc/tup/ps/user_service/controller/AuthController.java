@@ -23,11 +23,13 @@ public class AuthController {
         this.authService = authService;
         this.userService = userService;
     }
+
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);
     }
+
     // 🔹 Paso 1: el usuario pide reset por email
     @PostMapping("/forgot-password")
     public ResponseEntity<Void> forgotPassword(@RequestBody ForgotPasswordRequest request) {
@@ -38,7 +40,8 @@ public class AuthController {
     // 🔹 Paso 2: el usuario envía token + nueva contraseña
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
-        userService.resetearPassword(request.getToken(), request.getNewPassword());
+        userService.resetearPassword(request);
         return ResponseEntity.ok().build();
     }
 }
+

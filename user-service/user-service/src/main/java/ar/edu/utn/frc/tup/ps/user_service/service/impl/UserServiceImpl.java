@@ -1,9 +1,6 @@
 package ar.edu.utn.frc.tup.ps.user_service.service.impl;
 
-import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UpdatePasswordRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UpdateUserRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
+import ar.edu.utn.frc.tup.ps.user_service.dto.*;
 import ar.edu.utn.frc.tup.ps.user_service.entities.PasswordResetToken;
 import ar.edu.utn.frc.tup.ps.user_service.entities.Role;
 import ar.edu.utn.frc.tup.ps.user_service.entities.User;
@@ -170,10 +167,10 @@ public class UserServiceImpl implements UserService {
         );
     }
 
-    @Override
-    public void resetearPassword(String token, String newPassword) {
+    public void resetearPassword(ResetPasswordRequest request) {
+
         PasswordResetToken resetToken = passwordResetTokenRepository
-                .findByToken(token)
+                .findByToken(request.getToken())
                 .orElseThrow(() -> new RuntimeException("Token inválido"));
 
         if (resetToken.isUsed()) {
@@ -185,12 +182,13 @@ public class UserServiceImpl implements UserService {
         }
 
         User user = resetToken.getUser();
-        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
 
         resetToken.setUsed(true);
         passwordResetTokenRepository.save(resetToken);
     }
+
 
 
 }

@@ -22,7 +22,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 
-
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -35,7 +34,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
 
                 .authorizeHttpRequests(auth -> auth
 
@@ -54,6 +53,9 @@ public class SecurityConfig {
                         // ⭐ H2 Console público
                         .requestMatchers("/h2-console/**").permitAll()
 
+                        // ⭐ ERROR DEBE SER PÚBLICO (para no tapar excepciones)
+                        .requestMatchers("/error").permitAll()
+
                         // ⭐⭐⭐ ENDPOINTS DE AUTENTICACIÓN PÚBLICOS
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/forgot-password").permitAll()
@@ -64,7 +66,7 @@ public class SecurityConfig {
                         // Registrar cliente → PÚBLICO
                         .requestMatchers(HttpMethod.POST, "/api/users/clientes").permitAll()
 
-                        // Obtener clientes → según preferencia (público aquí)
+                        // Obtener clientes → PÚBLICO (si querés cambiarlo, se ajusta)
                         .requestMatchers(HttpMethod.GET, "/api/users/clientes").permitAll()
 
                         // Cliente autenticado modifica sus datos
@@ -74,28 +76,19 @@ public class SecurityConfig {
                         // ⭐ EMPLEADOS → solo ADMIN
                         .requestMatchers("/api/users/empleados/**").hasRole("ADMIN")
 
-                        // ⭐ Health check
+                        // ⭐ Health
                         .requestMatchers("/api/health").permitAll()
 
-                        // ⭐ Todo lo demás requiere autenticación con JWT
+                        // ⭐ Todo lo demás requiere autenticación
                         .anyRequest().authenticated()
                 )
 
-                // REST API = Stateless
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-
-                // Proveedor de autenticación
                 .authenticationProvider(authenticationProvider())
-
-                // Filtro JWT para rutas protegidas
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
-
-    // ─────────────────────────────────────────────
-    // AUTHENTICATION PROVIDERS
-    // ─────────────────────────────────────────────
 
     @Bean
     public AuthenticationManager authManager(UserDetailsService userDetailsService,

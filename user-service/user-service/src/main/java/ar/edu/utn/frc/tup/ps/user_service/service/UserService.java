@@ -1,9 +1,6 @@
 package ar.edu.utn.frc.tup.ps.user_service.service;
 
-import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UpdatePasswordRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UpdateUserRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
+import ar.edu.utn.frc.tup.ps.user_service.dto.*;
 import ar.edu.utn.frc.tup.ps.user_service.entities.User;
 import org.springframework.stereotype.Service;
 
@@ -25,5 +22,5 @@ public interface UserService {
     void bajaLogica(Long id);
     Optional<User> findById(Long id);
     void solicitarResetPassword(String email);
-    void resetearPassword(String token, String newPassword);
+    public void resetearPassword(ResetPasswordRequest request);
 }

@@ -1,9 +1,6 @@
 package ar.edu.utn.frc.tup.ps.user_service.service.impl;
 
-import ar.edu.utn.frc.tup.ps.user_service.dto.ClienteRegisterRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UpdatePasswordRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UpdateUserRequest;
-import ar.edu.utn.frc.tup.ps.user_service.dto.UserDto;
+import ar.edu.utn.frc.tup.ps.user_service.dto.*;
 import ar.edu.utn.frc.tup.ps.user_service.entities.PasswordResetToken;
 import ar.edu.utn.frc.tup.ps.user_service.entities.Role;
 import ar.edu.utn.frc.tup.ps.user_service.entities.User;
@@ -37,11 +34,16 @@ import static org.mockito.Mockito.*;
 
 class UserServiceImplTest {
 
-    @Mock private UserRepository userRepository;
-    @Mock private RoleRepository roleRepository;
-    @Mock private PasswordEncoder passwordEncoder;
-    @Mock private PasswordResetTokenRepository passwordResetTokenRepository;
-    @Mock private EmailService emailService;
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private RoleRepository roleRepository;
+    @Mock
+    private PasswordEncoder passwordEncoder;
+    @Mock
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+    @Mock
+    private EmailService emailService;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -304,11 +306,17 @@ class UserServiceImplTest {
     }
 
     // ====================================================================
-    // RESETEAR PASSWORD
-    // ====================================================================
+// RESETEAR PASSWORD
+// ====================================================================
     @Test
     void resetearPassword_ok() {
+
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setToken("abc");
+        request.setNewPassword("new");
+
         User user = User.builder().id(1).build();
+
         PasswordResetToken token = PasswordResetToken.builder()
                 .token("abc")
                 .user(user)
@@ -318,9 +326,10 @@ class UserServiceImplTest {
 
         when(passwordResetTokenRepository.findByToken("abc"))
                 .thenReturn(Optional.of(token));
+
         when(passwordEncoder.encode("new")).thenReturn("enc");
 
-        userService.resetearPassword("abc", "new");
+        userService.resetearPassword(request);
 
         assertEquals("enc", user.getPassword());
         assertTrue(token.isUsed());
@@ -329,6 +338,11 @@ class UserServiceImplTest {
 
     @Test
     void resetearPassword_tokenExpirado() {
+
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setToken("abc");
+        request.setNewPassword("pass");
+
         PasswordResetToken token = PasswordResetToken.builder()
                 .token("abc")
                 .expiration(LocalDateTime.now().minusMinutes(1))
@@ -339,13 +353,18 @@ class UserServiceImplTest {
                 .thenReturn(Optional.of(token));
 
         RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> userService.resetearPassword("abc", "pass"));
+                () -> userService.resetearPassword(request));
 
         assertEquals("El token ha expirado", ex.getMessage());
     }
 
     @Test
     void resetearPassword_yaUsado() {
+
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setToken("abc");
+        request.setNewPassword("pass");
+
         PasswordResetToken token = PasswordResetToken.builder()
                 .token("abc")
                 .expiration(LocalDateTime.now().plusHours(1))
@@ -356,18 +375,23 @@ class UserServiceImplTest {
                 .thenReturn(Optional.of(token));
 
         RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> userService.resetearPassword("abc", "pass"));
+                () -> userService.resetearPassword(request));
 
         assertEquals("El token ya fue utilizado", ex.getMessage());
     }
 
     @Test
     void resetearPassword_tokenInvalido() {
+
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setToken("xxx");
+        request.setNewPassword("pass");
+
         when(passwordResetTokenRepository.findByToken("xxx"))
                 .thenReturn(Optional.empty());
 
         RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> userService.resetearPassword("xxx", "pass"));
+                () -> userService.resetearPassword(request));
 
         assertEquals("Token inválido", ex.getMessage());
     }
