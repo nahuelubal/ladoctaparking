@@ -22,6 +22,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -32,45 +33,79 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         http
-                .csrf(AbstractHttpConfigurer::disable)
+                .csrf(csrf -> csrf.disable())
+
                 .authorizeHttpRequests(auth -> auth
-                        // permitir preflight
+
+                        // ⭐ Preflight Angular
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // Swagger UI - permitir acceso sin autenticación
-                        .requestMatchers("/swagger-ui/**",
+
+                        // ⭐ Swagger público
+                        .requestMatchers(
+                                "/swagger-ui/**",
                                 "/swagger-ui.html/**",
                                 "/v3/api-docs/**",
                                 "/v3/api-docs.yaml",
-                                "/v3/api-docs/swagger-config").permitAll()
-                        // H2 Console
+                                "/v3/api-docs/swagger-config"
+                        ).permitAll()
+
+                        // ⭐ H2 Console público
                         .requestMatchers("/h2-console/**").permitAll()
-                        // Endpoints de autenticación
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/users/clientes").permitAll()
+
+                        // ⭐⭐⭐ ENDPOINTS DE AUTENTICACIÓN PÚBLICOS
+                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/forgot-password").permitAll()
+                        .requestMatchers("/api/auth/reset-password").permitAll()
+
+                        // ─────────────────────────────────────────────
+                        // ⭐ CLIENTES
+                        // Registrar cliente → PÚBLICO
+                        .requestMatchers(HttpMethod.POST, "/api/users/clientes").permitAll()
+
+                        // Obtener clientes → según preferencia (público aquí)
+                        .requestMatchers(HttpMethod.GET, "/api/users/clientes").permitAll()
+
+                        // Cliente autenticado modifica sus datos
                         .requestMatchers("/api/users/cliente/**").hasRole("CLIENTE")
-                        .requestMatchers("/api/users/empleados").hasRole("ADMIN")
-                        // Actuator endpoints para health checks
+                        // ─────────────────────────────────────────────
+
+                        // ⭐ EMPLEADOS → solo ADMIN
+                        .requestMatchers("/api/users/empleados/**").hasRole("ADMIN")
+
+                        // ⭐ Health check
                         .requestMatchers("/api/health").permitAll()
-                        // Cualquier otra petición requiere autenticación
+
+                        // ⭐ Todo lo demás requiere autenticación con JWT
                         .anyRequest().authenticated()
                 )
 
+                // REST API = Stateless
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
+                // Proveedor de autenticación
+                .authenticationProvider(authenticationProvider())
+
+                // Filtro JWT para rutas protegidas
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
+    // ─────────────────────────────────────────────
+    // AUTHENTICATION PROVIDERS
+    // ─────────────────────────────────────────────
+
     @Bean
-    public AuthenticationManager authManager(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
+    public AuthenticationManager authManager(UserDetailsService userDetailsService,
+                                             PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setUserDetailsService(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder);
         return new ProviderManager(provider);
     }
+
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -78,7 +113,6 @@ public class SecurityConfig {
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }
-
 
     @Bean
     public PasswordEncoder passwordEncoder() {
