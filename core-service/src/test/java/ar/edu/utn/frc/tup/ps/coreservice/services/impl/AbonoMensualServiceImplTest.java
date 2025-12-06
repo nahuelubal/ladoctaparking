@@ -78,7 +78,7 @@ class AbonoMensualServiceImplTest {
         });
 
         CrearAbonoRequest req = new CrearAbonoRequest();
-        req.setUsuarioId(1L);
+
         req.setEspacioId(10L);
         req.setTipoVehiculoId(20L);
         req.setTarifaId(30L);
@@ -102,7 +102,7 @@ class AbonoMensualServiceImplTest {
     void crearAbono_falla_si_noExisteEspacio() {
         when(espacioRepo.findById(10L)).thenReturn(Optional.empty());
         CrearAbonoRequest req = new CrearAbonoRequest();
-        req.setEspacioId(10L); req.setTipoVehiculoId(20L); req.setTarifaId(30L); req.setUsuarioId(1L);
+        req.setEspacioId(10L); req.setTipoVehiculoId(20L); req.setTarifaId(30L);
 
         assertThrows(EntityNotFoundException.class, () -> service.crearAbono(req));
     }

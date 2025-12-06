@@ -18,52 +18,30 @@ import java.time.LocalDateTime;
 public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
-    private final NotificacionRepository notificacionRepository; // 👈 agregado
 
-    @Async
     @Override
-    public void sendEmail(String to, String subject, String bodyHtml) {
-        Notificacion log = Notificacion.builder()
-                .canal("EMAIL")
-                .destinatario(to)
-                .asunto(subject)
-                .cuerpo(bodyHtml)
-                .tipo("GENERICA")
-                .estado("PENDIENTE")
-                .creadoEn(LocalDateTime.now())
-                .build();
-
+    @Async
+    public void sendEmail(String to, String subject, String body) {
         try {
-            // Construcción del mensaje
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
-            helper.setFrom("notificaciones@ladoctaparking.com");
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(bodyHtml, true); // ✅ HTML
+            helper.setText(body, true);
+            helper.setFrom("notificaciones@ladoctaparking.com");
 
-            // Envío
-            mailSender.send(message);
+            // Enviar correo
+            mailSender.send(mimeMessage);
 
-            log.setEstado("ENVIADA");
-            log.setEnviadoEn(LocalDateTime.now());
-            System.out.printf("✅ Email HTML enviado (sandbox) a %s con asunto '%s'%n", to, subject);
+            System.out.println("✅ Email enviado correctamente a " + to);
 
-        } catch (MessagingException e) {
-            log.setEstado("FALLIDA");
-            log.setError(e.getMessage());
-            System.err.printf("❌ Error al enviar email a %s: %s%n", to, e.getMessage());
         } catch (Exception e) {
-            log.setEstado("FALLIDA");
-            log.setError(e.getMessage());
-            System.err.printf("❌ Error inesperado al enviar email a %s: %s%n", to, e.getMessage());
-        } finally {
-            try {
-                notificacionRepository.save(log); // 👈 siempre se registra
-            } catch (Exception ignore) {
-                System.err.println("⚠ No se pudo guardar la notificación (solo log)");
-            }
+            // NO reintentar, NO volver a enviar
+            System.err.println("❌ Error al enviar email a " + to + ": " + e.getMessage());
+
+            // IMPORTANTE: el EmailService NO maneja estados de notificaciones.
+            // Ese control debe hacerlo NotificacionService, si lo necesitás.
         }
     }
 }

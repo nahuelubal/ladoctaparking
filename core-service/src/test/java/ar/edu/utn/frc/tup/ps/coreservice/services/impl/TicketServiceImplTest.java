@@ -6,6 +6,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 
 import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +35,7 @@ class TicketServiceImplTest {
     private ReservaRepository reservaRepository;
 
     private TicketServiceImpl ticketService;
+    private NotificacionService notificacionService;
 
     @BeforeEach
     void setUp() {
@@ -43,9 +45,9 @@ class TicketServiceImplTest {
         vehiculoRepository = mock(VehiculoRepository.class);
         tipoVehiculoRepository = mock(TipoVehiculoRepository.class);
         userServiceClient = mock(UserServiceClient.class);
-        emailService = mock(EmailService.class);
         pagoRepository = mock(PagoRepository.class);
         reservaRepository = mock(ReservaRepository.class);
+        notificacionService = mock(NotificacionService.class);
 
         ticketService = new TicketServiceImpl(
                 ticketRepository,
@@ -54,11 +56,12 @@ class TicketServiceImplTest {
                 vehiculoRepository,
                 tipoVehiculoRepository,
                 userServiceClient,
-                emailService,
                 pagoRepository,
-                reservaRepository
+                reservaRepository,
+                notificacionService
         );
     }
+
 
     // -------------------------------------------------------------------------
     // REGISTRAR ENTRADA

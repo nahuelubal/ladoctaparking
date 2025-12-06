@@ -8,6 +8,7 @@ import ar.edu.utn.frc.tup.ps.user_service.repository.PasswordResetTokenRepositor
 import ar.edu.utn.frc.tup.ps.user_service.repository.RoleRepository;
 import ar.edu.utn.frc.tup.ps.user_service.repository.UserRepository;
 import ar.edu.utn.frc.tup.ps.user_service.service.EmailService;
+import ar.edu.utn.frc.tup.ps.user_service.service.NotificacionClient;
 import ar.edu.utn.frc.tup.ps.user_service.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,10 +26,15 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailService emailService;
+    private final NotificacionClient notificacionClient;
+
+
+
 
 
     @Override
     public UserDto crearCliente(ClienteRegisterRequest userDto) {
+
         if (userRepository.existsByEmail(userDto.getEmail())) {
             throw new RuntimeException("El email ya está registrado");
         }
@@ -39,17 +45,52 @@ public class UserServiceImpl implements UserService {
         User user = User.builder()
                 .nombre(userDto.getNombre())
                 .email(userDto.getEmail())
-                .password(passwordEncoder.encode(userDto.getPassword())) // temporal
+                .password(passwordEncoder.encode(userDto.getPassword()))
                 .rol(clienteRole)
                 .activo(true)
                 .build();
 
         User saved = userRepository.save(user);
+
+        // =====================================================
+        // ✉ 1) EMAIL DE BIENVENIDA
+        // =====================================================
+        String html = """
+        <h1 style="color:#1565c0;">Bienvenido/a a LaDoctaParking 🎉</h1>
+        <p>Hola %s,</p>
+        <p>Tu cuenta fue creada con éxito.</p>
+        <p>Ya podés comenzar a realizar reservas, abonos y gestionar tu estacionamiento.</p>
+        <br/>
+        <p style="font-size:0.9em;color:gray;">Este es un mensaje automático. No respondas a este correo.</p>
+    """.formatted(saved.getNombre());
+
+        emailService.sendEmail(
+                saved.getEmail(),
+                "🎉 Bienvenido/a a LaDoctaParking",
+                html
+        );
+
+        // =====================================================
+        // 🔔 2) REGISTRAR NOTIFICACIÓN EN core-service
+        // =====================================================
+        NotificacionCreateDTO noti = NotificacionCreateDTO.builder()
+                .destinatario(saved.getEmail())
+                .asunto("🎉 Nuevo registro")
+                .cuerpo("El usuario " + saved.getNombre() + " se registró correctamente.")
+                .tipo("USUARIO_REGISTRO")
+                .usuarioId(saved.getId())
+                .enviarAhora(true)
+                .build();
+
+        notificacionClient.crear(noti);
+
         return toDto(saved);
     }
 
+
     @Override
     public UserDto crearEmpleado(ClienteRegisterRequest userDto) {
+
         if (userRepository.existsByEmail(userDto.getEmail())) {
             throw new RuntimeException("El email ya está registrado");
         }
@@ -66,8 +107,32 @@ public class UserServiceImpl implements UserService {
                 .build();
 
         User saved = userRepository.save(user);
+
+        // ✉ EMAIL
+        String html = """
+        <h1 style="color:#1565c0;">Bienvenido al equipo de LaDoctaParking 💼</h1>
+        <p>Hola %s,</p>
+        <p>Tu cuenta de OPERADOR fue creada exitosamente.</p>
+        <p>Ya podés gestionar tickets, reservas y abonos.</p>
+    """.formatted(saved.getNombre());
+
+        emailService.sendEmail(saved.getEmail(), "Bienvenido al equipo", html);
+
+        // 🔔 NOTIFICACIÓN
+        NotificacionCreateDTO noti = NotificacionCreateDTO.builder()
+                .destinatario(saved.getEmail())
+                .asunto("👤 Nuevo empleado registrado")
+                .cuerpo("El empleado " + saved.getNombre() + " fue registrado correctamente.")
+                .tipo("USUARIO_REGISTRO_EMPLEADO")
+                .usuarioId(saved.getId())
+                .enviarAhora(true)
+                .build();
+
+        notificacionClient.crear(noti);
+
         return toDto(saved);
     }
+
 
     private UserDto toDto(User user) {
         return UserDto.builder()

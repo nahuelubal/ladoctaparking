@@ -77,7 +77,7 @@ class AbonoMensualControllerTest {
     @Test
     void crear_ok() throws Exception {
         var req = new CrearAbonoRequest();
-        req.setUsuarioId(1L);
+
         req.setEspacioId(10L);
         req.setTipoVehiculoId(20L);
         req.setTarifaId(30L);
