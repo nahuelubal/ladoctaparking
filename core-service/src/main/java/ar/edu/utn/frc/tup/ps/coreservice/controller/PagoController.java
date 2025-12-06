@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.ps.coreservice.controller;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoHistorialDto;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.MetodoPago;
 import ar.edu.utn.frc.tup.ps.coreservice.services.PagoService;
 import com.mercadopago.exceptions.MPApiException;
@@ -85,5 +86,9 @@ public class PagoController {
         pagoService.procesarWebhook(data, type, idTopic);
 
         return ResponseEntity.ok("ok");
+    }
+    @GetMapping("/usuario/{usuarioId}")
+    public ResponseEntity<List<PagoHistorialDto>> getPagosByUsuario(@PathVariable Long usuarioId) {
+        return ResponseEntity.ok(pagoService.getPagosByUsuario(usuarioId));
     }
 }

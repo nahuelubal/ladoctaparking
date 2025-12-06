@@ -88,7 +88,19 @@ CREATE TABLE IF NOT EXISTS pagos (
     FOREIGN KEY (abono_id) REFERENCES abonos_mensuales(id),
     FOREIGN KEY (metodo_pago_id) REFERENCES metodos_pago(id)
     );
-
+CREATE TABLE IF NOT EXISTS notificaciones (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    canal VARCHAR(20) NOT NULL,
+    destinatario VARCHAR(255) NOT NULL,
+    asunto VARCHAR(255) NOT NULL,
+    cuerpo TEXT NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    estado ENUM('ENVIADA', 'PENDIENTE', 'FALLIDA') NOT NULL DEFAULT 'PENDIENTE',
+    usuario_id BIGINT NOT NULL,
+    creado_en DATETIME NOT NULL,
+    enviado_en DATETIME NULL,
+    error VARCHAR(500) NULL
+    );
 -- ===========================================
 --  SEED BASE (MÍNIMO NECESARIO)
 -- ===========================================

@@ -47,4 +47,7 @@ export class PagoService {
   confirmarPago(abonoId: number): Observable<any> {
     return this.http.put(`${this.baseUrl}/confirmar/${abonoId}`, {}, { withCredentials: true });
   }
+  getPagosByUsuario(id: number) {
+    return this.http.get<any[]>(`${this.baseUrl}/usuario/${id}`);
+  }
 }

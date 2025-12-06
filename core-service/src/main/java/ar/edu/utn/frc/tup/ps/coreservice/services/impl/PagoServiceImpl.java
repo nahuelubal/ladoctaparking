@@ -2,8 +2,10 @@ package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 import ar.edu.utn.frc.tup.ps.coreservice.config.QrGenerator;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoCreacionDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoDTO;
+
 import ar.edu.utn.frc.tup.ps.coreservice.dto.NotificacionCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.UserInfoDTO;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.PagoHistorialDto;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.*;
@@ -25,7 +27,13 @@ import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.*;
+
+
+import java.time.format.TextStyle;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -369,6 +377,17 @@ public class PagoServiceImpl implements PagoService {
         }
     }
 
+    @Override
+    public List<PagoHistorialDto> getPagosByUsuario(Long usuarioId) {
+        var pagos = pagoRepository.findByTicket_UsuarioIdOrAbono_UsuarioIdOrderByFechaPagoDesc(
+                usuarioId, usuarioId
+        );
+
+        return pagos.stream()
+                .map(this::toHistorialDTO)
+                .toList();
+    }
+
 
     // ============================================================
     // =============== CONSULTAS Y MAPEOS =========================
@@ -409,6 +428,34 @@ public class PagoServiceImpl implements PagoService {
         dto.setMonto(pago.getMonto());
         dto.setFechaPago(pago.getFechaPago());
         dto.setEstado(pago.getEstado().name());
+        return dto;
+    }
+    private PagoHistorialDto toHistorialDTO(Pago pago) {
+
+        PagoHistorialDto dto = new PagoHistorialDto();
+        dto.setId(pago.getId());
+        dto.setFechaPago(pago.getFechaPago());
+        dto.setMonto(pago.getMonto());
+        dto.setEstado(pago.getEstado().name());
+        dto.setMetodoPago(pago.getMetodoPago().getNombre());
+
+
+        if (pago.getTicket() != null) {
+            dto.setTicketId(pago.getTicket().getId());
+            dto.setTicketCodigo(pago.getTicket().getCodigoUnico());
+            dto.setPatente(pago.getTicket().getPatente());
+        }
+
+
+        if (pago.getAbono() != null) {
+            dto.setAbonoId(pago.getAbono().getId());
+
+            var inicio = pago.getAbono().getFechaInicio();
+            String mes = inicio.getMonth().getDisplayName(TextStyle.FULL, new Locale("es"));
+            dto.setAbonoMes(mes.substring(0, 1).toUpperCase() + mes.substring(1) + " " + inicio.getYear());
+            dto.setPatente(pago.getAbono().getPatente());
+        }
+
         return dto;
     }
 }
