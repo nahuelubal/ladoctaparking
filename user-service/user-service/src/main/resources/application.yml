@@ -1,11 +1,13 @@
 spring:
   application:
     name: user-service
+
   datasource:
     url: jdbc:mysql://mysql_users:3306/users_db
     username: user_service
     password: pass_user
     driver-class-name: com.mysql.cj.jdbc.Driver
+
   jpa:
     hibernate:
       ddl-auto: none
@@ -16,6 +18,18 @@ spring:
     init:
       mode: always
       continue-on-error: true
+
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 2525
+    username: 6d48a4f134fa41
+    password: 70aa9a3a0fa1f0
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.transport.protocol: smtp
+      mail.debug: true
 
 logging:
   level:
@@ -29,7 +43,6 @@ logging:
 server:
   port: 8081
 
-  # JWT configuration
 jwt:
   secret: 10df9c3909681d35c1ea87cf7bb928d4568d5944093c38b59d68ca9fd8f1f807
   expiration: 3600000

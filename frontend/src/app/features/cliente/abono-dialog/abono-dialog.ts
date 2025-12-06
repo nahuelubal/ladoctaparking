@@ -29,8 +29,8 @@ export class AbonoDialogComponent implements OnInit {
   tipoSeleccionado: any = null;
   patente: string = '';
   fechaInicio: string = '';
-  usuarioId = Number(localStorage.getItem('idUsuario')) 
   metodoPago = 'MERCADO_PAGO';
+
   hoy: string = new Date().toISOString().split('T')[0];
 
   constructor(
@@ -43,7 +43,6 @@ export class AbonoDialogComponent implements OnInit {
     this.cargarTarifas();
   }
 
-  /** 🔹 Cargar tarifas activas desde el backend */
   cargarTarifas(): void {
     this.tarifaService.getTarifas().subscribe({
       next: (data) => {
@@ -53,28 +52,27 @@ export class AbonoDialogComponent implements OnInit {
     });
   }
 
-  /** 🔹 Crear abono mensual */
   contratarAbono(): void {
     if (!this.tipoSeleccionado || !this.patente || !this.fechaInicio) {
       alert('Completa todos los campos.');
       return;
     }
-    const hoy = new Date().toISOString().split('T')[0];
 
+    const hoy = new Date().toISOString().split('T')[0];
     if (this.fechaInicio < hoy) {
-      alert('La fecha de inicio de abono no puede ser anterior a la fecha del dia de hoy.');
+      alert('La fecha de inicio no puede ser anterior al día de hoy.');
       return;
     }
 
+    // ⭐ NUEVO BODY SIN usuarioId – EL BACK YA LO TOMA DEL TOKEN
     const req = {
-      usuarioId: this.usuarioId,
       tipoVehiculoId: this.tipoSeleccionado.tipoVehiculo.id,
       tarifaId: this.tipoSeleccionado.id,
-      metodoPago: this.metodoPago,
-      patente: this.patente
+      patente: this.patente,
+      fechaInicio: this.fechaInicio
     };
 
-    console.log('📤 Enviando request:', req);
+    console.log('📤 Enviando request de abono:', req);
 
     this.abonoService.crear(req).subscribe({
       next: (res) => {
@@ -83,7 +81,7 @@ export class AbonoDialogComponent implements OnInit {
       },
       error: (err) => {
         console.error('❌ Error al crear abono', err);
-        alert('Error al crear abono');
+        alert(err.error?.message || 'Error al crear abono');
       }
     });
   }

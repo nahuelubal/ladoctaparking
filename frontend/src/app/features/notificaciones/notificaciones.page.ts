@@ -12,8 +12,9 @@ import { FormsModule } from '@angular/forms';
 import {
   NotificacionService,
   Notificacion,
-  NotificacionCreate,
+  NotificacionCreate
 } from '../../core/services/notificacion.service';
+import { UserService } from '../../core/services/user.service';
 
 @Component({
   selector: 'app-notificaciones',
@@ -28,29 +29,43 @@ import {
     MatButtonModule,
     MatSelectModule,
     MatIconModule,
-    MatTooltipModule,
+    MatTooltipModule
   ],
   templateUrl: './notificaciones.page.html',
-  styleUrls: ['./notificaciones.page.css'],
+  styleUrls: ['./notificaciones.page.css']
 })
 export class NotificacionesPage implements OnInit {
+
   cols = ['creadoEn', 'destinatario', 'asunto', 'tipo', 'estado'];
   items = signal<Notificacion[]>([]);
   loading = signal(false);
+
   filtros: any = { destinatario: '', tipo: '', estado: '' };
 
-  // ✅ Declaración segura del FormGroup
   form!: FormGroup;
+  usuarioId!: number; // ← Ahora viene del token real
 
-  constructor(private fb: FormBuilder, private api: NotificacionService) {}
+  constructor(
+    private fb: FormBuilder,
+    private api: NotificacionService,
+    private userService: UserService
+  ) {}
 
   ngOnInit(): void {
-    // ✅ Inicialización dentro de ngOnInit (evita TS2729)
+    // 🟦 OBTENER USUARIO REAL DEL TOKEN
+    const datos = this.userService.getUserDataFromToken();
+
+    if (!datos || !datos.idUsuario) {
+      console.error("❌ No se encontró idUsuario en el token");
+    } else {
+      this.usuarioId = datos.idUsuario;
+    }
+
     this.form = this.fb.group({
       destinatario: ['', [Validators.required, Validators.email]],
       asunto: ['', Validators.required],
       cuerpo: ['', Validators.required],
-      tipo: ['GENERICA'],
+      tipo: ['GENERICA']
     });
 
     this.cargar();
@@ -58,53 +73,49 @@ export class NotificacionesPage implements OnInit {
 
   cargar() {
     this.loading.set(true);
-    this.api
-      .listar({ ...this.filtros, page: 0, size: 50 }) // 👈 asegurate de page = 0
-      .subscribe({
-        next: (res) => {
-          console.log('📬 Respuesta notificaciones:', res);
-          if (Array.isArray(res.content)) {
-            this.items.set(res.content);
-          } else if (Array.isArray(res)) {
-            this.items.set(res);
-          } else {
-            console.warn('⚠ Formato inesperado:', res);
-            this.items.set([]);
-          }
-          this.loading.set(false);
-        },
-        error: (err) => {
-          console.error('❌ Error cargando notificaciones:', err);
-          this.loading.set(false);
-          this.items.set([]);
-        },
-      });
+    this.api.listar({ ...this.filtros, page: 0, size: 50 }).subscribe({
+      next: (res) => {
+        if (Array.isArray(res?.content)) this.items.set(res.content);
+        else if (Array.isArray(res)) this.items.set(res);
+        else this.items.set([]);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.items.set([]);
+        this.loading.set(false);
+      }
+    });
   }
-
-
 
   enviar() {
     if (this.form.invalid) return;
+
     const body: NotificacionCreate = {
       ...this.form.value,
       enviarAhora: true,
-    } as any;
+      usuarioId: this.usuarioId  // ← Correcto
+    };
+
     this.loading.set(true);
+
     this.api.crear(body).subscribe({
       next: () => {
         this.form.reset({ tipo: 'GENERICA' });
         this.cargar();
       },
-      complete: () => this.loading.set(false),
+      complete: () => this.loading.set(false)
     });
   }
 
   guardar() {
     if (this.form.invalid) return;
+
     const body: NotificacionCreate = {
       ...this.form.value,
       enviarAhora: false,
-    } as any;
+      usuarioId: this.usuarioId  // ← Correcto
+    };
+
     this.api.crear(body).subscribe(() => this.cargar());
   }
 

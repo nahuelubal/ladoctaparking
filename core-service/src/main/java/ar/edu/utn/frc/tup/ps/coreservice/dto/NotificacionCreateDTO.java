@@ -1,7 +1,13 @@
 package ar.edu.utn.frc.tup.ps.coreservice.dto;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class NotificacionCreateDTO {
     private String destinatario; // email
     private String asunto;

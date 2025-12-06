@@ -2,10 +2,15 @@ package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
 import ar.edu.utn.frc.tup.ps.coreservice.dto.AbonoMensualDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.CrearAbonoRequest;
+import ar.edu.utn.frc.tup.ps.coreservice.dto.NotificacionCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual.EstadoAbono;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.AbonoMensualService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.AuthService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionService;
+import ar.edu.utn.frc.tup.ps.coreservice.utils.EmailTemplateUtil;
 import com.beust.ah.A;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -27,55 +32,115 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
     private final TarifaRepository tarifaRepository;
     private final PagoRepository pagoRepository;
     private final MetodoPagoRepository metodoPagoRepository;
+    private final UserServiceClient userServiceClient;
+    private final NotificacionService notificacionService;
+    private final AuthService authService;
 
     @Override
     @Transactional
     public AbonoMensualDTO crearAbono(CrearAbonoRequest req) {
 
-        // Validaciones de fecha
+        Long usuarioId = authService.getAuthenticatedUserId();
+
+        var usuario = userServiceClient.obtenerUsuarioPorId(usuarioId);
+        if (usuario == null) {
+            throw new EntityNotFoundException("Usuario no encontrado en User-Service");
+        }
+
         LocalDate hoy = LocalDate.now();
-        LocalDate inicio = req.getFechaInicio() != null ? req.getFechaInicio() : hoy;
+        LocalDate inicio = (req.getFechaInicio() != null) ? req.getFechaInicio() : hoy;
         LocalDate fin = inicio.plusMonths(1);
 
         if (inicio.isBefore(hoy)) {
-            throw new IllegalArgumentException("La fecha de inicio del abono no puede ser anterior a la fecha actual");
+            throw new IllegalArgumentException("La fecha de inicio del abono no puede ser anterior a hoy");
         }
-
 
         req.setFechaInicio(inicio);
 
         TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(req.getTipoVehiculoId())
                 .orElseThrow(() -> new EntityNotFoundException("Tipo de vehículo no encontrado"));
+
         Tarifa tarifa = tarifaRepository.findById(req.getTarifaId())
                 .orElseThrow(() -> new EntityNotFoundException("Tarifa no encontrada"));
+
         boolean existeActivo = abonoRepository.existsByPatenteAndEstado(req.getPatente(), EstadoAbono.ACTIVO);
         if (existeActivo) {
             throw new IllegalStateException("Ya existe un abono activo para esta patente");
         }
+
         Espacio espacio = espacioRepository.findFirstByTipoVehiculoAndEstado(
                 tipoVehiculo,
                 Espacio.EstadoEspacio.LIBRE
         ).orElseThrow(() ->
-                new IllegalStateException("No hay espacios disponibles para el tipo de vehículo: " + tipoVehiculo.getNombre())
+                new IllegalStateException("No hay espacios disponibles para este tipo de vehículo")
         );
 
+        // ---------------------------------------
+        // Crear ABONO
+        // ---------------------------------------
         AbonoMensual abono = new AbonoMensual();
-        abono.setUsuarioId(req.getUsuarioId());
+        abono.setUsuarioId(usuarioId);
         abono.setEspacio(espacio);
         abono.setTipoVehiculo(tipoVehiculo);
         abono.setTarifa(tarifa);
+        abono.setPatente(req.getPatente());
         abono.setFechaInicio(inicio);
         abono.setFechaFin(fin);
         abono.setEstado(EstadoAbono.ACTIVO);
-        abono.setPatente(req.getPatente());
 
         AbonoMensual guardado = abonoRepository.save(abono);
 
+        // ---------------------------------------
+        // Construir HTML del email (plantilla linda)
+        // ---------------------------------------
+        String contenido = """
+                <div style="margin: 15px 0; padding: 15px; background:#f5f9ff; border-radius: 8px;">
+                    <p><b>📅 Inicio:</b> %s</p>
+                    <p><b>📅 Fin:</b> %s</p>
+                    <p><b>🚗 Tipo vehículo:</b> %s</p>
+                    <p><b>💰 Monto mensual:</b> $%s</p>
+                    <p><b>🅿 Espacio asignado:</b> %s</p>
+                </div>
+                """.formatted(
+                inicio,
+                fin,
+                tipoVehiculo.getNombre(),
+                tarifa.getMontoMensual(),
+                espacio.getCodigo()
+        );
+
+        String html = EmailTemplateUtil.plantillaLaDocta(
+                "🚗 Abono mensual activado",
+                "Tu abono mensual fue activado correctamente.",
+                contenido
+        );
+
+        // ---------------------------------------
+        // Registrar NOTIFICACIÓN (envía mail)
+        // ---------------------------------------
+        notificacionService.crear(
+                NotificacionCreateDTO.builder()
+                        .destinatario(usuario.getEmail())
+                        .asunto("✔️ Abono mensual activado - LaDoctaParking")
+                        .cuerpo(html)
+                        .tipo("ABONO_ACTIVACION")   // <-- ahora es coherente
+                        .usuarioId(usuarioId)
+                        .enviarAhora(true)
+                        .build()
+        );
+
+        // ---------------------------------------
+        // Ocupa el espacio
+        // ---------------------------------------
         espacio.setEstado(Espacio.EstadoEspacio.OCUPADO);
         espacioRepository.save(espacio);
 
         return mapToDto(guardado);
     }
+
+
+
+    // ------------------ resto de los métodos se mantienen igual ---------------------
 
     @Override
     @Transactional(readOnly = true)

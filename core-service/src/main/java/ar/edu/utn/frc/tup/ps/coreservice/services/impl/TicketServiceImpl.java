@@ -1,12 +1,15 @@
 package ar.edu.utn.frc.tup.ps.coreservice.services.impl;
 
+import ar.edu.utn.frc.tup.ps.coreservice.dto.NotificacionCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TicketEntradaDto;
 import ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
+import ar.edu.utn.frc.tup.ps.coreservice.utils.EmailTemplateUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,12 +34,13 @@ public class TicketServiceImpl implements TicketService {
     private final VehiculoRepository vehiculoRepository;
     private final TipoVehiculoRepository tipoVehiculoRepository;
     private final UserServiceClient userServiceClient;
-    private final EmailService emailService;
     private final PagoRepository pagoRepository;
-
-
     private final ReservaRepository reservaRepository;
+    private final NotificacionService notificacionService; // ⭐ NUEVO
 
+    // ===============================================================
+    // REGISTRAR ENTRADA
+    // ===============================================================
     @Override
     @Transactional
     public TicketEntradaDto registrarEntrada(TicketCreateDTO dto) {
@@ -89,7 +93,6 @@ public class TicketServiceImpl implements TicketService {
         ticket.setHoraEntrada(ahora);
         ticket.setEstado(EstadoTicket.ACTIVO);
         ticket.setTarifaUsada(tarifaActiva);
-
         ticket.setEsReserva(esReserva);
         ticket.setUsuarioId(userId);
 
@@ -98,33 +101,41 @@ public class TicketServiceImpl implements TicketService {
 
         Ticket saved = ticketRepository.save(ticket);
 
-
+        // ===============================================================
+        // NOTIFICACIÓN HTML — ENTRADA
+        // ===============================================================
         if (saved.getUsuarioId() != null) {
             var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
+
             if (usuario != null && usuario.getEmail() != null) {
-                String body = String.format("""
-            Hola %s,
 
-            Se registró tu ingreso al estacionamiento.
-
-            🪪 Código de ticket: %s
-            🚗 Vehículo: %s
-            📍 Espacio: %s
-            🕒 Hora de entrada: %s
-
-            ¡Gracias por usar LaDoctaParking!
-            """,
-                        usuario.getNombre(),
+                String contenido = """
+                        <p><b>Código:</b> %s</p>
+                        <p><b>Patente:</b> %s</p>
+                        <p><b>Espacio:</b> %s</p>
+                        <p><b>Hora entrada:</b> %s</p>
+                        """.formatted(
                         saved.getCodigoUnico(),
-                        saved.getTipoVehiculo().getNombre(),
+                        saved.getPatente(),
                         saved.getEspacio().getCodigo(),
                         saved.getHoraEntrada()
                 );
 
-                emailService.sendEmail(
-                        usuario.getEmail(),
-                        "Ingreso registrado - LaDoctaParking",
-                        body
+                String html = EmailTemplateUtil.plantillaLaDocta(
+                        "Ingreso registrado",
+                        "Se registró tu ingreso al estacionamiento.",
+                        contenido
+                );
+
+                notificacionService.crear(
+                        NotificacionCreateDTO.builder()
+                                .destinatario(usuario.getEmail())
+                                .asunto("Ingreso registrado - La Docta Parking")
+                                .cuerpo(html)
+                                .tipo("TICKET_INGRESO")
+                                .usuarioId(usuario.getId())
+                                .enviarAhora(true)
+                                .build()
                 );
             }
         }
@@ -132,22 +143,23 @@ public class TicketServiceImpl implements TicketService {
         return convertToDto(saved);
     }
 
-
-
-    // -------------------------------------
-    // SALIDA
-    // -------------------------------------
+    // ===============================================================
+    // REGISTRAR SALIDA
+    // ===============================================================
     @Transactional
     public TicketEntradaDto registrarSalida(Long ticketId) {
+
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
         if (ticket.getEstado() == EstadoTicket.PAGADO) {
             throw new RuntimeException("El ticket ya fue abonado.");
         }
+
         if (ticket.getEstado() == EstadoTicket.PENDIENTE_PAGO) {
             return convertToDto(ticket);
         }
+
         if (ticket.getHoraSalida() != null) {
             throw new RuntimeException("Ticket ya registrado como salida");
         }
@@ -170,30 +182,39 @@ public class TicketServiceImpl implements TicketService {
 
         Ticket saved = ticketRepository.saveAndFlush(ticket);
 
+        // ===============================================================
+        // NOTIFICACIÓN HTML — SALIDA
+        // ===============================================================
         if (saved.getUsuarioId() != null) {
             var usuario = userServiceClient.obtenerUsuarioPorId(saved.getUsuarioId());
+
             if (usuario != null && usuario.getEmail() != null) {
-                String body = String.format("""
-                Hola %s,
 
-                Tu salida ha sido registrada correctamente.
-
-                🪪 Código de ticket: %s
-                💰 Monto total: $%.2f
-                🕒 Hora de salida: %s
-
-                ¡Gracias por estacionar con nosotros!
-                """,
-                        usuario.getNombre(),
+                String contenido = """
+                        <p><b>Código:</b> %s</p>
+                        <p><b>Monto total:</b> $%s</p>
+                        <p><b>Hora salida:</b> %s</p>
+                        """.formatted(
                         saved.getCodigoUnico(),
                         saved.getMontoTotal(),
                         saved.getHoraSalida()
                 );
 
-                emailService.sendEmail(
-                        usuario.getEmail(),
-                        "Salida registrada - LaDoctaParking",
-                        body
+                String html = EmailTemplateUtil.plantillaLaDocta(
+                        "Salida registrada",
+                        "Tu salida fue procesada correctamente.",
+                        contenido
+                );
+
+                notificacionService.crear(
+                        NotificacionCreateDTO.builder()
+                                .destinatario(usuario.getEmail())
+                                .asunto("Salida registrada - La Docta Parking")
+                                .cuerpo(html)
+                                .tipo("TICKET_SALIDA")
+                                .usuarioId(usuario.getId())
+                                .enviarAhora(true)
+                                .build()
                 );
             }
         }
@@ -201,11 +222,9 @@ public class TicketServiceImpl implements TicketService {
         return convertToDto(saved);
     }
 
-
-
-    // -------------------------------------
-    // CANCELAR
-    // -------------------------------------
+    // ===============================================================
+    // CANCELAR TICKET
+    // ===============================================================
     @Override
     public TicketEntradaDto cancelarTicket(Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
@@ -232,11 +251,10 @@ public class TicketServiceImpl implements TicketService {
         return convertToDto(ticket);
     }
 
+    // ===============================================================
+    // LISTADOS / FILTROS
+    // ===============================================================
 
-
-    // -------------------------------------
-    // BÚSQUEDAS / LISTADOS
-    // -------------------------------------
     @Override
     public List<TicketEntradaDto> buscarPorCodigo(String codigoUnico) {
         return ticketRepository.findAll().stream()
@@ -249,10 +267,7 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public List<TipoVehiculoDTO> obtenerTiposVehiculos() {
         return tipoVehiculoRepository.findAll().stream()
-                .map(tv -> new TipoVehiculoDTO(
-                        tv.getId(),
-                        tv.getNombre()
-                ))
+                .map(tv -> new TipoVehiculoDTO(tv.getId(), tv.getNombre()))
                 .toList();
     }
 
@@ -277,27 +292,32 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     public List<TicketEntradaDto> filtrarActivos() {
-        return ticketRepository.findByEstado(EstadoTicket.ACTIVO).stream().map(this::convertToDto).toList();
+        return ticketRepository.findByEstado(EstadoTicket.ACTIVO)
+                .stream().map(this::convertToDto).toList();
     }
 
     @Override
     public List<TicketEntradaDto> filtrarPagados() {
-        return ticketRepository.findByEstado(EstadoTicket.PAGADO).stream().map(this::convertToDto).toList();
+        return ticketRepository.findByEstado(EstadoTicket.PAGADO)
+                .stream().map(this::convertToDto).toList();
     }
 
     @Override
     public List<TicketEntradaDto> filtrarCancelados() {
-        return ticketRepository.findByEstado(EstadoTicket.CANCELADO).stream().map(this::convertToDto).toList();
+        return ticketRepository.findByEstado(EstadoTicket.CANCELADO)
+                .stream().map(this::convertToDto).toList();
     }
 
     @Override
     public List<TicketEntradaDto> filtrarPendientePago() {
-        return ticketRepository.findByEstado(EstadoTicket.PENDIENTE_PAGO).stream().map(this::convertToDto).toList();
+        return ticketRepository.findByEstado(EstadoTicket.PENDIENTE_PAGO)
+                .stream().map(this::convertToDto).toList();
     }
 
     @Override
     public List<TicketEntradaDto> getTodosOrdenados(boolean soloHoy) {
         List<Ticket> tickets;
+
         if (soloHoy) {
             LocalDate hoy = LocalDate.now(ZoneId.of("America/Argentina/Buenos_Aires"));
             LocalDateTime desde = hoy.atStartOfDay();
@@ -308,10 +328,11 @@ public class TicketServiceImpl implements TicketService {
         }
 
         LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+
         tickets.sort(Comparator
                 .comparing((Ticket t) -> t.getEstado() != EstadoTicket.ACTIVO)
                 .thenComparing(t -> {
-                    LocalDateTime ref = t.getHoraSalida() != null ? t.getHoraSalida() : t.getHoraEntrada();
+                    LocalDateTime ref = (t.getHoraSalida() != null) ? t.getHoraSalida() : t.getHoraEntrada();
                     return ref == null ? Duration.ofDays(9999) : Duration.between(ref, ahora).abs();
                 })
         );
@@ -319,10 +340,9 @@ public class TicketServiceImpl implements TicketService {
         return tickets.stream().map(this::convertToDto).toList();
     }
 
-
-    // -------------------------------------
+    // ===============================================================
     // DTO MAPPER
-    // -------------------------------------
+    // ===============================================================
     private TicketEntradaDto convertToDto(Ticket t) {
         TicketEntradaDto dto = new TicketEntradaDto();
         dto.setId(t.getId());
@@ -333,21 +353,16 @@ public class TicketServiceImpl implements TicketService {
         dto.setMontoTotal(t.getMontoTotal());
         dto.setEstado(t.getEstado() != null ? t.getEstado().name() : null);
 
-        if (t.getTipoVehiculo() != null) {
+        if (t.getTipoVehiculo() != null)
             dto.setTipoVehiculo(t.getTipoVehiculo().getNombre());
-        }
 
-        if (t.getEspacio() != null) {
+        if (t.getEspacio() != null)
             dto.setEspacioCodigo(t.getEspacio().getCodigo());
-        }
 
-        if (t.getTarifaUsada() != null) {
+        if (t.getTarifaUsada() != null)
             dto.setMontoPorHora(t.getTarifaUsada().getMontoPorHora());
-        }
 
         dto.setUsuarioId(t.getUsuarioId());
-
-        // ⭐ MANDAMOS SI FUE RESERVA
         dto.setEsReserva(Boolean.TRUE.equals(t.getEsReserva()));
 
         return dto;

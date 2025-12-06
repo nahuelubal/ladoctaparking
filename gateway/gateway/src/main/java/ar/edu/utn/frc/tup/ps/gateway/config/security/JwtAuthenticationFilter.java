@@ -14,12 +14,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-/**
- * Filtro global JWT para el Gateway.
- * - Valida el token en cada request.
- * - Rechaza peticiones sin token o inválidas.
- * - Agrega headers con datos del usuario para los microservicios.
- */
+import java.util.List;
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -27,89 +23,89 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     private final JwtUtil jwtUtil;
 
+    // ⭐ Rutas públicas que NO deben validar JWT
+    private static final List<String> PUBLIC_ENDPOINTS = List.of(
+            "/api/auth/login",
+            "/api/auth/forgot-password",
+            "/api/auth/reset-password",
+            "/api/users/clientes",    // crear cliente
+            "/swagger",
+            "/v3/api-docs",
+            "/actuator",
+            "/h2-console"
+    );
+
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
 
+        // ⭐ Preflight Angular
         if ("OPTIONS".equalsIgnoreCase(String.valueOf(request.getMethod()))) {
-            return chain.filter(exchange); // Deja pasar los preflight sin validar token
-        }
-        // 🔓 Rutas públicas que no requieren autenticación
-        if (isPublicPath(path)) {
-            log.debug("➡️ Ruta pública: {}", path);
             return chain.filter(exchange);
         }
 
-        // 🧾 Obtener el token del header Authorization
+        // ⭐ Si es ruta pública → borrar token y dejar pasar
+        if (isPublicPath(path)) {
+            log.debug("➡️ Ruta pública: {} | Eliminando Authorization", path);
+
+            ServerHttpRequest cleanedRequest = request.mutate()
+                    .headers(h -> h.remove(HttpHeaders.AUTHORIZATION)) // 💥 ESTA LÍNEA SOLUCIONA TODO
+                    .build();
+
+            return chain.filter(exchange.mutate().request(cleanedRequest).build());
+        }
+
+        // 🧾 Leer header Authorization
         String authHeader = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            log.warn("🚫 Header Authorization ausente o inválido en {}", path);
-            return unauthorized(exchange, "Falta o formato inválido del token");
+            log.warn("🚫 Header Authorization inválido en {}", path);
+            return unauthorized(exchange, "Falta token o formato incorrecto");
         }
 
         String token = authHeader.substring(7);
 
         try {
-            // 🔍 Validar token
             if (!jwtUtil.validateToken(token)) {
                 log.warn("⚠️ Token inválido o expirado en {}", path);
                 return unauthorized(exchange, "Token inválido o expirado");
             }
 
-            // ✅ Extraer claims
+            // Extraer claims
             String email = jwtUtil.extractEmail(token);
             String role = jwtUtil.extractRole(token);
             String userId = jwtUtil.extractId(token);
 
-            // 🧠 Loguear info del usuario autenticado
-            log.info("✅ Token válido - Usuario: {} | Rol: {} | Ruta: {}", email, role, path);
+            log.info("🔐 Token OK | Usuario: {} | Rol: {} | Ruta: {}", email, role, path);
 
-            // 📨 Mutar la request con headers para los microservicios
+            // Mutar request con headers internos
             ServerHttpRequest mutatedRequest = request.mutate()
                     .header("X-User-Email", email)
                     .header("X-User-Role", role)
                     .header("X-User-Id", userId)
                     .build();
 
-            // Continuar con la request
             return chain.filter(exchange.mutate().request(mutatedRequest).build());
 
         } catch (JwtException e) {
-            log.error("❌ Error al validar token: {}", e.getMessage());
-            return unauthorized(exchange, "Error al procesar token");
-        } catch (Exception e) {
-            log.error("⚠️ Excepción inesperada: {}", e.getMessage());
-            return unauthorized(exchange, "Error interno en validación JWT");
+            log.error("❌ Error procesando token: {}", e.getMessage());
+            return unauthorized(exchange, "Token inválido");
         }
     }
 
-    /**
-     * Define qué rutas no requieren autenticación.
-     */
     private boolean isPublicPath(String path) {
-        return path.contains("/api/auth/login")
-                || path.contains("/api/users/clientes") // registro de cliente
-                || path.contains("/swagger")
-                || path.contains("/v3/api-docs")
-                || path.contains("/actuator")
-                || path.contains("/h2-console");
+        return PUBLIC_ENDPOINTS.stream().anyMatch(path::startsWith);
     }
 
-    /**
-     * Devuelve respuesta 401 si el token es inválido o ausente.
-     */
     private Mono<Void> unauthorized(ServerWebExchange exchange, String reason) {
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
         response.getHeaders().add("Error-Message", reason);
-        log.warn("❌ Acceso denegado: {}", reason);
         return response.setComplete();
     }
 
-    /**
-     * Define prioridad del filtro (menor = más prioridad)
-     */
     @Override
     public int getOrder() {
         return -1;

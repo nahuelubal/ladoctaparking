@@ -9,13 +9,14 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   mail:
-    host: live.smtp.mailtrap.io       # Host del SMTP de Mailtrap
+    host: sandbox.smtp.mailtrap.io
     port: 2525
-    username: 6d48a4f134fa41          # Tu usuario de Mailtrap
-    password: 70aa9a3a0fa1f0          # Tu contraseña de Mailtrap
+    username: 6d48a4f134fa41
+    password: 70aa9a3a0fa1f0
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
       mail.transport.protocol: smtp
       mail.debug: true
 

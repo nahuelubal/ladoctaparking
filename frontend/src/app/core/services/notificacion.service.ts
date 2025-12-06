@@ -29,7 +29,6 @@ export interface NotificacionCreate {
 export class NotificacionService {
   private base = 'http://localhost:8080/api/notificaciones';
 
-
   constructor(private http: HttpClient) {}
 
   listar(params?: {
@@ -43,6 +42,7 @@ export class NotificacionService {
     if (params)
       for (const [k, v] of Object.entries(params))
         if (v != null && v !== '') p = p.set(k, String(v));
+
     return this.http.get<any>(this.base, { params: p });
   }
 

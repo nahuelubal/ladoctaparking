@@ -97,6 +97,19 @@ public class UserController {
         userService.bajaLogica(id);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/{id}")
+    public ResponseEntity<UserDto> getUsuarioById(@PathVariable Long id) {
+        return userService.findById(id)
+                .map(user -> ResponseEntity.ok(
+                        UserDto.builder()
+                                .id(user.getId())
+                                .nombre(user.getNombre())
+                                .email(user.getEmail())
+                                .rol(user.getRol().getNombre())
+                                .build()
+                ))
+                .orElse(ResponseEntity.notFound().build());
+    }
 
 }
 

@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 @Data
 public class CrearAbonoRequest {
-    private Long usuarioId;
+
     private Long espacioId;
     private Long tipoVehiculoId;
     private String patente;
