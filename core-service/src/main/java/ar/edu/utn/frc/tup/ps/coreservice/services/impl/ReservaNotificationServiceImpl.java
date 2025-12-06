@@ -10,23 +10,33 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
-
 @Service
 @RequiredArgsConstructor
 public class ReservaNotificationServiceImpl implements ReservaNotificationService {
 
     private final NotificacionService notificacionService;
     private final UserServiceClient userClient;
+
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private String getEmail(Reserva r) {
+    private String obtenerEmail(Reserva r) {
         UserInfoDTO u = userClient.obtenerUsuarioPorId(r.getUsuarioId());
+
         if (u == null || u.getEmail() == null)
             throw new RuntimeException("No se pudo obtener el email del usuario");
+
         return u.getEmail();
     }
 
-    private void crearNotificacionHTML(String to, String asunto, String titulo, String descripcion, String contenido, String tipo, Long usuarioId) {
+    private void enviarNotificacionHTML(
+            String email,
+            String asunto,
+            String titulo,
+            String descripcion,
+            String contenido,
+            String tipo,
+            Long userId
+    ) {
 
         String html = EmailTemplateUtil.plantillaLaDocta(
                 titulo,
@@ -34,21 +44,23 @@ public class ReservaNotificationServiceImpl implements ReservaNotificationServic
                 contenido
         );
 
-        NotificacionCreateDTO dto = NotificacionCreateDTO.builder()
-                .destinatario(to)
-                .asunto(asunto)
-                .cuerpo(html)
-                .tipo(tipo)
-                .usuarioId(usuarioId)
-                .enviarAhora(true)
-                .build();
-
-        notificacionService.crear(dto);
+        notificacionService.crear(
+                NotificacionCreateDTO.builder()
+                        .destinatario(email)
+                        .asunto(asunto)
+                        .cuerpo(html)
+                        .tipo(tipo)
+                        .usuarioId(userId)
+                        .enviarAhora(true)
+                        .build()
+        );
     }
+
 
     @Override
     public void sendConfirmacion(Reserva r) {
-        String to = getEmail(r);
+
+        String email = obtenerEmail(r);
 
         String contenido = """
                 <p><b>Inicio:</b> %s</p>
@@ -60,40 +72,43 @@ public class ReservaNotificationServiceImpl implements ReservaNotificationServic
                 r.getEspacio() != null ? r.getEspacio().getCodigo() : "—"
         );
 
-        crearNotificacionHTML(
-                to,
-                "✔️ Confirmación de Reserva - La Docta Parking",
-                "¡Tu reserva fue confirmada!",
-                "Ya podés acercarte en el horario reservado.",
+        enviarNotificacionHTML(
+                email,
+                "✔️ Reserva confirmada - La Docta Parking",
+                "Tu reserva fue confirmada",
+                "Ya podés acercarte en el horario seleccionado.",
                 contenido,
-                "RESERVA_CONFIRMACION",
+                "RESERVA_CONFIRMADA",
                 r.getUsuarioId()
         );
     }
+
 
     @Override
     public void sendCancelacion(Reserva r) {
-        String to = getEmail(r);
+
+        String email = obtenerEmail(r);
 
         String contenido = """
-                <p>Se canceló tu reserva del <b>%s</b>.</p>
-                <p>Esperamos verte pronto.</p>
+                <p>Tu reserva programada para <b>%s</b> fue cancelada correctamente.</p>
                 """.formatted(FMT.format(r.getFechaInicio()));
 
-        crearNotificacionHTML(
-                to,
-                "❌ Reserva cancelada - La Docta Parking",
-                "Reserva cancelada",
-                "La reserva fue cancelada correctamente.",
+        enviarNotificacionHTML(
+                email,
+                "❌ Reserva cancelada",
+                "Tu reserva fue cancelada",
+                "Esperamos verte pronto nuevamente.",
                 contenido,
-                "RESERVA_CANCELACION",
+                "RESERVA_CANCELADA",
                 r.getUsuarioId()
         );
     }
 
+
     @Override
     public void sendRecordatorioDiaAnterior(Reserva r) {
-        String to = getEmail(r);
+
+        String email = obtenerEmail(r);
 
         String contenido = """
                 <p><b>Inicio:</b> %s</p>
@@ -105,20 +120,22 @@ public class ReservaNotificationServiceImpl implements ReservaNotificationServic
                 r.getEspacio() != null ? r.getEspacio().getCodigo() : "—"
         );
 
-        crearNotificacionHTML(
-                to,
-                "⏰ Recordatorio: tu reserva es mañana",
-                "Mañana tenés una reserva activa",
-                "Recordá que podés cancelarla desde el sistema si no vas a asistir.",
+        enviarNotificacionHTML(
+                email,
+                "⏰ Recordatorio de reserva",
+                "Mañana tenés una reserva",
+                "Podés cancelarla si no vas a asistir.",
                 contenido,
-                "RESERVA_RECORDATORIO",
+                "RESERVA_RECORDATORIO_24H",
                 r.getUsuarioId()
         );
     }
 
+
     @Override
     public void sendRecordatorioProximo(Reserva r) {
-        String to = getEmail(r);
+
+        String email = obtenerEmail(r);
 
         String contenido = """
                 <p><b>Inicio:</b> %s</p>
@@ -128,13 +145,13 @@ public class ReservaNotificationServiceImpl implements ReservaNotificationServic
                 r.getEspacio() != null ? r.getEspacio().getCodigo() : "—"
         );
 
-        crearNotificacionHTML(
-                to,
+        enviarNotificacionHTML(
+                email,
                 "🚗 Tu reserva inicia pronto",
-                "¡Tu reserva inicia en 1 hora!",
+                "Tu reserva comienza en 1 hora",
                 "Te esperamos en La Docta Parking.",
                 contenido,
-                "RESERVA_PROXIMA",
+                "RESERVA_RECORDATORIO_1H",
                 r.getUsuarioId()
         );
     }

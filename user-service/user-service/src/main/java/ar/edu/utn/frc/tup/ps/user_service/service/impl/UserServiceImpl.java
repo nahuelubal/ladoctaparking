@@ -10,6 +10,7 @@ import ar.edu.utn.frc.tup.ps.user_service.repository.UserRepository;
 import ar.edu.utn.frc.tup.ps.user_service.service.EmailService;
 import ar.edu.utn.frc.tup.ps.user_service.service.NotificacionClient;
 import ar.edu.utn.frc.tup.ps.user_service.service.UserService;
+import ar.edu.utn.frc.tup.ps.user_service.utils.UserEmailTemplateUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
@@ -28,10 +30,9 @@ public class UserServiceImpl implements UserService {
     private final EmailService emailService;
     private final NotificacionClient notificacionClient;
 
-
-
-
-
+    // ============================================================
+    // ✨ CREAR CLIENTE
+    // ============================================================
     @Override
     public UserDto crearCliente(ClienteRegisterRequest userDto) {
 
@@ -52,27 +53,22 @@ public class UserServiceImpl implements UserService {
 
         User saved = userRepository.save(user);
 
-        // =====================================================
-        // ✉ 1) EMAIL DE BIENVENIDA
-        // =====================================================
-        String html = """
-        <h1 style="color:#1565c0;">Bienvenido/a a LaDoctaParking 🎉</h1>
-        <p>Hola %s,</p>
-        <p>Tu cuenta fue creada con éxito.</p>
-        <p>Ya podés comenzar a realizar reservas, abonos y gestionar tu estacionamiento.</p>
-        <br/>
-        <p style="font-size:0.9em;color:gray;">Este es un mensaje automático. No respondas a este correo.</p>
-    """.formatted(saved.getNombre());
+        // ✉ EMAIL BONITO
+        String contenido = """
+            <p>Hola <b>%s</b>,</p>
+            <p>Tu cuenta fue creada con éxito.</p>
+            <p>Ya podés comenzar a realizar reservas, abonos y gestionar tu estacionamiento.</p>
+        """.formatted(saved.getNombre());
 
-        emailService.sendEmail(
-                saved.getEmail(),
+        String html = UserEmailTemplateUtil.plantilla(
                 "🎉 Bienvenido/a a LaDoctaParking",
-                html
+                "Tu cuenta se registró correctamente.",
+                contenido
         );
 
-        // =====================================================
-        // 🔔 2) REGISTRAR NOTIFICACIÓN EN core-service
-        // =====================================================
+        emailService.sendEmail(saved.getEmail(), "🎉 Bienvenido/a a LaDoctaParking", html);
+
+        // 🔔 NOTIFICACIÓN HACIA CORE-SERVICE
         NotificacionCreateDTO noti = NotificacionCreateDTO.builder()
                 .destinatario(saved.getEmail())
                 .asunto("🎉 Nuevo registro")
@@ -87,7 +83,9 @@ public class UserServiceImpl implements UserService {
         return toDto(saved);
     }
 
-
+    // ============================================================
+    // ✨ CREAR EMPLEADO
+    // ============================================================
     @Override
     public UserDto crearEmpleado(ClienteRegisterRequest userDto) {
 
@@ -108,17 +106,22 @@ public class UserServiceImpl implements UserService {
 
         User saved = userRepository.save(user);
 
-        // ✉ EMAIL
-        String html = """
-        <h1 style="color:#1565c0;">Bienvenido al equipo de LaDoctaParking 💼</h1>
-        <p>Hola %s,</p>
-        <p>Tu cuenta de OPERADOR fue creada exitosamente.</p>
-        <p>Ya podés gestionar tickets, reservas y abonos.</p>
-    """.formatted(saved.getNombre());
+        // ✉ EMAIL BONITO
+        String contenido = """
+            <p>Hola <b>%s</b>,</p>
+            <p>Tu cuenta de OPERADOR fue creada exitosamente.</p>
+            <p>Ya podés gestionar tickets, reservas y abonos.</p>
+        """.formatted(saved.getNombre());
+
+        String html = UserEmailTemplateUtil.plantilla(
+                "👋 Bienvenido al equipo de LaDoctaParking",
+                "Tu acceso de operador ya está habilitado.",
+                contenido
+        );
 
         emailService.sendEmail(saved.getEmail(), "Bienvenido al equipo", html);
 
-        // 🔔 NOTIFICACIÓN
+        // 🔔 NOTIFICACIÓN A CORE-SERVICE
         NotificacionCreateDTO noti = NotificacionCreateDTO.builder()
                 .destinatario(saved.getEmail())
                 .asunto("👤 Nuevo empleado registrado")
@@ -133,7 +136,9 @@ public class UserServiceImpl implements UserService {
         return toDto(saved);
     }
 
-
+    // ============================================================
+    // DTO helper
+    // ============================================================
     private UserDto toDto(User user) {
         return UserDto.builder()
                 .id(user.getId())
@@ -142,6 +147,10 @@ public class UserServiceImpl implements UserService {
                 .rol(user.getRol().getNombre())
                 .build();
     }
+
+    // ============================================================
+    // LISTADOS
+    // ============================================================
     @Override
     public List<UserDto> getAllClientesActivos() {
         return userRepository.findAllByRolNombreAndActivoTrue("CLIENTE")
@@ -154,6 +163,9 @@ public class UserServiceImpl implements UserService {
                 .stream().map(this::toDto).toList();
     }
 
+    // ============================================================
+    // EDITAR DATOS USUARIO
+    // ============================================================
     @Override
     public UserDto editarUsuario(Long id, UpdateUserRequest request) {
         User user = userRepository.findById(id)
@@ -193,14 +205,14 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(id);
     }
 
+    // ============================================================
+    // ✨ RECUPERAR CONTRASEÑA (email bonito)
+    // ============================================================
     @Override
     public void solicitarResetPassword(String email) {
-        Optional<User> optUser = userRepository.findByEmail(email);
 
-        // Por seguridad, si no existe, no revelamos nada
-        if (optUser.isEmpty()) {
-            return; // respondemos 200 igual desde el controller
-        }
+        Optional<User> optUser = userRepository.findByEmail(email);
+        if (optUser.isEmpty()) return;
 
         User user = optUser.get();
 
@@ -217,21 +229,36 @@ public class UserServiceImpl implements UserService {
 
         String link = "http://localhost:4200/reset-password?token=" + token;
 
-        String body = """
-            <h3>Recuperación de contraseña - La Docta Parking</h3>
-            <p>Hola %s,</p>
-            <p>Hacé clic en el siguiente enlace para restablecer tu contraseña:</p>
-            <p><a href="%s">Restablecer contraseña</a></p>
-            <p>Si vos no solicitaste esto, podés ignorar este correo.</p>
-            """.formatted(user.getNombre(), link);
+        // ✉ email con template profesional
+        String contenido = """
+            <p>Hola <b>%s</b>,</p>
+            <p>Solicitaste restablecer tu contraseña.</p>
+            <p>Hacé clic en el siguiente botón para continuar:</p>
 
-        emailService.sendEmail(
-                user.getEmail(),
-                "Recuperación de contraseña",
-                body
+            <p style="text-align:center;">
+                <a href="%s"
+                   style="background:#1565c0; color:white; padding:10px 18px;
+                          text-decoration:none; border-radius:6px;">
+                   Restablecer contraseña
+                </a>
+            </p>
+
+            <p>Si no solicitaste esto, ignorá este mensaje.</p>
+        """.formatted(user.getNombre(), link);
+
+        String html = UserEmailTemplateUtil.plantilla(
+                "🔐 Recuperación de contraseña",
+                "Te ayudamos a recuperar el acceso a tu cuenta.",
+                contenido
         );
+
+        emailService.sendEmail(user.getEmail(), "🔐 Recuperación de contraseña", html);
     }
 
+    // ============================================================
+    // RESETEAR CONTRASEÑA
+    // ============================================================
+    @Override
     public void resetearPassword(ResetPasswordRequest request) {
 
         PasswordResetToken resetToken = passwordResetTokenRepository
@@ -253,7 +280,4 @@ public class UserServiceImpl implements UserService {
         resetToken.setUsed(true);
         passwordResetTokenRepository.save(resetToken);
     }
-
-
-
 }
