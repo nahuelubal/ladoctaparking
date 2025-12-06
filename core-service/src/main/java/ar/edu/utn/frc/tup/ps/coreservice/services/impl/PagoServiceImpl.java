@@ -218,9 +218,9 @@ public class PagoServiceImpl implements PagoService {
                 .build();
 
         PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
-                .success("https://webhook.site/success")
-                .failure("https://webhook.site/failure")
-                .pending("https://webhook.site/pending")
+                .success("http://localhost:4200/pago-exitoso")
+                .failure("http://localhost:4200/pago-fallido")
+                .pending("http://localhost:4200/pago-pendiente")
                 .build();
 
         PreferenceRequest request = PreferenceRequest.builder()
@@ -314,7 +314,7 @@ public class PagoServiceImpl implements PagoService {
 
             PreferenceRequest request = PreferenceRequest.builder()
                     .items(List.of(item))
-                    .notificationUrl("https://miwebhook.externo/api/pagos/webhook")
+                    .notificationUrl("https://unlaureled-lyndon-pseudolegal.ngrok-free.dev/api/pagos/webhook")
                     .externalReference(String.valueOf(pago.getId()))
                     .build();
 
