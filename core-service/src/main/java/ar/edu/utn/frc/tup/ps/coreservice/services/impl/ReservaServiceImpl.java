@@ -9,6 +9,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.repositories.EspacioRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.ReservaRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.TarifaRepository;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.TipoVehiculoRepository;
+import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionInAppService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaNotificationService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaService;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,8 @@ public class ReservaServiceImpl implements ReservaService {
     private final TipoVehiculoRepository tipoVehiculoRepository;
     private final ReservaNotificationService reservaNotificationService;
     private final TarifaRepository tarifaRepository;
+    private final NotificacionInAppService notificacionInAppService;
+
 
     // ============================================================
     // =                   CREAR RESERVA                          =
@@ -100,6 +103,11 @@ public class ReservaServiceImpl implements ReservaService {
         } catch (Exception e) {
             System.err.println("⚠ No se pudo enviar notificación: " + e.getMessage());
         }
+        notificacionInAppService.crear(
+                saved.getUsuarioId(),
+                "CLIENTE",
+                "Tu reserva fue creada correctamente."
+        );
 
         return saved;
     }
@@ -206,6 +214,12 @@ public class ReservaServiceImpl implements ReservaService {
         dto.setPatente(guardada.getPatente());
         dto.setFechaInicio(guardada.getFechaInicio());
         dto.setFechaFin(guardada.getFechaFin());
+        notificacionInAppService.crear(
+                guardada.getUsuarioId(),
+                "CLIENTE",
+                "Tu reserva fue actualizada correctamente."
+        );
+
 
         return dto;
     }

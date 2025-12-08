@@ -6,10 +6,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.dto.NotificacionCreateDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.AbonoMensual.EstadoAbono;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
-import ar.edu.utn.frc.tup.ps.coreservice.services.AbonoMensualService;
-import ar.edu.utn.frc.tup.ps.coreservice.services.AuthService;
-import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
-import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.*;
 import ar.edu.utn.frc.tup.ps.coreservice.utils.EmailTemplateUtil;
 import com.beust.ah.A;
 import jakarta.persistence.EntityNotFoundException;
@@ -35,6 +32,7 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
     private final UserServiceClient userServiceClient;
     private final NotificacionService notificacionService;
     private final AuthService authService;
+    private final NotificacionInAppService notificacionInAppService;
 
     @Override
     @Transactional
@@ -134,6 +132,9 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         // ---------------------------------------
         espacio.setEstado(Espacio.EstadoEspacio.OCUPADO);
         espacioRepository.save(espacio);
+        notificacionInAppService.crear(usuarioId, "CLIENTE",
+                "Tu abono mensual ha sido creado correctamente.");
+
 
         return mapToDto(guardado);
     }

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {LayoutDashboardAdminComponent} from './layout-dashboard-admin';
 
-import { LayoutDashboardAdmin } from './layout-dashboard-admin';
 
-describe('LayoutDashboardAdmin', () => {
-  let component: LayoutDashboardAdmin;
-  let fixture: ComponentFixture<LayoutDashboardAdmin>;
+describe('LayoutDashboardAdminComponent', () => {
+  let component: LayoutDashboardAdminComponent;
+  let fixture: ComponentFixture<LayoutDashboardAdminComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LayoutDashboardAdmin]
+      imports: [LayoutDashboardAdminComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
-    fixture = TestBed.createComponent(LayoutDashboardAdmin);
+    fixture = TestBed.createComponent(LayoutDashboardAdminComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -19,9 +19,7 @@
         class="nav-item"
       >
         <mat-icon>{{ item.icon }}</mat-icon>
-        @if (sidebarOpen) {
-          <span>{{ item.label }}</span>
-        }
+        <span *ngIf="sidebarOpen">{{ item.label }}</span>
       </a>
     </nav>
 
@@ -49,20 +47,38 @@
       <button mat-icon-button (click)="toggleSidebar()">
         <mat-icon>menu</mat-icon>
       </button>
+
       <span class="header-title">{{ tituloActual }}</span>
+
       <span class="spacer"></span>
-      <button mat-icon-button>
+
+      <!-- ⭐ Campanita -->
+      <button mat-icon-button (click)="toggleNotificaciones()" class="notif-btn">
         <mat-icon>notifications</mat-icon>
-        <span class="notif-dot"></span>
+        <span class="badge" *ngIf="cantidadNoLeidas > 0">{{ cantidadNoLeidas }}</span>
       </button>
     </mat-toolbar>
+
+    <!-- ⭐ Panel Notificaciones -->
+    <div class="panel-notificaciones" *ngIf="mostrarPanel">
+      <h4>Notificaciones</h4>
+
+      <div *ngIf="notificaciones.length === 0">
+        No tenés notificaciones nuevas.
+      </div>
+
+      <div *ngFor="let n of notificaciones" class="notif-item">
+        <p>{{ n.mensaje }}</p>
+        <small>{{ n.fecha | date:'short' }}</small>
+      </div>
+    </div>
 
     <!-- Contenido dinámico -->
     <div class="content">
       <router-outlet></router-outlet>
     </div>
 
-    <!-- 🆕 Footer con enlace a Términos y Condiciones -->
+    <!-- Footer -->
     <footer class="footer-terminos">
       <a routerLink="/terminos">Términos y Condiciones</a>
     </footer>

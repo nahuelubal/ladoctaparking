@@ -42,6 +42,10 @@ public class GatewayConfig {
                         .path("/api/reportes/**")
                         .filters(f -> f.stripPrefix(0))
                         .uri("http://core-service:8082"))
+                .route("core-service-notificaciones-inapp", r -> r
+                        .path("/api/notificaciones/inapp/**")
+                        .uri("http://core-service:8082"))
+
                 .build();
     }
 

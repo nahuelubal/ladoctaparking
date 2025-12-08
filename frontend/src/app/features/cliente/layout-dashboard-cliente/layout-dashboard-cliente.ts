@@ -7,6 +7,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { TokenserviceService } from '../../../core/services/tokenservice.service';
+import { NotificacionesInappService, NotificacionInApp } from '../../../core/services/notificaciones-inapp.service';
 
 interface NavItem {
   id: string;
@@ -31,10 +32,18 @@ interface NavItem {
   styleUrls: ['./layout-dashboard-cliente.css']
 })
 export class LayoutDashboardClienteComponent implements OnInit {
+
   sidebarOpen = true;
   screenWidth = window.innerWidth;
 
   cliente = { nombre: '', email: '' };
+
+  // ⭐ NOTIFICACIONES IN-APP
+  notificaciones: NotificacionInApp[] = [];
+  cantidadNoLeidas = 0;
+  mostrarPanel = false;
+  usuarioId!: number;
+  rol: string = 'CLIENTE';
 
   navItems: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard' },
@@ -44,14 +53,37 @@ export class LayoutDashboardClienteComponent implements OnInit {
     { id: 'configuracion', label: 'Configuración', icon: 'settings', route: 'configuracion' }
   ];
 
-
-  constructor(private router: Router, private tokenService: TokenserviceService) {}
+  constructor(
+    private router: Router,
+    private tokenService: TokenserviceService,
+    private notifService: NotificacionesInappService
+  ) {}
 
   ngOnInit(): void {
     this.cliente = {
       nombre: this.tokenService.getUserName(),
       email: this.tokenService.getUserEmail()
     };
+
+    this.usuarioId = Number(localStorage.getItem("idUsuario"));
+    this.cargarNotificaciones();
+  }
+
+  cargarNotificaciones() {
+    this.notifService.getByUsuario(this.usuarioId, this.rol).subscribe(n => {
+      this.notificaciones = n;
+      this.cantidadNoLeidas = n.filter(x => !x.leida).length;
+    });
+  }
+
+  toggleNotificaciones() {
+    this.mostrarPanel = !this.mostrarPanel;
+
+    if (this.mostrarPanel) {
+      this.notifService.marcarTodas(this.usuarioId, this.rol).subscribe(() => {
+        this.cantidadNoLeidas = 0;
+      });
+    }
   }
 
   toggleSidebar() {

@@ -7,6 +7,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.dto.TipoVehiculoDTO;
 import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionInAppService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.TicketService;
 import ar.edu.utn.frc.tup.ps.coreservice.utils.EmailTemplateUtil;
@@ -36,7 +37,9 @@ public class TicketServiceImpl implements TicketService {
     private final UserServiceClient userServiceClient;
     private final PagoRepository pagoRepository;
     private final ReservaRepository reservaRepository;
-    private final NotificacionService notificacionService; // ⭐ NUEVO
+    private final NotificacionService notificacionService;
+    private final NotificacionInAppService notificacionInAppService;
+
 
     // ===============================================================
     // REGISTRAR ENTRADA
@@ -100,6 +103,14 @@ public class TicketServiceImpl implements TicketService {
         espacioRepository.save(espacioAUsar);
 
         Ticket saved = ticketRepository.save(ticket);
+        if (saved.getUsuarioId() != null) {
+            notificacionInAppService.crear(
+                    saved.getUsuarioId(),
+                    "CLIENTE",
+                    "Se registró tu entrada al estacionamiento."
+            );
+        }
+
 
         // ===============================================================
         // NOTIFICACIÓN HTML — ENTRADA
@@ -139,6 +150,7 @@ public class TicketServiceImpl implements TicketService {
                 );
             }
         }
+
 
         return convertToDto(saved);
     }
@@ -181,6 +193,14 @@ public class TicketServiceImpl implements TicketService {
         espacioRepository.save(espacio);
 
         Ticket saved = ticketRepository.saveAndFlush(ticket);
+        if (saved.getUsuarioId() != null) {
+            notificacionInAppService.crear(
+                    saved.getUsuarioId(),
+                    "CLIENTE",
+                    "Tu salida fue registrada. Tienes un pago pendiente."
+            );
+        }
+
 
         // ===============================================================
         // NOTIFICACIÓN HTML — SALIDA

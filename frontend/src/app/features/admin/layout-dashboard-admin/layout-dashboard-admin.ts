@@ -41,7 +41,7 @@ export class LayoutDashboardAdminComponent {
     { id: 'tarifas', label: 'Gestión de Tarifas', icon: 'payments', route: 'tarifas' },
     { id: 'empleados', label: 'Empleados', icon: 'group', route: 'empleados' },
     { id: 'clientes', label: 'Clientes', icon: 'person', route: 'clientes' }
-    
+
   ];
 
   constructor(

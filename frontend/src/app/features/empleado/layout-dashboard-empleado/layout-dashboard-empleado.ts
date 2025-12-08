@@ -7,6 +7,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { TokenserviceService } from '../../../core/services/tokenservice.service';
+import { NotificacionesInappService, NotificacionInApp } from '../../../core/services/notificaciones-inapp.service';
 
 interface NavItem {
   id: string;
@@ -31,27 +32,55 @@ interface NavItem {
   styleUrls: ['./layout-dashboard-empleado.css']
 })
 export class LayoutDashboardEmpleadoComponent {
+
   sidebarOpen = true;
   screenWidth = window.innerWidth;
   empleado = { nombre: '', email: '' };
+
+  // 🟣 Notificaciones
+  notificaciones: NotificacionInApp[] = [];
+  cantidadNoLeidas = 0;
+  mostrarPanel = false;
+
+  usuarioId!: number;
+  rol: string = "EMPLEADO";
 
   ngOnInit(): void {
     this.empleado = {
       nombre: this.tokenService.getUserName(),
       email: this.tokenService.getUserEmail()
     };
+
+    this.usuarioId = Number(localStorage.getItem('idUsuario'));
+    this.cargarNotificaciones();
   }
 
-  // 👇 Agregamos la nueva opción de menú Notificaciones
+  cargarNotificaciones() {
+    this.notifService.getByUsuario(this.usuarioId, this.rol).subscribe((data) => {
+      this.notificaciones = data;
+      this.cantidadNoLeidas = data.filter(n => !n.leida).length;
+    });
+  }
+
+  toggleNotificaciones() {
+    this.mostrarPanel = !this.mostrarPanel;
+
+    if (this.mostrarPanel) {
+      this.notifService.marcarTodas(this.usuarioId, this.rol).subscribe(() => {
+        this.cantidadNoLeidas = 0;
+      });
+    }
+  }
+
+  // Navegación y otros métodos
   navItems: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard' },
     { id: 'entrada', label: 'Entrada de Vehículos', icon: 'directions_car', route: 'entrada-vehiculo' },
     { id: 'tickets', label: 'Buscar Tickets', icon: 'search', route: 'tickets' },
     { id: 'mapa', label: 'Mapa del Parking', icon: 'map', route: 'mapa' },
     { id: 'agenda-reservas', label: 'Agenda de Reservas', icon: 'event_available', route: 'agenda-reservas' },
-    { id: 'notificaciones', label: 'Notificaciones', icon: 'notifications', route: 'notificaciones' }, // 🆕
+    { id: 'notificaciones', label: 'Notificaciones', icon: 'notifications', route: 'notificaciones' },
     { id: 'reportes', label: 'Reportes', icon: 'insights', route: 'reportes' }
-
   ];
 
   toggleSidebar() {
@@ -63,7 +92,6 @@ export class LayoutDashboardEmpleadoComponent {
   }
 
   cerrarSesion() {
-    console.log('Sesión cerrada');
     localStorage.removeItem('token');
     localStorage.removeItem('idUsuario');
     this.router.navigate(['/login']);
@@ -81,6 +109,7 @@ export class LayoutDashboardEmpleadoComponent {
 
   constructor(
     private router: Router,
-    private tokenService: TokenserviceService
+    private tokenService: TokenserviceService,
+    private notifService: NotificacionesInappService
   ) {}
 }
