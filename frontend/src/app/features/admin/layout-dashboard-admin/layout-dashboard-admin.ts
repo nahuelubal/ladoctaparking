@@ -1,67 +1,75 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatListModule } from '@angular/material/list';
+import {Router, RouterOutlet} from '@angular/router';
+
+/* Angular Material Modules */
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { TokenserviceService } from '../../../core/services/tokenservice.service';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import { MatRippleModule } from '@angular/material/core';
 
-interface NavItem {
-  id: string;
-  label: string;
-  icon: string;
-  route: string;
-}
+import { TokenserviceService } from '../../../core/services/tokenservice.service';
 
 @Component({
   selector: 'app-layout-dashboard-admin',
   standalone: true,
+  templateUrl: './layout-dashboard-admin.html',
+  styleUrls: ['./layout-dashboard-admin.css'],
   imports: [
     CommonModule,
-    RouterModule,
-    MatSidenavModule,
-    MatToolbarModule,
-    MatListModule,
     MatIconModule,
-    MatButtonModule
-  ],
-  templateUrl: './layout-dashboard-admin.html',
-  styleUrls: ['./layout-dashboard-admin.css']
+    MatToolbarModule,
+    MatRippleModule,
+    MatButtonModule,
+    MatSidenavModule,
+    MatListModule,
+    RouterOutlet
+  ]
 })
 export class LayoutDashboardAdminComponent {
+
   sidebarOpen = true;
-  screenWidth = window.innerWidth;
+
   admin = { nombre: '', email: '' };
 
-  navItems: NavItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard' },
-    { id: 'reportes', label: 'Reportes', icon: 'bar_chart', route: 'reportes' },
-    { id: 'tarifas', label: 'Gestión de Tarifas', icon: 'payments', route: 'tarifas' },
-    { id: 'empleados', label: 'Empleados', icon: 'group', route: 'empleados' },
-    { id: 'clientes', label: 'Clientes', icon: 'person', route: 'clientes' }
-
+  navItems = [
+    { label: 'Dashboard', icon: 'dashboard', route: '/admin/dashboard' },
+    { label: 'Reportes', icon: 'bar_chart', route: '/admin/reportes' },
+    { label: 'Gestión de Tarifas', icon: 'payments', route: '/admin/tarifas' },
+    { label: 'Empleados', icon: 'group', route: '/admin/empleados' },
+    { label: 'Clientes', icon: 'person', route: '/admin/clientes' }
   ];
+
+  notificaciones = [
+    { mensaje: 'Nuevo ticket generado', fecha: new Date() },
+    { mensaje: 'Un cliente actualizó sus datos', fecha: new Date() }
+  ];
+
+  mostrarPanel = false;
+
+  get cantidadNoLeidas(): number {
+    return this.notificaciones.length;
+  }
 
   constructor(
     private router: Router,
-    private tokenService: TokenserviceService
+    private tokenService: TokenserviceService,
+    private eRef: ElementRef
   ) {}
 
-  ngOnInit(): void {
-    this.admin = {
-      nombre: this.tokenService.getUserName(),
-      email: this.tokenService.getUserEmail()
-    };
+  ngOnInit() {
+    this.admin.nombre = this.tokenService.getUserName();
+    this.admin.email = this.tokenService.getUserEmail();
   }
 
   toggleSidebar() {
     this.sidebarOpen = !this.sidebarOpen;
   }
 
-  navegar(ruta: string) {
-    this.router.navigate([`/admin/${ruta}`]);
+  navegar(r: string) {
+    this.router.navigate([r]);
   }
 
   cerrarSesion() {
@@ -70,13 +78,20 @@ export class LayoutDashboardAdminComponent {
     this.router.navigate(['/login']);
   }
 
-  @HostListener('window:resize', ['$event'])
-  onResize(event: any) {
-    this.screenWidth = event.target.innerWidth;
+  toggleNotificaciones() {
+    this.mostrarPanel = !this.mostrarPanel;
+  }
+
+  @HostListener('document:click', ['$event'])
+  clickFuera(event: any) {
+    if (!this.eRef.nativeElement.contains(event.target)) {
+      this.mostrarPanel = false;
+    }
   }
 
   get tituloActual(): string {
-    const item = this.navItems.find(i => this.router.url.includes(i.route));
-    return item ? item.label : 'Panel de Administración';
+    const route = this.router.url;
+    const found = this.navItems.find(i => route.includes(i.route.replace('/admin/', '')));
+    return found ? found.label : 'Dashboard';
   }
 }
