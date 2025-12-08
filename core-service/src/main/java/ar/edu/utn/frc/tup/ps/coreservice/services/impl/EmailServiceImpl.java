@@ -29,19 +29,15 @@ public class EmailServiceImpl implements EmailService {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(body, true);
-            helper.setFrom("notificaciones@ladoctaparking.com");
 
-            // Enviar correo
+            // ✔ USAR TU GMAIL VERIFICADO
+            helper.setFrom("sofib.doradoa@gmail.com", "LaDoctaParking");
+
             mailSender.send(mimeMessage);
-
             System.out.println("✅ Email enviado correctamente a " + to);
 
         } catch (Exception e) {
-            // NO reintentar, NO volver a enviar
             System.err.println("❌ Error al enviar email a " + to + ": " + e.getMessage());
-
-            // IMPORTANTE: el EmailService NO maneja estados de notificaciones.
-            // Ese control debe hacerlo NotificacionService, si lo necesitás.
         }
     }
 }

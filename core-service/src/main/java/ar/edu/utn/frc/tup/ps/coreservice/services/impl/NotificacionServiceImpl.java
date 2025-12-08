@@ -22,31 +22,57 @@ public class NotificacionServiceImpl implements NotificacionService {
 
     @Override
     public NotificacionDTO crear(NotificacionCreateDTO dto) {
+
+        // DEBUG: ver exactamente qué mail se está intentando enviar
+        System.out.println("📨 NUEVA NOTIFICACIÓN");
+        System.out.println("Destinatario: " + dto.getDestinatario());
+        System.out.println("Asunto: " + dto.getAsunto());
+        System.out.println("Cuerpo HTML:");
+        System.out.println(dto.getCuerpo());
+        System.out.println("--------------------------------------");
+
         Notificacion n = Notificacion.builder()
                 .canal("EMAIL")
                 .destinatario(dto.getDestinatario())
                 .asunto(dto.getAsunto())
                 .cuerpo(dto.getCuerpo())
                 .tipo(dto.getTipo() == null ? "GENERICA" : dto.getTipo())
-                .estado(dto.isEnviarAhora() ? "PENDIENTE" : "PENDIENTE") // arranca PENDIENTE igual
+                .estado("PENDIENTE") // siempre arranca así
                 .usuarioId(dto.getUsuarioId())
                 .creadoEn(LocalDateTime.now())
                 .build();
+
         n = repo.save(n);
 
+        // Si debe enviarse ahora, entonces enviamos
         if (dto.isEnviarAhora()) {
             try {
+                System.out.println("🚀 Enviando email...");
                 emailService.sendEmail(n.getDestinatario(), n.getAsunto(), n.getCuerpo());
+
                 n.setEstado("ENVIADA");
                 n.setEnviadoEn(LocalDateTime.now());
+
+                System.out.println("✅ Email enviado correctamente.");
+
             } catch (Exception ex) {
+
+                System.err.println("❌ ERROR al enviar email:");
+                System.err.println("Mensaje: " + ex.getMessage());
+
+                // MOSTRAR EL ERROR REAL
+                ex.printStackTrace();
+
                 n.setEstado("FALLIDA");
                 n.setError(ex.getMessage());
             }
+
             n = repo.save(n);
         }
+
         return mapper.map(n, NotificacionDTO.class);
     }
+
 
     @Override
     public Page<NotificacionDTO> listar(String destinatario, String tipo, String estado, Pageable pageable) {
