@@ -11,7 +11,10 @@ import ar.edu.utn.frc.tup.ps.user_service.service.EmailService;
 import ar.edu.utn.frc.tup.ps.user_service.service.NotificacionClient;
 import ar.edu.utn.frc.tup.ps.user_service.service.UserService;
 import ar.edu.utn.frc.tup.ps.user_service.utils.UserEmailTemplateUtil;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +32,12 @@ public class UserServiceImpl implements UserService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailService emailService;
     private final NotificacionClient notificacionClient;
+
+    // ***********************************************
+    // NUEVA CONFIG — ACA SE INYECTA LA URL DEL FRONT
+    // ***********************************************
+    @Value("${frontend.url}")
+    private String frontUrl;
 
     // ============================================================
     // ✨ CREAR CLIENTE
@@ -68,7 +77,7 @@ public class UserServiceImpl implements UserService {
 
         emailService.sendEmail(saved.getEmail(), "🎉 Bienvenido/a a LaDoctaParking", html);
 
-        // 🔔 NOTIFICACIÓN HACIA CORE-SERVICE
+        // 🔔 NOTIFICACIÓN A CORE-SERVICE
         NotificacionCreateDTO noti = NotificacionCreateDTO.builder()
                 .destinatario(saved.getEmail())
                 .asunto("🎉 Nuevo registro")
@@ -82,6 +91,7 @@ public class UserServiceImpl implements UserService {
 
         return toDto(saved);
     }
+
 
     // ============================================================
     // ✨ CREAR EMPLEADO
@@ -136,6 +146,7 @@ public class UserServiceImpl implements UserService {
         return toDto(saved);
     }
 
+
     // ============================================================
     // DTO helper
     // ============================================================
@@ -147,6 +158,7 @@ public class UserServiceImpl implements UserService {
                 .rol(user.getRol().getNombre())
                 .build();
     }
+
 
     // ============================================================
     // LISTADOS
@@ -162,6 +174,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.findAllByRolNombreAndActivoTrue("OPERADOR")
                 .stream().map(this::toDto).toList();
     }
+
 
     // ============================================================
     // EDITAR DATOS USUARIO
@@ -191,6 +204,10 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+
+    // ============================================================
+    // BAJA LÓGICA
+    // ============================================================
     @Override
     public void bajaLogica(Long id) {
         User user = userRepository.findById(id)
@@ -200,13 +217,15 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+
     @Override
     public Optional<User> findById(Long id) {
         return userRepository.findById(id);
     }
 
+
     // ============================================================
-    // ✨ RECUPERAR CONTRASEÑA (email bonito)
+    // 🔐 RECUPERAR CONTRASEÑA — CREA TOKEN Y MANDA EMAIL
     // ============================================================
     @Override
     public void solicitarResetPassword(String email) {
@@ -227,7 +246,8 @@ public class UserServiceImpl implements UserService {
 
         passwordResetTokenRepository.save(resetToken);
 
-        String link = "http://localhost:4200/reset-password?token=" + token;
+        // 🔸 ACA SE USA LA URL CONFIGURADA EN application.yml
+        String link = frontUrl + "/reset-password?token=" + token;
 
         // ✉ email con template profesional
         String contenido = """
@@ -255,8 +275,9 @@ public class UserServiceImpl implements UserService {
         emailService.sendEmail(user.getEmail(), "🔐 Recuperación de contraseña", html);
     }
 
+
     // ============================================================
-    // RESETEAR CONTRASEÑA
+    // 🔐 RESETEAR CONTRASEÑA — VALIDA TOKEN + ACTUALIZA PASSWORD
     // ============================================================
     @Override
     public void resetearPassword(ResetPasswordRequest request) {
