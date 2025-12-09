@@ -17,78 +17,173 @@
         </mat-select>
       </div>
 
-      <button mat-raised-button color="primary" class="btn-azul" (click)="abrirDialogoNuevoAbono()">
-        <mat-icon>add</mat-icon> Nuevo Abono
+      <button
+        mat-raised-button
+        color="primary"
+        class="btn-azul"
+        (click)="abrirDialogoNuevoAbono()">
+        <mat-icon>add</mat-icon>
+        Nuevo Abono
       </button>
     </div>
   </div>
 
   <!-- LISTA DE ABONOS -->
   @if (abonosFiltrados().length > 0) {
+
     <div class="tickets-list">
       @for (abono of abonosFiltrados(); track abono.id) {
+
         <div class="ticket-card">
           <div class="ticket-main">
+
+            <!-- INFO IZQUIERDA -->
             <div class="ticket-info">
               <!-- CABECERA CARD -->
               <div class="ticket-title">
                 <h3>{{ abono.patente }}</h3>
 
-                <span class="estado" [ngClass]="abono.estado">{{ abono.estado }}</span>
+                <span class="estado" [ngClass]="abono.estado">
+                  {{ abono.estado }}
+                </span>
 
                 <span class="estado-pago" [ngClass]="abono.pagado ? 'pagado' : 'pendiente'">
-                  <mat-icon>{{ abono.pagado ? 'check_circle' : 'error_outline' }}</mat-icon>
+                  <mat-icon>
+                    {{ abono.pagado ? 'check_circle' : 'error_outline' }}
+                  </mat-icon>
                   {{ abono.pagado ? 'Pagado' : 'Pendiente de pago' }}
                 </span>
               </div>
 
-              <!-- DATOS -->
+              <!-- DATOS PRINCIPALES -->
               <div class="ticket-data">
-                <div><mat-icon>local_parking</mat-icon> Espacio {{ abono.espacio }}</div>
-                <div><mat-icon>calendar_month</mat-icon>
-                  {{ abono.fechaInicio | date:'dd/MM/yyyy' }} - {{ abono.fechaFin | date:'dd/MM/yyyy' }}
+                <div>
+                  <mat-icon>local_parking</mat-icon>
+                  Espacio {{ abono.espacio }}
                 </div>
+
+                <div>
+                  <mat-icon>calendar_month</mat-icon>
+                  {{ abono.fechaInicio | date:'dd/MM/yyyy' }} -
+                  {{ abono.fechaFin   | date:'dd/MM/yyyy' }}
+                </div>
+
                 <div class="vehiculo-info">
                   <mat-icon>{{ getVehiculoIcon(abono.tipoVehiculoId) }}</mat-icon>
                   {{ getVehiculoNombre(abono.tipoVehiculoId) }}
                 </div>
               </div>
 
+              <!-- INFO EXTRA / MENSAJES -->
               <div class="ticket-extra">
                 <p>Vence: {{ abono.fechaFin | date:'dd/MM/yyyy' }}</p>
+
+                <!-- Mensaje de por qué NO puede renovar -->
+                @if (abono.pagado && !puedeRenovar(abono) && abono.estado !== 'VENCIDO') {
+                  <p class="info-renovacion">
+                    Podrás renovar este abono cuando falten 7 días o menos
+                    para el {{ abono.fechaFin | date:'dd/MM/yyyy' }}.
+                  </p>
+                }
               </div>
             </div>
 
-            <!-- LADO DERECHO -->
+            <!-- LADO DERECHO (ACCIONES) -->
             <div class="ticket-side">
               <p class="monto-label">Monto Mensual</p>
-              <p class="monto-valor">${{ abono.montoMensual | number }}</p>
+              <p class="monto-valor">
+                ${{ abono.montoMensual | number }}
+              </p>
 
               <!-- Solo mostrar acciones si NO está cancelado -->
               @if (abono.estado !== 'CANCELADO') {
-                <button mat-flat-button color="primary" class="btn-azul" (click)="realizarPago(abono)">
-                  <mat-icon>{{ abono.pagado ? 'autorenew' : 'credit_card' }}</mat-icon>
-                  {{ abono.pagado ? 'Renovar' : 'Pagar' }}
-                </button>
 
-                @if (abono.estado === 'ACTIVO') {
-                  <button mat-stroked-button color="warn" class="btn-cancelar-ticket" (click)="cancelar(abono)">
-                    <mat-icon>cancel</mat-icon> Cancelar
+                <!-- SI NO ESTÁ PAGADO → PAGAR -->
+                @if (!abono.pagado) {
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    class="btn-azul"
+                    (click)="realizarPago(abono)">
+                    <mat-icon>credit_card</mat-icon>
+                    Pagar
                   </button>
+                } @else {
+
+                  <!-- SI ESTÁ PAGADO → RENOVAR (si se puede) -->
+                  @if (puedeRenovar(abono)) {
+                    <button
+                      mat-flat-button
+                      color="primary"
+                      class="btn-azul"
+                      (click)="realizarPago(abono)">
+                      <mat-icon>autorenew</mat-icon>
+                      Renovar
+                    </button>
+                  } @else {
+                    <!-- Botón renovar deshabilitado con tooltip -->
+                    <button
+                      mat-flat-button
+                      color="primary"
+                      class="btn-azul"
+                      disabled
+                      matTooltip="Solo puedes renovar si el abono está vencido o dentro de 7 días de la fecha de vencimiento.">
+                      <mat-icon>autorenew</mat-icon>
+                      Renovar
+                    </button>
+                  }
                 }
+
+                <!-- CANCELAR -->
+                @if (puedeCancelar(abono)) {
+                  <button
+                    mat-stroked-button
+                    color="warn"
+                    class="btn-cancelar-ticket"
+                    (click)="cancelar(abono)">
+                    <mat-icon>cancel</mat-icon>
+                    Cancelar
+                  </button>
+                } @else {
+                  @if (abono.estado === 'ACTIVO') {
+                    <button
+                      mat-stroked-button
+                      color="warn"
+                      class="btn-cancelar-ticket"
+                      disabled
+                      matTooltip="Solo puedes cancelar dentro de los primeros 5 días desde el inicio del abono y si aún no fue pagado.">
+                      <mat-icon>cancel</mat-icon>
+                      Cancelar
+                    </button>
+
+                    <p class="info-cancelacion">
+                      No puedes cancelar este abono porque ya fue pagado
+                    </p>
+                  }
+                }
+
               } @else {
-                <p class="estado-cancelado-msg">Este abono está cancelado</p>
+                <p class="estado-cancelado-msg">
+                  Este abono está cancelado
+                </p>
               }
             </div>
+
           </div>
         </div>
+
       }
     </div>
+
   } @else {
     <div class="results-card">
       <p>No se encontraron abonos con este filtro</p>
-      <button mat-raised-button class="btn-azul" (click)="abrirDialogoNuevoAbono()">
-        <mat-icon>add</mat-icon> Contratar Primer Abono
+      <button
+        mat-raised-button
+        class="btn-azul"
+        (click)="abrirDialogoNuevoAbono()">
+        <mat-icon>add</mat-icon>
+        Contratar Primer Abono
       </button>
     </div>
   }

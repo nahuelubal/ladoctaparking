@@ -1,85 +1,284 @@
-/* --- CONTENEDOR GENERAL --- */
-.container {
-  padding: 24px 32px;
+/* ======== CONTENEDOR GENERAL ======== */
+.ticket-container {
+  background-color: #f7f9fc;
+  padding: 2rem 2.5rem;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+/* ======== CABECERA (TÍTULO + FILTROS) ======== */
+.filter-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.8rem 2rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  margin-bottom: 1.8rem;
+}
+
+.header-top {
+  margin-bottom: 1.4rem;
+}
+
+.filter-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #0a2342;
+  margin: 0;
+}
+
+.filter-card h2 mat-icon {
+  font-size: 1.5rem;
+  color: #0a2342;
+}
+
+.filter-card .subtitle {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0.4rem 0 0;
+}
+
+/* ======== FILTROS ======== */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
+  gap: 1.2rem;
+  align-items: flex-end;
+}
+
+.filter-item {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: 100%;
-
-  /* ❗ YA NO FORZAMOS HEIGHT */
-  /* height: calc(100vh - 64px);  <-- ELIMINADO */
-  /* overflow-y: auto;            <-- ELIMINADO */
 }
 
-/* --- TÍTULO --- */
-.title {
-  font-size: 1.9rem;
+.filter-item label {
   font-weight: 600;
-  color: #1976d2;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  color: #0a2342;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
 }
 
-/* --- FILTROS DE FECHAS --- */
-.filters {
+.filter-item-button {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
+  justify-content: flex-end;
+  align-items: flex-end;
 }
 
-/* --- TARJETAS DE KPIs --- */
-.cards {
+mat-form-field {
+  width: 100%;
+}
+
+mat-icon[matPrefix] {
+  color: #6b7280;
+  margin-right: 0.2rem;
+}
+
+/* ======== KPI CARDS ======== */
+.kpi-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.4rem;
+  margin-bottom: 1.8rem;
 }
 
-.card {
+.section-card {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+  padding: 0.6rem 1.2rem 1.2rem;
+}
+
+.kpi-card mat-card-content {
   text-align: center;
-  padding: 14px;
 }
 
-.card h2 {
-  margin-top: 6px;
+.kpi-card h2 {
+  margin-top: 0.4rem;
+  margin-bottom: 0.3rem;
   font-size: 2rem;
   font-weight: 700;
   color: #1976d2;
 }
 
-/* --- TABLAS --- */
+.kpi-card p {
+  margin: 0;
+  color: #6b7280;
+}
+
+/* ======== HEADER DE SECCIÓN (TÍTULO + ICONO) ======== */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-top: 0.4rem;
+}
+
+.section-header mat-icon {
+  font-size: 1.3rem;
+  color: #0a2342;
+}
+
+.section-header span {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0a2342;
+}
+
+/* ======== TABLAS ======== */
+.full-width {
+  margin-bottom: 1.5rem;
+}
+
 .table-report {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 16px;
+  margin-top: 1rem;
+  font-size: 0.9rem;
 }
 
-.table-report th, .table-report td {
-  padding: 10px 14px;
-  border-bottom: 1px solid #ddd;
+.table-report th,
+.table-report td {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
 }
 
 .table-report th {
   background: #f3f6fb;
   font-weight: 600;
+  color: #374151;
 }
 
-/* --- CONTENEDOR DE GRÁFICOS --- */
+.table-report tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.no-data {
+  margin-top: 1rem;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+/* ======== TOTALES (MENSUAL / ANUAL) ======== */
+.total-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.8rem 0 0.5rem;
+  padding: 0.4rem 0.8rem;
+  background-color: #eff6ff;
+  border-radius: 6px;
+}
+
+.total-label {
+  font-size: 0.9rem;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.total-value {
+  font-size: 1.1rem;
+  color: #1e40af;
+  font-weight: 700;
+}
+
+/* ======== BOTONES PERSONALIZADOS ======== */
+.btn-azul {
+  background-color: #001f3f !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.55rem 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-transform: none;
+}
+
+.btn-azul mat-icon {
+  font-size: 1.1rem;
+}
+
+.btn-azul:hover {
+  background-color: #002b63 !important;
+}
+
+.btn-azul-secundario {
+  background-color: #0a2342 !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.55rem 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-transform: none;
+}
+
+.btn-azul-secundario mat-icon {
+  font-size: 1.1rem;
+}
+
+/* ======== GRÁFICOS ======== */
 .charts {
-  margin-top: 20px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-  gap: 24px;
-  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+  padding-bottom: 1.5rem;
 }
 
-/* Tarjeta individual de gráfico */
 .chart-card {
-  height: 380px;
-  padding: 16px;
-  box-sizing: border-box;
+  height: 360px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+}
+
+.chart-content {
+  flex: 1;
+  position: relative;
+}
+
+.chart-content canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ======== RESPONSIVE ======== */
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-item-button {
+    justify-content: flex-start;
+  }
+
+  .ticket-container {
+    padding: 1.5rem 1.2rem;
+  }
+}
+
+/* ======== SCROLLBAR (OPCIONAL) ======== */
+.ticket-container::-webkit-scrollbar {
+  width: 10px;
+}
+
+.ticket-container::-webkit-scrollbar-track {
+  background: #e5e7eb;
+  border-radius: 10px;
+}
+
+.ticket-container::-webkit-scrollbar-thumb {
+  background-color: #0a2342;
+  border-radius: 10px;
+  border: 2px solid #e5e7eb;
+}
+
+.ticket-container::-webkit-scrollbar-thumb:hover {
+  background-color: #153e75;
 }

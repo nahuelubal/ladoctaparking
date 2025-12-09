@@ -10,6 +10,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 
 import { Chart, registerables } from 'chart.js';
 import { ReportesService } from '../core/services/reportes.service';
+import { MatIcon } from "@angular/material/icon";
 
 Chart.register(...registerables);
 
@@ -24,8 +25,9 @@ Chart.register(...registerables);
     MatFormFieldModule,
     MatDatepickerModule,
     MatInputModule,
-    MatNativeDateModule
-  ],
+    MatNativeDateModule,
+    MatIcon
+],
   templateUrl: './reportes.component.html',
   styleUrls: ['./reportes.component.css'],
   providers: [DatePipe]

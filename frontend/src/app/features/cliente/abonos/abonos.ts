@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
+
 import { AbonoService } from '../../../core/services/abono.service';
 import { PagoService } from '../../../core/services/pago.service';
 import { AbonoDialogComponent } from '../abono-dialog/abono-dialog';
@@ -30,11 +31,19 @@ type EstadoFiltro = 'TODOS' | 'ACTIVO' | 'VENCIDO' | 'CANCELADO';
 @Component({
   selector: 'app-abono-list',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatSelectModule, MatTooltipModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatIconModule,
+    MatSelectModule,
+    MatTooltipModule
+  ],
   templateUrl: './abonos.html',
   styleUrls: ['./abonos.css']
 })
 export class AbonosComponent implements OnInit {
+
   abonos = signal<Abono[]>([]);
   filtroEstado: EstadoFiltro = 'TODOS';
   loading = false;
@@ -45,21 +54,26 @@ export class AbonosComponent implements OnInit {
     private dialog: MatDialog
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.cargarAbonos();
   }
 
+  // ============================
+  //  Utils
+  // ============================
   private getUsuarioId(): number {
     const id = Number(localStorage.getItem('idUsuario'));
     return isNaN(id) ? 0 : id;
   }
 
-  cargarAbonos() {
+  // ============================
+  //  Carga de abonos
+  // ============================
+  cargarAbonos(): void {
     this.loading = true;
 
     const usuarioId = this.getUsuarioId();
     if (!usuarioId) {
-      console.error('No se encontró usuarioId en localStorage');
       this.abonos.set([]);
       this.loading = false;
       return;
@@ -73,7 +87,6 @@ export class AbonosComponent implements OnInit {
 
     obs.subscribe({
       next: (lista: Abono[]) => {
-        // Orden: ACTIVO primero, luego fechaFin desc
         const ordenados = [...lista].sort((a, b) => {
           if (a.estado === 'ACTIVO' && b.estado !== 'ACTIVO') return -1;
           if (a.estado !== 'ACTIVO' && b.estado === 'ACTIVO') return 1;
@@ -82,24 +95,25 @@ export class AbonosComponent implements OnInit {
         this.abonos.set(ordenados);
         this.loading = false;
       },
-      error: (err) => {
-        console.error('Error al cargar abonos', err);
+      error: () => {
         this.abonos.set([]);
         this.loading = false;
       }
     });
   }
 
-  /** 🔹 Abre el diálogo de creación */
-  abrirDialogoNuevoAbono() {
+  // ============================
+  //  Crear / Cancelar
+  // ============================
+  abrirDialogoNuevoAbono(): void {
     const dialogRef = this.dialog.open(AbonoDialogComponent, { width: '500px' });
+
     dialogRef.afterClosed().subscribe((resultado) => {
       if (resultado) this.cargarAbonos();
     });
   }
 
-  /** 🔹 Cancelar un abono activo */
-  cancelar(abono: Abono) {
+  cancelar(abono: Abono): void {
     if (confirm(`¿Seguro deseas cancelar el abono de la patente ${abono.patente}?`)) {
       this.abonoService.cancelar(abono.id).subscribe({
         next: () => this.cargarAbonos(),
@@ -108,37 +122,70 @@ export class AbonosComponent implements OnInit {
     }
   }
 
+  // ============================
+  //  Vehículo (icono / nombre)
+  // ============================
   getVehiculoNombre(id: number): string {
-    switch (id) {
-      case 1: return 'Auto';
-      case 2: return 'Moto';
-      case 3: return 'Camioneta';
-      default: return 'Vehículo';
-    }
+    return id === 1 ? 'Auto' : id === 2 ? 'Moto' : 'Camioneta';
   }
 
   getVehiculoIcon(id: number): string {
-    switch (id) {
-      case 1: return 'directions_car';
-      case 2: return 'two_wheeler';
-      case 3: return 'airport_shuttle';
-      default: return 'directions_car';
-    }
+    return id === 1 ? 'directions_car' : id === 2 ? 'two_wheeler' : 'airport_shuttle';
   }
 
-  /** 🔹 Pago / Renovación según estado */
-  realizarPago(abono: Abono) {
-    const metodoPagoId = 2; // Mercado Pago
+  // ============================
+  //  Pago / Renovación
+  // ============================
+  realizarPago(abono: Abono): void {
+    const metodoPagoId = 2;
     localStorage.setItem('abonoEnPago', abono.id.toString());
+
     this.pagoService.crearPagoAbono(abono.id, metodoPagoId).subscribe({
-      next: (pago) => {
-        if (pago.qrUrl) window.open(pago.qrUrl, '_blank');
-        else alert('Error al generar el link de pago.');
-      },
+      next: (pago) => pago.qrUrl ? window.open(pago.qrUrl, '_blank') : alert('Error al generar el link de pago.'),
       error: (err) => console.error('Error al realizar pago', err)
     });
   }
 
-  /** Mantengo el computed por si querés hacer filtros locales extra en el futuro */
+  puedeRenovar(abono: Abono): boolean {
+    if (!abono.pagado) return false;
+
+    const hoy = new Date();
+    const fechaFin = new Date(abono.fechaFin);
+    hoy.setHours(0, 0, 0, 0);
+    fechaFin.setHours(0, 0, 0, 0);
+
+    const diff = (fechaFin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24);
+
+    const vencido = fechaFin < hoy;
+    const cerca = !vencido && diff <= 7;
+
+    return vencido || cerca;
+  }
+
+  diasParaVencer(abono: Abono): number {
+    const hoy = new Date();
+    const fechaFin = new Date(abono.fechaFin);
+    hoy.setHours(0, 0, 0, 0);
+    fechaFin.setHours(0, 0, 0, 0);
+
+    const diff = (fechaFin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24);
+    return Math.max(0, Math.ceil(diff));
+  }
+
+  puedeCancelar(abono: Abono): boolean {
+    if (abono.estado !== 'ACTIVO') return false;
+    if (abono.pagado) return false;
+
+    const hoy = new Date();
+    const inicio = new Date(abono.fechaInicio);
+    hoy.setHours(0, 0, 0, 0);
+    inicio.setHours(0, 0, 0, 0);
+
+    const limite = new Date(inicio);
+    limite.setDate(limite.getDate() + 5);
+
+    return hoy < limite;
+  }
+
   abonosFiltrados = computed(() => this.abonos());
 }

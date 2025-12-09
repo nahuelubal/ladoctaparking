@@ -54,5 +54,6 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
     List<Pago> findByAbono_UsuarioIdOrderByFechaPagoDesc(Long usuarioId);
 
     List<Pago> findByTicket_UsuarioIdOrAbono_UsuarioIdOrderByFechaPagoDesc(Long id1, Long id2);
+    boolean existsByAbono_IdAndEstado(Long abonoId,EstadoPago estadoPago);
 }
 

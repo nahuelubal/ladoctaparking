@@ -194,7 +194,27 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         AbonoMensual abono = abonoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Abono no encontrado"));
 
-        if (abono.getEstado() == EstadoAbono.CANCELADO) return mapToDto(abono);
+        if (abono.getEstado() == EstadoAbono.CANCELADO) {
+            return mapToDto(abono);
+        }
+
+        boolean tienePagoConfirmado =
+                pagoRepository.existsByAbono_IdAndEstado(abono.getId(), EstadoPago.COMPLETADO);
+
+        if (tienePagoConfirmado) {
+            throw new IllegalStateException("No se puede cancelar un abono que ya fue pagado.");
+        }
+
+        LocalDate hoy = LocalDate.now();
+        LocalDate inicio = abono.getFechaInicio();
+
+        LocalDate limiteCancelacion = inicio.plusDays(5);
+
+        if (!hoy.isBefore(limiteCancelacion)) {
+            throw new IllegalStateException(
+                    "Solo puedes cancelar el abono dentro de los primeros 5 días desde su inicio."
+            );
+        }
 
         abono.setEstado(EstadoAbono.CANCELADO);
         abonoRepository.save(abono);
@@ -214,14 +234,31 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         AbonoMensual abono = abonoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Abono no encontrado"));
 
-        abono.setFechaFin(abono.getFechaFin().plusMonths(1));
-        if (abono.getEstado() != EstadoAbono.CANCELADO) {
-            abono.setEstado(EstadoAbono.ACTIVO);
+        if (abono.getEstado() == EstadoAbono.CANCELADO) {
+            throw new IllegalStateException("No se puede renovar un abono cancelado.");
         }
+
+        LocalDate hoy = LocalDate.now();
+        LocalDate fechaFinActual = abono.getFechaFin();
+
+        boolean vencido = fechaFinActual.isBefore(hoy);
+        boolean cercaDeVencimiento = !vencido && !fechaFinActual.isAfter(hoy.plusDays(7));
+
+        if (!vencido && !cercaDeVencimiento) {
+            throw new IllegalStateException(
+                    "Solo se puede renovar si el abono está vencido o próximo a vencer (hasta 7 días antes)."
+            );
+        }
+
+        LocalDate nuevaFechaFin = fechaFinActual.plusMonths(1);
+
+        abono.setFechaFin(nuevaFechaFin);
+        abono.setEstado(EstadoAbono.ACTIVO);
 
         AbonoMensual renovado = abonoRepository.save(abono);
         return mapToDto(renovado);
     }
+
 
     @Override
     @Transactional
@@ -244,8 +281,12 @@ public class AbonoMensualServiceImpl implements AbonoMensualService {
         dto.setFechaInicio(abono.getFechaInicio());
         dto.setFechaFin(abono.getFechaFin());
         dto.setEstado(abono.getEstado() != null ? abono.getEstado().name() : null);
-        dto.setEspacio(abono.getEspacio().getCodigo() != null ? abono.getEspacio().getCodigo() : null);
-        dto.setMontoMensual(abono.getTarifa().getMontoMensual() != null ? abono.getTarifa().getMontoMensual() : null);
+        dto.setEspacio(
+                abono.getEspacio() != null ? abono.getEspacio().getCodigo() : null
+        );
+        dto.setMontoMensual(
+                abono.getTarifa() != null ? abono.getTarifa().getMontoMensual() : null
+        );
 
         Pago pago = pagoRepository.findTopByAbono_IdOrderByFechaPagoDesc(abono.getId());
         boolean pagado = pago != null && pago.getEstado() == EstadoPago.COMPLETADO;

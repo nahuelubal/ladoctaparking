@@ -49,5 +49,5 @@ public interface AbonoMensualRepository extends JpaRepository<AbonoMensual, Long
                                                       @Param("from") LocalDate from,
                                                       @Param("to") LocalDate to);
 
-
+    boolean existsByPatenteAndFechaFinAfterAndFechaInicioBefore(String patente,LocalDate fecha, LocalDate fechaFin);
 }
