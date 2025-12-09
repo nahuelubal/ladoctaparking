@@ -19,17 +19,7 @@ spring:
       mode: always
       continue-on-error: true
 
-  mail:
-    host: sandbox.smtp.mailtrap.io
-    port: 2525
-    username: 6d48a4f134fa41
-    password: 70aa9a3a0fa1f0
-    properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
-      mail.smtp.starttls.required: true
-      mail.transport.protocol: smtp
-      mail.debug: true
+
 
 logging:
   level:
@@ -46,3 +36,6 @@ server:
 jwt:
   secret: 10df9c3909681d35c1ea87cf7bb928d4568d5944093c38b59d68ca9fd8f1f807
   expiration: 3600000
+frontend:
+  url: http://localhost:4200
+

@@ -49,6 +49,8 @@ public class PagoServiceImpl implements PagoService {
     private final EmailService emailService;
     private final NotificacionService notificacionService;
     private final UserServiceClient userServiceClient;
+    private final NotificacionInAppService notificacionInAppService;
+
 
     @Value("${mercadopago.access-token}")
     private String mpAccessToken;
@@ -85,6 +87,7 @@ public class PagoServiceImpl implements PagoService {
 
         // ------------------------- EFECTIVO -------------------------
         if ("Efectivo".equalsIgnoreCase(metodoPago.getNombre())) {
+
             pago.setEstado(EstadoPago.COMPLETADO);
             pago = pagoRepository.save(pago);
 
@@ -92,6 +95,15 @@ public class PagoServiceImpl implements PagoService {
             ticketRepository.save(ticket);
 
             enviarEmailYNotificacionPagoTicket(pago, ticket);
+
+            // 🟢 Notificación interna (CLIENTE)
+            if (ticket.getUsuarioId() != null) {
+                notificacionInAppService.crear(
+                        ticket.getUsuarioId(),
+                        "CLIENTE",
+                        "Tu pago fue registrado correctamente."
+                );
+            }
         }
 
         // ---------------------- MERCADO PAGO -----------------------
@@ -106,6 +118,8 @@ public class PagoServiceImpl implements PagoService {
             } catch (Exception e) {
                 throw new RuntimeException("Error generando link de Mercado Pago: " + e.getMessage(), e);
             }
+
+
         }
 
         PagoDTO pagoDTOResponse = mapToDto(pago);
@@ -253,6 +267,14 @@ public class PagoServiceImpl implements PagoService {
             ticket.setEstado(EstadoTicket.PAGADO);
             ticketRepository.save(ticket);
             enviarEmailYNotificacionPagoTicket(pago, ticket);
+            if (ticket.getUsuarioId() != null) {
+                notificacionInAppService.crear(
+                        ticket.getUsuarioId(),
+                        "CLIENTE",
+                        "Tu pago fue confirmado."
+                );
+            }
+
         }
 
         return mapToDto(pago);

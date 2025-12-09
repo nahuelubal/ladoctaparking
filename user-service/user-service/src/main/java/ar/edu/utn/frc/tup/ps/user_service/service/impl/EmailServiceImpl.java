@@ -8,6 +8,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+import java.io.UnsupportedEncodingException;
+
 @Service
 @RequiredArgsConstructor
 public class EmailServiceImpl implements EmailService {
@@ -21,14 +23,20 @@ public class EmailServiceImpl implements EmailService {
             MimeMessageHelper helper =
                     new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
+            // 🔴 AGREGADO: remitente válido (el mismo que ya funciona en core-service)
+            helper.setFrom("sofib.doradoa@gmail.com", "LaDoctaParking");
+
+            // Datos del destinatario
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(bodyHtml, true); // true = HTML
+            helper.setText(bodyHtml, true); // true → HTML
 
+            // Enviar
             mailSender.send(mimeMessage);
 
-        } catch (MessagingException e) {
+        } catch (MessagingException | UnsupportedEncodingException e) {
             throw new RuntimeException("Error al enviar email", e);
         }
     }
+
 }

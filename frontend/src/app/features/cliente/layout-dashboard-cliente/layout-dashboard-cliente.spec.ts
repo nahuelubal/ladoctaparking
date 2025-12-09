@@ -1,18 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {LayoutDashboardClienteComponent} from './layout-dashboard-cliente';
 
-import { LayoutDashboardCliente } from './layout-dashboard-cliente';
-
-describe('LayoutDashboardCliente', () => {
-  let component: LayoutDashboardCliente;
-  let fixture: ComponentFixture<LayoutDashboardCliente>;
+describe('LayoutDashboardClienteComponent', () => {
+  let component: LayoutDashboardClienteComponent;
+  let fixture: ComponentFixture<LayoutDashboardClienteComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LayoutDashboardCliente]
-    })
-    .compileComponents();
+      imports: [LayoutDashboardClienteComponent]
+    }).compileComponents();
 
-    fixture = TestBed.createComponent(LayoutDashboardCliente);
+    fixture = TestBed.createComponent(LayoutDashboardClienteComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -21,3 +19,4 @@ describe('LayoutDashboardCliente', () => {
     expect(component).toBeTruthy();
   });
 });
+

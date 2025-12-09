@@ -1,65 +1,90 @@
 <div class="dashboard-container">
+  <!-- Sidebar -->
   <aside class="sidebar" [class.collapsed]="!sidebarOpen">
+
+    <!-- Logo -->
     <div class="logo">
       <div class="icon">
         <mat-icon>local_parking</mat-icon>
       </div>
-      @if (sidebarOpen) {
-        <span class="logo-text">LaDoctaParking</span>
-      }
+      <span *ngIf="sidebarOpen" class="logo-text">LaDoctaParking</span>
     </div>
 
+    <!-- Navigation -->
     <nav class="nav-list">
-      @for (item of navItems; track item.id) {
-        <a
-          matRipple
-          (click)="navegar(item.route)"
-          routerLinkActive="active-link"
-          class="nav-item"
-        >
-          <mat-icon>{{ item.icon }}</mat-icon>
-          @if (sidebarOpen) {
-            <span>{{ item.label }}</span>
-          }
-        </a>
-      }
+      <a
+        *ngFor="let item of navItems"
+        matRipple
+        (click)="navegar(item.route)"
+        routerLinkActive="active-link"
+        class="nav-item"
+      >
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span *ngIf="sidebarOpen">{{ item.label }}</span>
+      </a>
     </nav>
 
+    <!-- Bottom section -->
     <div class="bottom-section">
       <div class="empleado-info">
         <div class="empleado-avatar">{{ admin.nombre.charAt(0) }}</div>
-        @if (sidebarOpen) {
-          <div class="empleado-data">
-            <p class="nombre">{{ admin.nombre }}</p>
-            <p class="email">{{ admin.email }}</p>
-          </div>
-        }
+        <div class="empleado-data" *ngIf="sidebarOpen">
+          <p class="nombre">{{ admin.nombre }}</p>
+          <p class="email">{{ admin.email }}</p>
+        </div>
       </div>
 
       <button mat-button class="logout-btn" (click)="cerrarSesion()">
         <mat-icon>logout</mat-icon>
-        @if (sidebarOpen) {
-          <span>Cerrar Sesión</span>
-        }
+        <span *ngIf="sidebarOpen">Cerrar Sesión</span>
       </button>
     </div>
+
   </aside>
 
+  <!-- Main content -->
   <main class="main-content" [class.expanded]="sidebarOpen">
+
+    <!-- Header -->
     <mat-toolbar class="header">
       <button mat-icon-button (click)="toggleSidebar()">
         <mat-icon>menu</mat-icon>
       </button>
+
       <span class="header-title">{{ tituloActual }}</span>
+
       <span class="spacer"></span>
-      <button mat-icon-button>
+
+      <!-- Campanita -->
+      <button mat-icon-button (click)="toggleNotificaciones()" class="notif-btn">
         <mat-icon>notifications</mat-icon>
-        <span class="notif-dot"></span>
+        <span class="badge" *ngIf="cantidadNoLeidas > 0">{{ cantidadNoLeidas }}</span>
       </button>
     </mat-toolbar>
 
+    <!-- Panel Notificaciones -->
+    <div class="panel-notificaciones" *ngIf="mostrarPanel">
+      <h4>Notificaciones</h4>
+
+      <div *ngIf="notificaciones.length === 0">
+        No tenés notificaciones nuevas.
+      </div>
+
+      <div *ngFor="let n of notificaciones" class="notif-item">
+        <p>{{ n.mensaje }}</p>
+        <small>{{ n.fecha | date:'short' }}</small>
+      </div>
+    </div>
+
+    <!-- Contenido dinámico -->
     <div class="content">
       <router-outlet></router-outlet>
     </div>
+
+    <!-- Footer -->
+    <footer class="footer-terminos">
+      <a routerLink="/terminos">Términos y Condiciones</a>
+    </footer>
+
   </main>
 </div>

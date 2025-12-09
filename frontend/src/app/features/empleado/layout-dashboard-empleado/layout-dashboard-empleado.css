@@ -230,3 +230,38 @@
     margin-left: 0;
   }
 }
+.notif-btn {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #fbbf24;
+  color: white;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 50%;
+}
+
+.panel-notificaciones {
+  position: absolute;
+  right: 20px;
+  top: 70px;
+  width: 280px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  padding: 12px;
+  z-index: 999;
+}
+
+.notif-item {
+  padding: 8px 0;
+  border-bottom: 1px solid #ddd;
+}
+.notif-item:last-child {
+  border-bottom: none;
+}
+

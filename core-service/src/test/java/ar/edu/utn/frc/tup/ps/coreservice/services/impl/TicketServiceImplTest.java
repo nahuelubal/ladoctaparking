@@ -6,6 +6,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 
 import ar.edu.utn.frc.tup.ps.coreservice.services.EmailService;
+import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionInAppService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,9 @@ class TicketServiceImplTest {
     private TicketServiceImpl ticketService;
     private NotificacionService notificacionService;
 
+    private NotificacionInAppService notificacionInAppService;
+
+
     @BeforeEach
     void setUp() {
         ticketRepository = mock(TicketRepository.class);
@@ -48,6 +52,7 @@ class TicketServiceImplTest {
         pagoRepository = mock(PagoRepository.class);
         reservaRepository = mock(ReservaRepository.class);
         notificacionService = mock(NotificacionService.class);
+        notificacionInAppService = mock(NotificacionInAppService.class);
 
         ticketService = new TicketServiceImpl(
                 ticketRepository,
@@ -58,7 +63,8 @@ class TicketServiceImplTest {
                 userServiceClient,
                 pagoRepository,
                 reservaRepository,
-                notificacionService
+                notificacionService,
+                notificacionInAppService
         );
     }
 

@@ -8,17 +8,7 @@ spring:
     password: pass_core
     driver-class-name: com.mysql.cj.jdbc.Driver
 
-  mail:
-    host: sandbox.smtp.mailtrap.io
-    port: 2525
-    username: 6d48a4f134fa41
-    password: 70aa9a3a0fa1f0
-    properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
-      mail.smtp.starttls.required: true
-      mail.transport.protocol: smtp
-      mail.debug: true
+
 
   jpa:
     hibernate:
