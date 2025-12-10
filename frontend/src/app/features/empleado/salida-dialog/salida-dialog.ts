@@ -51,12 +51,9 @@ export class SalidaDialog implements OnInit {
       );
 
       if (this.tarifaActual) {
-        // Solo recalcula monto si el ticket aún no tiene salida registrada
         if (this.data.estado === 'PENDIENTE_PAGO' && this.data.montoTotal) {
-          // Ya se calculó antes: usa el valor original del backend
           this.data.horaSalida = new Date(this.data.horaSalida);
         } else {
-          // Calcula normalmente
           this.data.montoTotal = this.calcularMonto(this.data);
           this.data.horaSalida = this.horaSalidaPreview;
         }
@@ -67,14 +64,14 @@ export class SalidaDialog implements OnInit {
     this.pagoService.getMetodos().subscribe(m => {
       this.metodos = m;
     });
+
     if (this.data.estado === 'PENDIENTE_PAGO') {
       this.metodoPago = 'mercadopago';
 
-      // 🔹 Buscar pago pendiente asociado a este ticket
       this.pagoService.obtenerPorTicket(this.data.id).subscribe({
         next: (pagos) => {
           if (pagos && pagos.length > 0) {
-            const pago = pagos[0]; // ✅ Tomamos el primero (asumiendo que hay uno solo)
+            const pago = pagos[0];
             this.pagoId = pago.id;
             this.qrUrl = pago.qrUrl || null;
             this.qrBase64 = pago.qrBase64 ? `data:image/png;base64,${pago.qrBase64}` : null;
@@ -87,12 +84,127 @@ export class SalidaDialog implements OnInit {
       });
     }
   }
+
   // ==========================
   // UTILIDADES
   // ==========================
 
   private normalizar(nombre: string): string {
     return nombre.toLowerCase().replace(/\s+/g, '');
+  }
+
+  /** 👉 NUEVO: ventana externa para el cliente con el QR */
+  private abrirVentanaQr(pago: any): void {
+    const win = window.open('', '_blank');
+    if (!win) {
+      console.error('❌ No se pudo abrir la ventana para el QR (pop-up bloqueado).');
+      return;
+    }
+
+    const qrSrc = pago.qrBase64
+      ? `data:image/png;base64,${pago.qrBase64}`
+      : (pago.qrUrl ?? '');
+
+    const alias = pago.alias ?? '';
+
+    win.document.write(`
+      <html>
+        <head>
+          <title>Pago con QR - La Docta Parking</title>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <style>
+            body {
+              margin: 0;
+              font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+              background: #0f172a;
+              color: #e5e7eb;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              min-height: 100vh;
+            }
+            .wrapper {
+              text-align: center;
+              padding: 24px 20px;
+              background: #020617;
+              border-radius: 16px;
+              box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+              max-width: 360px;
+              width: 100%;
+            }
+            h1 {
+              font-size: 1.3rem;
+              margin-bottom: 4px;
+            }
+            .sub {
+              font-size: 0.9rem;
+              color: #9ca3af;
+              margin-bottom: 16px;
+            }
+            .qr-box {
+              background: #020617;
+              border-radius: 12px;
+              padding: 12px;
+              margin-bottom: 12px;
+            }
+            .qr-box img {
+              width: 260px;
+              height: 260px;
+              border-radius: 8px;
+              background: white;
+            }
+            .alias {
+              margin-top: 8px;
+              font-size: 0.95rem;
+            }
+            .alias span {
+              font-weight: 600;
+              color: #38bdf8;
+            }
+            .link-btn {
+              display: inline-block;
+              margin-top: 14px;
+              padding: 8px 16px;
+              border-radius: 999px;
+              background: #2563eb;
+              color: white;
+              text-decoration: none;
+              font-size: 0.9rem;
+            }
+            .link-btn:hover {
+              background: #1d4ed8;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="wrapper">
+            <h1>Pagá con Mercado Pago</h1>
+            <p class="sub">Escaneá el código desde tu app para completar el pago.</p>
+
+            <div class="qr-box">
+              ${
+                pago.qrBase64
+                  ? `<img src="${qrSrc}" alt="QR de pago" />`
+                  : (pago.qrUrl
+                      ? `<a href="${pago.qrUrl}" target="_blank" class="link-btn">Abrir enlace de pago</a>`
+                      : '<p>No se pudo generar el QR.</p>'
+                    )
+              }
+            </div>
+
+            ${
+              alias
+                ? `<p class="alias">Alias: <span>${alias}</span></p>`
+                : ''
+            }
+          </div>
+        </body>
+      </html>
+    `);
+
+    win.document.close();
+    win.focus();
   }
 
   /** Cambiar método de pago */
@@ -104,7 +216,6 @@ export class SalidaDialog implements OnInit {
     this.pagoId = null;
   }
 
-  /** Calcula monto total dinámico */
   calcularMonto(ticket: any): number {
     if (!ticket || !ticket.horaEntrada || !this.tarifaActual) return 0;
 
@@ -114,14 +225,13 @@ export class SalidaDialog implements OnInit {
     return diffHoras * this.tarifaActual.montoPorHora;
   }
 
-  /** Calcula duración visual */
   calcularDuracion(entrada: string, salida: any): string {
-  const start = new Date(entrada);
-  const end = new Date(salida); // ✅ fuerza conversión a Date
-  const diff = Math.abs(end.getTime() - start.getTime());
-  const horas = Math.ceil(diff / (1000 * 60 * 60));
-  return `${horas}h`;
-}
+    const start = new Date(entrada);
+    const end = new Date(salida);
+    const diff = Math.abs(end.getTime() - start.getTime());
+    const horas = Math.ceil(diff / (1000 * 60 * 60));
+    return `${horas}h`;
+  }
 
   cancelar(): void {
     this.dialogRef.close({ confirmado: false });
@@ -135,7 +245,6 @@ export class SalidaDialog implements OnInit {
   public generarLinkMercadoPago(): void {
     this.cargandoQR = true;
 
-    // Si el ticket ya está pendiente de pago, no se recalcula la salida
     const registrarSalida$ = (this.data.estado === 'ACTIVO')
       ? this.ticketService.registrarSalida(this.data.id)
       : of(this.data);
@@ -166,7 +275,10 @@ export class SalidaDialog implements OnInit {
             this.alias = pago.alias || null;
             this.cargandoQR = false;
 
-            // Abrir el link solo si no se devolvió QR base64
+            // 👉 Nuevo: abrir pantalla externa con el QR para el cliente
+            this.abrirVentanaQr(pago);
+
+            // (Opcional) seguir dejando este comportamiento:
             if (this.qrUrl && !this.qrBase64) {
               window.open(this.qrUrl, '_blank');
             }
@@ -184,7 +296,6 @@ export class SalidaDialog implements OnInit {
     });
   }
 
-  /** 2️⃣ Completar pago manualmente */
   public marcarPagoCompletado(): void {
     if (!this.pagoId) return;
 
@@ -197,7 +308,6 @@ export class SalidaDialog implements OnInit {
     });
   }
 
-  /** 3️⃣ Confirmar y cerrar ticket (solo efectivo) */
   public cerrarConEfectivo(): void {
     const metodo = this.metodos.find(m => this.normalizar(m.nombre) === 'efectivo');
     if (!metodo) {
@@ -216,5 +326,4 @@ export class SalidaDialog implements OnInit {
       error: (err) => console.error('Error registrando salida:', err)
     });
   }
-  
 }

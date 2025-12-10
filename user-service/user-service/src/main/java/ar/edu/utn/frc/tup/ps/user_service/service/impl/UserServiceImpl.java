@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.ps.user_service.service.impl;
 
+import ar.edu.utn.frc.tup.ps.user_service.configs.EmailAlreadyRegisteredException;
 import ar.edu.utn.frc.tup.ps.user_service.dto.*;
 import ar.edu.utn.frc.tup.ps.user_service.entities.PasswordResetToken;
 import ar.edu.utn.frc.tup.ps.user_service.entities.Role;
@@ -46,7 +47,7 @@ public class UserServiceImpl implements UserService {
     public UserDto crearCliente(ClienteRegisterRequest userDto) {
 
         if (userRepository.existsByEmail(userDto.getEmail())) {
-            throw new RuntimeException("El email ya está registrado");
+            throw new EmailAlreadyRegisteredException(userDto.getEmail());
         }
 
         Role clienteRole = roleRepository.findByNombre("CLIENTE")

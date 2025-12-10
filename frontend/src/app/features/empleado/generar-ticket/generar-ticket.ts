@@ -5,7 +5,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';   // 👈 NUEVO
 import { TicketDialogComponent } from '../ticket-dialog/ticket-dialog';
 import { TicketService } from '../../../core/services/ticket.service';
 
@@ -20,7 +21,8 @@ import { TicketService } from '../../../core/services/ticket.service';
     MatButtonModule,
     MatInputModule,
     MatDialogModule,
-    HttpClientModule
+    HttpClientModule,
+    MatSnackBarModule       
   ],
   templateUrl: './generar-ticket.html',
   styleUrls: ['./generar-ticket.css']
@@ -33,7 +35,8 @@ export class GenerarTicketComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private dialog: MatDialog,
-    private ticketService: TicketService
+    private ticketService: TicketService,
+    private snackBar: MatSnackBar      
   ) {}
 
   ngOnInit() {
@@ -57,6 +60,7 @@ export class GenerarTicketComponent implements OnInit {
       patente: this.form.value.patente.toUpperCase(),
       tipoVehiculoId: this.form.value.tipoVehiculo
     };
+
     this.ticketService.registrarEntrada(data).subscribe({
       next: (ticket) => {
         this.cargando = false;
@@ -66,9 +70,24 @@ export class GenerarTicketComponent implements OnInit {
         });
         this.form.reset();
       },
-      error: (err) => {
+      error: (err: HttpErrorResponse) => {
         this.cargando = false;
         console.error('Error al registrar entrada', err);
+
+        const mensaje =
+          err.error?.message ||
+          err.error ||
+          'Error al registrar la entrada del vehículo.';
+
+        if (mensaje.toLowerCase().includes('patente')) {
+          this.form.get('patente')?.setErrors({ duplicada: true });
+        }
+
+        this.snackBar.open(mensaje, 'Cerrar', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top'
+        });
       }
     });
   }

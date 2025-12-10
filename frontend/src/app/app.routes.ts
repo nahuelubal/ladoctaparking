@@ -99,7 +99,6 @@ export const routes: Routes = [
       { path: 'tickets', component: TicketBuscarComponent },
       { path: 'mapa', component: MapaParkingComponent },
       { path: 'reportes', component: ReportesComponent },
-
       {
         path: 'agenda-reservas',
         loadComponent: () =>

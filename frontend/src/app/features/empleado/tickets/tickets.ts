@@ -11,6 +11,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { TicketService } from '../../../core/services/ticket.service';
 import { SalidaDialog } from '../salida-dialog/salida-dialog';
 import { TarifaService } from '../../../core/services/tarifa.service';
+import { TicketSalidaDialogComponent } from '../ticket-salida-info/ticket-salida-info';
 
 @Component({
   selector: 'app-ticket-buscar',
@@ -69,48 +70,67 @@ export class TicketBuscarComponent implements OnInit {
       error: (err) => console.error('Error al cargar tickets', err)
     });
   }
+  private aplicarFiltroEstado(lista: any[], status: string): any[] {
+    if (!status || status === 'all') return lista;
+    return lista.filter(t => t.estado === status);
+  }
 
   filtrarTickets() {
     const { searchType, searchTerm, status } = this.form.value;
     const term = searchTerm.trim().toUpperCase(); // 🔹 forzamos mayúsculas
 
+    // =====================================================
+    // 🔍 CASO: HAY TÉRMINO DE BÚSQUEDA (CÓDIGO / PATENTE)
+    // =====================================================
     if (term) {
       if (searchType === 'codigo') {
         this.ticketService.buscarPorCodigo(term).subscribe({
-          next: (ticket) => this.filteredTickets = ticket ? [ticket] : [],
-          error: () => this.filteredTickets = []
+          next: (resp) => {
+            const lista = Array.isArray(resp) ? resp : [resp];
+            this.filteredTickets = this.aplicarFiltroEstado(lista, status);
+          },
+          error: () => (this.filteredTickets = [])
         });
       } else if (searchType === 'patente') {
         this.ticketService.buscarPorPatente(term).subscribe({
           next: (resp) => {
-            // 🔹 si devuelve array lo dejamos, si devuelve objeto lo envolvemos
-            this.filteredTickets = Array.isArray(resp) ? resp : [resp];
+            const lista = Array.isArray(resp) ? resp : [resp];
+            this.filteredTickets = this.aplicarFiltroEstado(lista, status);
           },
-          error: () => this.filteredTickets = []
+          error: () => (this.filteredTickets = [])
         });
       }
       return;
     }
-
-    // 🔹 Filtros por estado
     switch (status) {
       case 'all':
-        this.ticketService.getAllTickets(true).subscribe((data) => this.filteredTickets = data);
+        this.ticketService.getAllTickets(true).subscribe(
+          (data) => (this.filteredTickets = data)
+        );
         break;
       case 'ACTIVO':
-        this.ticketService.getActivos().subscribe((data) => this.filteredTickets = data);
+        this.ticketService.getActivos().subscribe(
+          (data) => (this.filteredTickets = data)
+        );
         break;
       case 'PAGADO':
-        this.ticketService.getPagados().subscribe((data) => this.filteredTickets = data);
+        this.ticketService.getPagados().subscribe(
+          (data) => (this.filteredTickets = data)
+        );
         break;
       case 'CANCELADO':
-        this.ticketService.getCancelados().subscribe((data) => this.filteredTickets = data);
+        this.ticketService.getCancelados().subscribe(
+          (data) => (this.filteredTickets = data)
+        );
         break;
       case 'PENDIENTE_PAGO':
-        this.ticketService.getPendientesPago().subscribe((data) => this.filteredTickets = data);
+        this.ticketService.getPendientesPago().subscribe(
+          (data) => (this.filteredTickets = data)
+        );
         break;
     }
   }
+
 
   abrirDialogSalida(ticket: any) {
     const dialogRef = this.dialog.open(SalidaDialog, {
@@ -179,5 +199,12 @@ export class TicketBuscarComponent implements OnInit {
 
     return tarifa ? diffHoras * tarifa.montoPorHora : 0;
   }
-  
+  imprimirTicketSalida(ticket: any) {
+  this.dialog.open(TicketSalidaDialogComponent, {
+    width: '450px',
+    data: ticket,
+    autoFocus: false,
+    panelClass: 'dialog-rounded'
+  });
+}
 }

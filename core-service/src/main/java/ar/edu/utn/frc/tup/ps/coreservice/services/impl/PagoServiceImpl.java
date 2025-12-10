@@ -10,6 +10,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.entities.*;
 import ar.edu.utn.frc.tup.ps.coreservice.repositories.*;
 import ar.edu.utn.frc.tup.ps.coreservice.services.*;
 import ar.edu.utn.frc.tup.ps.coreservice.utils.EmailTemplateUtil;
+import com.mercadopago.MercadoPagoConfig;
 import com.mercadopago.client.payment.PaymentClient;
 import com.mercadopago.client.preference.*;
 import com.mercadopago.exceptions.MPApiException;
@@ -29,6 +30,7 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 
+import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
@@ -219,10 +221,15 @@ public class PagoServiceImpl implements PagoService {
 
         log.info("🟢 Generando preferencia para Ticket #" + pago.getTicket().getCodigoUnico());
 
-        com.mercadopago.MercadoPagoConfig.setAccessToken(mpAccessToken);
-        PreferenceClient client = new PreferenceClient();
+
+        if (pago.getMonto() == null || pago.getMonto().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("El monto del pago debe ser mayor que 0.");
+        }
 
         BigDecimal unitPrice = pago.getMonto().setScale(2, RoundingMode.HALF_UP);
+
+        MercadoPagoConfig.setAccessToken(mpAccessToken);
+        PreferenceClient client = new PreferenceClient();
 
         PreferenceItemRequest item = PreferenceItemRequest.builder()
                 .title("Pago Ticket #" + pago.getTicket().getCodigoUnico())
@@ -231,21 +238,41 @@ public class PagoServiceImpl implements PagoService {
                 .currencyId("ARS")
                 .build();
 
+        // ============================
+        // BACK URLS PARA REDIRECCIÓN
+        // ============================
         PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
                 .success("http://localhost:4200/pago-exitoso")
                 .failure("http://localhost:4200/pago-fallido")
                 .pending("http://localhost:4200/pago-pendiente")
                 .build();
 
+        // ============================
+        // REQUEST A MERCADO PAGO
+        // ============================
         PreferenceRequest request = PreferenceRequest.builder()
                 .items(List.of(item))
                 .backUrls(backUrls)
-                .autoReturn("approved")
+                .notificationUrl("https://unlaureled-lyndon-pseudolegal.ngrok-free.dev/api/pagos/webhook")
                 .externalReference(String.valueOf(pago.getId()))
                 .build();
 
-        Preference preference = client.create(request);
-        return preference.getInitPoint();
+        try {
+            Preference preference = client.create(request);
+            return preference.getInitPoint();
+
+        } catch (MPApiException e) {
+            log.error("❌ Error Mercado Pago TICKET - status: {}, response: {}",
+                    e.getStatusCode(),
+                    e.getApiResponse() != null ? e.getApiResponse().getContent() : "null",
+                    e
+            );
+            throw e;
+
+        } catch (MPException e) {
+            log.error("❌ Error SDK Mercado Pago TICKET", e);
+            throw e;
+        }
     }
 
 
@@ -373,31 +400,96 @@ public class PagoServiceImpl implements PagoService {
     // ============================================================
     // =============== PROCESAR WEBHOOK MP ========================
     // ============================================================
+    // ============================================================
+// =============== PROCESAR WEBHOOK MP ========================
+// ============================================================
     @Override
+    @Transactional
     public void procesarWebhook(Map<String, Object> body, String type, String idTopic)
             throws MPException, MPApiException {
 
-        if (!"payment".equals(type)) return;
+        log.info("📩 Webhook MercadoPago recibido: type={}, idTopic={}, body={}", type, idTopic, body);
 
-        String paymentId = (body.get("data") != null)
-                ? ((Map<String, Object>) body.get("data")).get("id").toString()
-                : idTopic;
+        if (type == null || !"payment".equalsIgnoreCase(type)) {
+            log.info("🔎 Webhook ignorado, type={}", type);
+            return;
+        }
 
+        String paymentIdStr = null;
+
+        if (body != null && body.get("data") instanceof Map<?, ?> dataMap) {
+            Object idObj = dataMap.get("id");
+            if (idObj != null) {
+                paymentIdStr = idObj.toString();
+            }
+        }
+
+        if (paymentIdStr == null && idTopic != null) {
+            paymentIdStr = idTopic;
+        }
+
+        if (paymentIdStr == null) {
+            log.warn("⚠ No se pudo determinar el paymentId desde el webhook.");
+            return;
+        }
+
+        log.info("🔎 Consultando pago MP id={}", paymentIdStr);
+
+        MercadoPagoConfig.setAccessToken(mpAccessToken);
         PaymentClient client = new PaymentClient();
-        Payment payment = client.get(Long.valueOf(paymentId));
+        Payment payment = client.get(Long.valueOf(paymentIdStr));
 
-        if ("approved".equalsIgnoreCase(payment.getStatus())) {
+        log.info("🔎 Payment MP obtenido: id={}, status={}, externalReference={}",
+                payment.getId(), payment.getStatus(), payment.getExternalReference());
 
-            Long pagoId = Long.valueOf(payment.getExternalReference());
-            Pago pago = pagoRepository.findById(pagoId)
-                    .orElseThrow(() -> new RuntimeException("Pago no encontrado"));
+        if (!"approved".equalsIgnoreCase(payment.getStatus())) {
+            log.info("ℹ Payment {} no está aprobado (status={}), no se actualiza nada.",
+                    payment.getId(), payment.getStatus());
+            return;
+        }
 
-            pago.setEstado(EstadoPago.COMPLETADO);
-            pagoRepository.save(pago);
+        Long pagoId = Long.valueOf(payment.getExternalReference());
+        Pago pago = pagoRepository.findById(pagoId)
+                .orElseThrow(() -> new RuntimeException("Pago no encontrado para id=" + pagoId));
 
-            log.info("💲 Pago #" + pagoId + " confirmado por webhook.");
+        pago.setEstado(EstadoPago.COMPLETADO);
+        pago.setFechaPago(LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires")));
+        pagoRepository.save(pago);
+
+        log.info("💲 Pago #{} marcado como COMPLETADO por webhook.", pagoId);
+
+        if (pago.getTicket() != null) {
+            Ticket ticket = pago.getTicket();
+
+            if (ticket.getEstado() != EstadoTicket.PAGADO) {
+                ticket.setEstado(EstadoTicket.PAGADO);
+                ticketRepository.save(ticket);
+
+                log.info("✅ Ticket #{} marcado como PAGADO por webhook.", ticket.getId());
+
+                enviarEmailYNotificacionPagoTicket(pago, ticket);
+
+                if (ticket.getUsuarioId() != null) {
+                    notificacionInAppService.crear(
+                            ticket.getUsuarioId(),
+                            "CLIENTE",
+                            "Tu pago fue confirmado automáticamente por Mercado Pago."
+                    );
+                }
+            }
+        }
+
+        if (pago.getAbono() != null) {
+            AbonoMensual abono = pago.getAbono();
+
+            if (abono.getEstado() != AbonoMensual.EstadoAbono.ACTIVO) {
+                abono.setEstado(AbonoMensual.EstadoAbono.ACTIVO);
+                abonoRepository.save(abono);
+                log.info("✅ Abono #{} marcado como ACTIVO por webhook.", abono.getId());
+            }
         }
     }
+
 
     @Override
     public List<PagoHistorialDto> getPagosByUsuario(Long usuarioId) {

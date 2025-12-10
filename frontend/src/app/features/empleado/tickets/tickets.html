@@ -74,7 +74,6 @@
               </div>
 
               <div class="ticket-data">
-                <div><strong>ID:</strong> {{ ticket.id }}</div>
                 <div><strong>Código:</strong> {{ ticket.codigoUnico }}</div>
                 <div><mat-icon>location_on</mat-icon> {{ ticket.espacioCodigo }}</div>
                 <div><mat-icon>schedule</mat-icon> {{ calcularDuracion(ticket.horaEntrada, ticket.horaSalida) }}</div>
@@ -103,7 +102,19 @@
                   </button>
                 }
               </div>
+            } @else if (ticket.estado === 'PAGADO') {
+              <div class="ticket-side">
+                <p class="monto-label">Monto pagado</p>
+                <p class="monto-valor">
+                  ${{ ticket.montoTotal || calcularMonto(ticket) }}
+                </p>
+                <button mat-stroked-button color="primary" (click)="imprimirTicketSalida(ticket)">
+                  <mat-icon>print</mat-icon>
+                  Imprimir ticket de salida
+                </button>
+              </div>
             }
+
           </div>
         </div>
       }

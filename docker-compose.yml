@@ -28,6 +28,10 @@ services:
       MYSQL_USER: core_service
       MYSQL_PASSWORD: pass_core
       MYSQL_ROOT_PASSWORD: root
+      TZ: America/Argentina/Buenos_Aires
+    command: [
+      "--default-time-zone=America/Argentina/Buenos_Aires"
+    ]
     ports:
       - "3308:3306"
     volumes:

@@ -89,8 +89,17 @@ export class CreateUserComponent implements AfterViewInit {
       },
       error: (err) => {
         console.error('Error al crear cliente:', err);
-        this.errorMessage = err.error?.message || 'Error al crear cliente';
+
+        this.errorMessage = err.error?.message || 'Ya existe una cuenta registrada con ese email.';
+        
+
+        this.snackBar.open(this.errorMessage, 'Cerrar', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top'
+        });
       }
+
     });
   }
 

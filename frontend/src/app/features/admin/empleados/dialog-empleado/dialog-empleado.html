@@ -1,6 +1,6 @@
 <div class="empleado-dialog-container">
     <h2>{{ data ? 'Editar Empleado' : 'Agregar Empleado' }}</h2>
-    <p class="subtitle">Completá los datos del empleado. El DNI/CUIL se usará como contraseña por defecto.</p>
+    <p class="subtitle">Completá los datos del empleado. El CUIL se usará como contraseña para el empleado.</p>
 
     <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario-empleado">
         <mat-form-field appearance="outline">
@@ -14,8 +14,8 @@
         </mat-form-field>
 
       <mat-form-field appearance="outline" *ngIf="!data">
-        <mat-label>DNI / CUIL</mat-label>
-        <input matInput formControlName="dni" placeholder="Ej: 40123456 o 20XXXXXXXXX" required />
+        <mat-label>CUIL</mat-label>
+        <input matInput formControlName="dni" placeholder="Ej:20XXXXXXXXX" required />
         </mat-form-field>
 
         <div class="acciones">

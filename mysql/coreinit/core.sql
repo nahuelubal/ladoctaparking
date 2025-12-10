@@ -156,3 +156,5 @@ FROM (
      ) AS n;
 ALTER TABLE notificaciones
     MODIFY cuerpo TEXT;
+ALTER TABLE notificaciones
+    MODIFY COLUMN usuario_id BIGINT NULL;

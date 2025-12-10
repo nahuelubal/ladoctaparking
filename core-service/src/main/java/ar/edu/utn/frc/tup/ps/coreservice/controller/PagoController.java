@@ -76,16 +76,14 @@ public class PagoController {
         }
     }
     @PostMapping("/webhook")
-    public ResponseEntity<String> recibirWebhook(@RequestBody Map<String, Object> data,
-                                                 @RequestParam(name = "type", required = false) String type,
-                                                 @RequestParam(name = "id", required = false) String idTopic) throws MPException, MPApiException {
+    public ResponseEntity<String> recibirWebhook(
+            @RequestBody(required = false) Map<String, Object> body,
+            @RequestParam(name = "type", required = false) String type,
+            @RequestParam(name = "id", required = false) String idTopic
+    ) throws MPException, MPApiException {
 
-        log.info("📩 Webhook recibido: {}", data);
-        log.info("Query params -> type: {}, id: {}", type, idTopic);
-
-        pagoService.procesarWebhook(data, type, idTopic);
-
-        return ResponseEntity.ok("ok");
+        pagoService.procesarWebhook(body, type, idTopic);
+        return ResponseEntity.ok("OK");
     }
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<PagoHistorialDto>> getPagosByUsuario(@PathVariable Long usuarioId) {

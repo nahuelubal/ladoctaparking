@@ -1,0 +1,116 @@
+.ticket-dialog-container {
+  text-align: center;
+  padding: 1.5rem;
+  max-width: 450px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+  margin-top: 0.2rem;
+  text-align: center;
+}
+
+.success-icon {
+  color: #22c55e;
+  font-size: 3.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+
+h3 {
+  color: #28a745;
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+}
+
+.subtitle {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.ticket-card {
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  background-color: #f9fafb;
+  text-align: left;
+  box-shadow: none;
+}
+
+.ticket-title {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.system-name {
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.ticket-details p {
+  margin: 0.25rem 0;
+  font-size: 0.95rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.ticket-details strong {
+  color: #374151;
+}
+
+.highlight {
+  font-weight: 600;
+  color: #0d47a1;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
+
+/* 🔹 Modo impresión: mismo truco que ticket de entrada */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .cdk-overlay-container,
+  .cdk-overlay-container * {
+    visibility: visible !important;
+  }
+
+  .ticket-dialog-container {
+    position: fixed !important;
+    top: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 90mm !important;
+    background: white !important;
+    border: 1px dashed #000 !important;
+    padding: 10mm 6mm !important;
+    box-shadow: none !important;
+  }
+
+  .header,
+  .actions,
+  .mat-mdc-dialog-surface,
+  .mat-mdc-dialog-container {
+    display: none !important;
+  }
+
+  @page {
+    size: auto;
+    margin: 5mm;
+  }
+}
