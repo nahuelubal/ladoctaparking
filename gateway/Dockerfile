@@ -2,7 +2,7 @@ FROM eclipse-temurin:17-jdk-alpine
 
 WORKDIR /app
 
-COPY /gateway/target/*.jar app.jar
+COPY gateway/target/*.jar app.jar
 
 EXPOSE 8080
 

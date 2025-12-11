@@ -1,0 +1,236 @@
+<div class="ticket-container">
+  <!-- CABECERA / FILTROS -->
+  <div class="filter-card">
+    <div class="header-top">
+      <h2>
+        <mat-icon>bar_chart</mat-icon>
+        Reportes
+      </h2>
+      <p class="subtitle">
+        Visualiza la ocupación del estacionamiento, los ingresos y el estado de los abonos mensuales.
+      </p>
+    </div>
+
+    <div class="filters">
+      <div class="filter-item">
+        <label>Desde</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>today</mat-icon>
+          <input matInput [matDatepicker]="p1" [(ngModel)]="fromDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="p1"></mat-datepicker-toggle>
+          <mat-datepicker #p1></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <div class="filter-item">
+        <label>Hasta</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>event</mat-icon>
+          <input matInput [matDatepicker]="p2" [(ngModel)]="toDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="p2"></mat-datepicker-toggle>
+          <mat-datepicker #p2></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <div class="filter-item filter-item-button">
+        <button
+          mat-raised-button
+          color="primary"
+          class="btn-azul"
+          (click)="cargarDatos()">
+          <mat-icon>refresh</mat-icon>
+          Actualizar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs PRINCIPALES -->
+  <div class="kpi-cards">
+    <!-- Ocupación actual -->
+    <mat-card class="section-card kpi-card">
+      <div class="section-header">
+        <mat-icon>directions_car</mat-icon>
+        <span>Ocupación actual</span>
+      </div>
+      <mat-card-content>
+        <h2>{{ ocupacion?.porcentaje | number:'1.0-1' }}%</h2>
+        <p>{{ ocupacion?.ocupados }} / {{ ocupacion?.capacidadTotal }} espacios</p>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Ingresos diarios -->
+    <mat-card class="section-card kpi-card">
+      <div class="section-header">
+        <mat-icon>attach_money</mat-icon>
+        <span>Ingresos diarios</span>
+      </div>
+      <mat-card-content>
+        <h2>${{ ingresos?.grandTotal | number:'1.0-0' }}</h2>
+        <p>{{ ingresos?.items?.length || 0 }} días</p>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Abonos vencidos -->
+    <mat-card class="section-card kpi-card">
+      <div class="section-header">
+        <mat-icon>warning</mat-icon>
+        <span>Abonos vencidos</span>
+      </div>
+      <mat-card-content>
+        <h2>{{ abonosVencidos?.total || 0 }}</h2>
+        <p>Clientes con abono vencido</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- TABLA DE ABONOS VENCIDOS -->
+  <mat-card class="section-card full-width">
+    <div class="section-header">
+      <mat-icon>warning</mat-icon>
+      <span>Abonos vencidos — Detalle</span>
+    </div>
+
+    <mat-card-content>
+      <table class="table-report" *ngIf="abonosVencidos?.items?.length > 0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Fecha de vencimiento</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of abonosVencidos.items">
+            <td>{{ a.id }}</td>
+            <td>{{ a.nombre }}</td>
+            <td>{{ a.email }}</td>
+            <td>{{ a.fechaFin | date:'dd/MM/yyyy' }}</td>
+            <td>{{ a.estado }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="no-data" *ngIf="abonosVencidos?.items?.length === 0">
+        No hay abonos vencidos en este período.
+      </p>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- INGRESOS MENSUALES -->
+  <mat-card class="section-card full-width">
+    <div class="section-header">
+      <mat-icon>calendar_month</mat-icon>
+      <span>Ingresos mensuales</span>
+    </div>
+
+    <mat-card-content>
+      <button
+        mat-raised-button
+        color="primary"
+        class="btn-azul"
+        (click)="cargarIngresosMensuales()">
+        <mat-icon>summarize</mat-icon>
+        Calcular ingresos mensuales
+      </button>
+
+      <div class="total-box" *ngIf="totalMensual > 0">
+        <span class="total-label">Total mensual:</span>
+        <span class="total-value">
+          ${{ totalMensual | number:'1.0-2' }}
+        </span>
+      </div>
+
+      <table *ngIf="ingresosMensuales.length" class="table-report">
+        <thead>
+          <tr>
+            <th>Año</th>
+            <th>Mes</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of ingresosMensuales">
+            <td>{{ item.anio }}</td>
+            <td>{{ item.mes }}</td>
+            <td>${{ item.total }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="no-data" *ngIf="!ingresosMensuales.length">
+        No hay registros para el período seleccionado.
+      </p>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- INGRESOS ANUALES -->
+  <mat-card class="section-card full-width">
+    <div class="section-header">
+      <mat-icon>event</mat-icon>
+      <span>Ingresos anuales</span>
+    </div>
+
+    <mat-card-content>
+      <button
+        mat-raised-button
+        color="accent"
+        class="btn-azul-secundario"
+        (click)="cargarIngresosAnuales()">
+        <mat-icon>insights</mat-icon>
+        Calcular ingresos anuales
+      </button>
+
+      <div class="total-box" *ngIf="totalAnual > 0">
+        <span class="total-label">Total anual:</span>
+        <span class="total-value">
+          ${{ totalAnual | number:'1.0-2' }}
+        </span>
+      </div>
+
+      <table *ngIf="ingresosAnuales.length" class="table-report">
+        <thead>
+          <tr>
+            <th>Año</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of ingresosAnuales">
+            <td>{{ item.anio }}</td>
+            <td>${{ item.total }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="no-data" *ngIf="!ingresosAnuales.length">
+        No hay registros para el período seleccionado.
+      </p>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- GRÁFICOS -->
+  <div class="charts">
+    <mat-card class="section-card chart-card">
+      <div class="section-header">
+        <mat-icon>today</mat-icon>
+        <span>Ocupación diaria</span>
+      </div>
+      <mat-card-content class="chart-content">
+        <canvas id="ocupacionChart"></canvas>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="section-card chart-card">
+      <div class="section-header">
+        <mat-icon>schedule</mat-icon>
+        <span>Ocupación por franja horaria</span>
+      </div>
+      <mat-card-content class="chart-content">
+        <canvas id="franjaChart"></canvas>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

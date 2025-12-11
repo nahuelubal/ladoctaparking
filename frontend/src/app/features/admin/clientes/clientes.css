@@ -1,0 +1,82 @@
+/* ======== CONTENEDOR PRINCIPAL ======== */
+.clientes-container {
+  background-color: #f7f9fc;
+  padding: 2rem 2.5rem;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+/* ======== CABECERA ======== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.8rem;
+}
+
+h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #0a2342;
+  margin: 0;
+}
+
+/* ======== TABLA ======== */
+.tabla-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.5rem 2rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.clientes-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.mat-mdc-header-row {
+  background-color: #0a2342;
+}
+
+.mat-mdc-header-cell {
+  color: #fff;
+  font-weight: 600;
+  padding: 0.8rem 1rem;
+}
+
+.mat-mdc-cell {
+  padding: 0.9rem 1rem;
+  color: #334155;
+  font-size: 0.95rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+tr.mat-mdc-row:nth-child(even) .mat-mdc-cell {
+  background-color: #f9fafb;
+}
+
+/* ======== ACCIONES ======== */
+.acciones-cell {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+button mat-icon {
+  color: #dc2626;
+  transition: transform 0.2s;
+}
+
+button mat-icon:hover {
+  transform: scale(1.15);
+}
+
+/* ======== PAGINADOR ======== */
+mat-paginator {
+  background-color: #f9fafb;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 1.2rem;
+  border-radius: 0 0 10px 10px;
+}

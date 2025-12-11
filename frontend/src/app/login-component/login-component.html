@@ -1,0 +1,52 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="icon">
+      <mat-icon style="font-size: 30px;">local_parking</mat-icon>
+    </div>
+
+    <h2>La Docta Parking</h2>
+    <p class="subtitle">Ingresa tus credenciales para acceder al sistema</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" formControlName="email" placeholder="tu@email.com" />
+
+        <div class="error" *ngIf="loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched">
+          El email es obligatorio
+        </div>
+
+        <div class="error" *ngIf="loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched">
+          Ingrese un email válido (ej: usuario&#64;correo.com)
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" formControlName="password" placeholder="********" />
+        <div class="error" *ngIf="loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched">
+          La contraseña es obligatoria
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Iniciar Sesión</button>
+
+      <div class="success-box" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="error-box" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <div class="text-center mt-3">
+        <a routerLink="/terminos" style="color: #6c757d; font-size: 0.9rem;">
+          Ver Términos y Condiciones
+        </a>
+      </div>
+
+    </form>
+
+    <div class="divider">o</div>
+
+    <button class="btn-secondary" (click)="onRegister()">Crear Nueva Cuenta</button>
+    <a routerLink="/forgot-password" class="forgot-password">
+      ¿Olvidaste tu contraseña?
+    </a>
+
+  </div>
+</div>

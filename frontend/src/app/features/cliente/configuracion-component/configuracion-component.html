@@ -1,0 +1,58 @@
+<div class="config-container">
+  <h2>Configuración de Usuario</h2>
+
+  <mat-card class="config-card">
+    <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Nombre completo</mat-label>
+          <input matInput formControlName="nombre" [readonly]="!editMode" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Email</mat-label>
+          <input matInput formControlName="email" [readonly]="!editMode" />
+        </mat-form-field>
+      </div>
+
+      <div class="buttons">
+        <button mat-stroked-button color="primary" type="button" (click)="toggleEdit()">
+          <mat-icon>{{ editMode ? 'close' : 'edit' }}</mat-icon>
+          {{ editMode ? 'Cancelar' : 'Editar' }}
+        </button>
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="!editMode || userForm.invalid">
+          <mat-icon>save</mat-icon>
+          Guardar Cambios
+        </button>
+      </div>
+    </form>
+  </mat-card>
+
+  <!-- Sección para cambiar contraseña -->
+  <mat-card class="config-card">
+    <h3>Cambiar Contraseña</h3>
+    <button mat-stroked-button color="accent" (click)="togglePasswordChange()">
+      <mat-icon>{{ showPasswordChange ? 'close' : 'lock' }}</mat-icon>
+      {{ showPasswordChange ? 'Cancelar' : 'Cambiar Contraseña' }}
+    </button>
+
+    <form *ngIf="showPasswordChange" [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="password-form">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Nueva contraseña</mat-label>
+        <input matInput type="password" formControlName="password" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Confirmar contraseña</mat-label>
+        <input matInput type="password" formControlName="confirmPassword" />
+      </mat-form-field>
+
+      <div class="buttons">
+        <button mat-flat-button color="primary" type="submit" [disabled]="passwordForm.invalid">
+          Guardar Contraseña
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>

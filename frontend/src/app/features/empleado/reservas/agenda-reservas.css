@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  padding: 1.5rem;
+}
+
+mat-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  padding: 1.5rem 2rem;
+  max-height: 80vh;           /* 👈 límite de altura */
+  overflow-y: auto;           /* 👈 habilita scroll interno */
+  scrollbar-width: thin;      /* más prolijo en navegadores modernos */
+  scrollbar-color: #90caf9 #f1f1f1;
+}
+
+/* Personalización opcional para Chrome */
+mat-card::-webkit-scrollbar {
+  width: 8px;
+}
+mat-card::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 8px;
+}
+mat-card::-webkit-scrollbar-thumb {
+  background: #90caf9;
+  border-radius: 8px;
+}
+
+h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #1976d2;
+  margin-bottom: 1.25rem;
+}
+
+.lista-reservas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.reserva-item {
+  background-color: #f9fafc;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.reserva-item:hover {
+  background-color: #f1f1f1;
+}
+
+.reserva-item span {
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.reserva-item .estado {
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.estado.ACTIVA {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+}
+
+.estado.CANCELADA {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.estado.FINALIZADA {
+  background-color: #e3f2fd;
+  color: #1565c0;
+}

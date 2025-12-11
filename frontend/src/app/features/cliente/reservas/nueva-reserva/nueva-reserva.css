@@ -1,0 +1,77 @@
+:host {
+  display: block;
+  padding: 1.5rem;
+}
+
+/* Card principal */
+.reserva-wrapper {
+  background: #ffffff;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Título */
+.titulo {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: #1a56db;
+}
+
+/* GRID GENERAL (dos columnas) */
+.reserva-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+/* Sección izquierda (calendario) */
+.col-izq app-calendario-disponibilidad {
+  display: block;
+}
+
+/* Sección derecha (formulario) */
+.form-reserva {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+/* Precio */
+.precio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #eef6ff;
+  border: 1px solid #bcdcff;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+}
+
+.precio-left,
+.precio-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.precio-icon {
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+  color: #1d4ed8;
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+  .reserva-grid {
+    grid-template-columns: 1fr;
+  }
+}

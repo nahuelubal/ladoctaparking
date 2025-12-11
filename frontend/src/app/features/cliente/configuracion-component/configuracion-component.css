@@ -1,0 +1,57 @@
+/* Contenedor general sin límites de scroll */
+.config-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 1rem;
+}
+
+/* TITULO */
+.config-container h2 {
+  text-align: center;
+  color: #0a2342;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+/* CARD */
+.config-card {
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+/* FILAS */
+.form-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* CAMPOS */
+.form-field {
+  flex: 1;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* BOTONES */
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+/* FORM CONTRASEÑA */
+.password-form {
+  margin-top: 1rem;
+}
+
+/* Permite scroll total en la página */
+html, body {
+  height: 100%;
+  overflow-y: auto;   /* <--- Scroll natural */
+}

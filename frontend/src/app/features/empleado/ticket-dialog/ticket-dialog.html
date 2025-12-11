@@ -1,0 +1,37 @@
+<div class="ticket-dialog-container">
+  <div class="header">
+    <mat-icon class="success-icon">check_circle</mat-icon>
+    <h3>Ticket Generado Exitosamente</h3>
+    <p class="subtitle">Entrega este ticket al conductor</p>
+  </div>
+
+  <div class="ticket-card">
+    <h4 class="ticket-title">TICKET DE ENTRADA</h4>
+    <p class="system-name">La Docta Parking</p>
+
+    <hr />
+
+    <div class="ticket-details">
+      <p><strong>Código:</strong> <span class="highlight">{{ data.codigoUnico }}</span></p>
+      <p><strong>Patente:</strong> {{ data.patente }}</p>
+      <p><strong>Tipo:</strong> {{ data.tipoVehiculo }}</p>
+      <p><strong>Espacio:</strong> <span class="highlight">{{ data.espacioCodigo }}</span></p>
+
+      @if (data.esReserva) {
+        <p class="reserva-msg">
+          <mat-icon class="icon-reserva">event</mat-icon>
+          Este ticket corresponde a una RESERVA.
+        </p>
+      }
+
+      <p><strong>Entrada:</strong> {{ data.horaEntrada | date:'dd/MM/yyyy, HH:mm:ss' }}</p>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button mat-flat-button color="primary" (click)="imprimirTicket()">
+      <mat-icon>print</mat-icon> Imprimir
+    </button>
+    <button mat-stroked-button color="warn" (click)="cerrarDialogo()">Cerrar</button>
+  </div>
+</div>

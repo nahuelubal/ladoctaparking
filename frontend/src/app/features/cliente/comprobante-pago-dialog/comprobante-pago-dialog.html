@@ -1,0 +1,90 @@
+<div class="comprobante-container">
+
+  <div class="header">
+    <mat-icon class="success-icon">check_circle</mat-icon>
+    <h3>Comprobante de Pago</h3>
+    <p class="subtitle">La Docta Parking</p>
+  </div>
+
+  <div class="comprobante-card">
+    <h4 class="title">
+      @if (esTicket()) {
+        Pago de Ticket
+      } @else if (esAbono()) {
+        Pago de Abono
+      } @else {
+        Pago
+      }
+    </h4>
+
+    <hr />
+
+    <div class="detail-row">
+      <span><strong>N° operación:</strong></span>
+      <span>{{ data.id }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span><strong>Fecha:</strong></span>
+      <span>{{ data.fechaPago | date:'dd/MM/yyyy, HH:mm' }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span><strong>Método de pago:</strong></span>
+      <span>{{ data.metodoPago }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span><strong>Estado:</strong></span>
+      <span>{{ data.estado }}</span>
+    </div>
+
+    <div class="detail-row total">
+      <span><strong>Monto:</strong></span>
+      <span class="monto">${{ data.monto | number }}</span>
+    </div>
+
+    <hr />
+
+    @if (esTicket()) {
+      <div class="detail-row">
+        <span><strong>Tipo:</strong></span>
+        <span>Ticket de estacionamiento</span>
+      </div>
+      <div class="detail-row">
+        <span><strong>Patente:</strong></span>
+        <span>{{ data.patente }}</span>
+      </div>
+      <div class="detail-row">
+        <span><strong>Código de ticket:</strong></span>
+        <span>{{ data.ticketCodigo }}</span>
+      </div>
+    }
+
+    @if (esAbono()) {
+      <div class="detail-row">
+        <span><strong>Tipo:</strong></span>
+        <span>Abono mensual</span>
+      </div>
+      <div class="detail-row">
+        <span><strong>Período:</strong></span>
+        <span>{{ data.abonoMes }}</span>
+      </div>
+      <div class="detail-row">
+        <span><strong>Patente:</strong></span>
+        <span>{{ data.patente }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="actions">
+    <button mat-flat-button color="primary" (click)="imprimir()">
+      <mat-icon>print</mat-icon>
+      Imprimir
+    </button>
+    <button mat-stroked-button color="warn" (click)="cerrar()">
+      Cerrar
+    </button>
+  </div>
+
+</div>

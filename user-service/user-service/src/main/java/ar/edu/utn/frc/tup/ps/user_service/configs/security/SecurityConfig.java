@@ -1,10 +1,9 @@
 package ar.edu.utn.frc.tup.ps.user_service.configs.security;
 
-import ar.edu.utn.frc.tup.ps.user_service.dto.CustomUserDetails;
-import ar.edu.utn.frc.tup.ps.user_service.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -28,66 +27,84 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtFilter jwtAuthenticationFilter;
     private final UserDetailsService userDetailsService;
+    private final JwtFilter jwtFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         http
                 .csrf(AbstractHttpConfigurer::disable)
+
                 .authorizeHttpRequests(auth -> auth
-                        // Swagger UI - permitir acceso sin autenticación
-                        .requestMatchers("/swagger-ui/**",
+
+                        // ⭐ Preflight Angular
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // ⭐ Swagger público
+                        .requestMatchers(
+                                "/swagger-ui/**",
                                 "/swagger-ui.html/**",
                                 "/v3/api-docs/**",
                                 "/v3/api-docs.yaml",
-                                "/v3/api-docs/swagger-config").permitAll()
-                        // H2 Console
+                                "/v3/api-docs/swagger-config"
+                        ).permitAll()
+
+                        // ⭐ H2 Console público
                         .requestMatchers("/h2-console/**").permitAll()
-                        // Endpoints de autenticación
-                        .requestMatchers("/auth/**").permitAll()
-                        // Actuator endpoints para health checks
+
+                        // ⭐ ERROR DEBE SER PÚBLICO (para no tapar excepciones)
+                        .requestMatchers("/error").permitAll()
+
+                        // ⭐⭐⭐ ENDPOINTS DE AUTENTICACIÓN PÚBLICOS
+                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/forgot-password").permitAll()
+                        .requestMatchers("/api/auth/reset-password").permitAll()
+
+                        // ─────────────────────────────────────────────
+                        // ⭐ CLIENTES
+                        // Registrar cliente → PÚBLICO
+                        .requestMatchers(HttpMethod.POST, "/api/users/clientes").permitAll()
+
+                        // Obtener clientes → PÚBLICO (si querés cambiarlo, se ajusta)
+                        .requestMatchers(HttpMethod.GET, "/api/users/clientes").permitAll()
+
+                        // Cliente autenticado modifica sus datos
+                        .requestMatchers("/api/users/cliente/**").hasRole("CLIENTE")
+                        // ─────────────────────────────────────────────
+
+                        // ⭐ EMPLEADOS → solo ADMIN
+                        .requestMatchers("/api/users/empleados/**").hasRole("ADMIN")
+
+                        // ⭐ Health
                         .requestMatchers("/api/health").permitAll()
-                        // Cualquier otra petición requiere autenticación
+
+                        // ⭐ Todo lo demás requiere autenticación
                         .anyRequest().authenticated()
                 )
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .authenticationProvider(authenticationProvider());
+                .authenticationProvider(authenticationProvider())
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
     @Bean
-    public AuthenticationManager authManager(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
+    public AuthenticationManager authManager(UserDetailsService userDetailsService,
+                                             PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setUserDetailsService(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder);
         return new ProviderManager(provider);
     }
+
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
-    }
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-
-        config.setAllowCredentials(true);
-        config.addAllowedOriginPattern("*");
-        config.addAllowedHeader("*");
-        config.addAllowedMethod("*");
-        config.setExposedHeaders(Arrays.asList("Authorization"));
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-
-        return source;
     }
 
     @Bean

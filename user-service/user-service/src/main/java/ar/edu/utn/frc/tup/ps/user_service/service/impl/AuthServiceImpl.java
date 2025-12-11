@@ -29,22 +29,23 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponse login(LoginRequest loginRequest) {
         try {
-            // Autentica al usuario con Spring Security
+
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             loginRequest.getEmail(),
                             loginRequest.getPassword()
                     )
             );
-            // Busca el usuario en la base de datos
+
             User user = userRepository.findByEmail(loginRequest.getEmail())
                     .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-            // Genera el token JWT
+
             String token = jwtUtil.generateToken(user);
 
-            // Retorna la respuesta con token y datos del usuario
+
             return new AuthResponse(
+                    user.getId(),
                     token,
                     user.getEmail(),
                     user.getNombre(),
