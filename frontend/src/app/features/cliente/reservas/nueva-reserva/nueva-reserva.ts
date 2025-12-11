@@ -12,6 +12,7 @@ import { CalendarioDisponibilidadComponent } from '../calendario/calendario-disp
 import { TokenserviceService } from '../../../../core/services/tokenservice.service';
 import { TipoVehiculoService, TipoVehiculoDTO } from '../../../../core/services/tipo-vehiculo.service';
 import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-nueva-reserva',
@@ -19,7 +20,7 @@ import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
   imports: [
     CommonModule, ReactiveFormsModule,
     MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule,
-    CalendarioDisponibilidadComponent
+    CalendarioDisponibilidadComponent,MatIconModule
   ],
   templateUrl: './nueva-reserva.html',
   styleUrls: ['./nueva-reserva.css']
@@ -30,7 +31,6 @@ export class NuevaReservaComponent implements OnInit {
   tiposVehiculo = signal<TipoVehiculoDTO[]>([]);
   cargando = signal<boolean>(false);
   fechaMinima = '';
-  // 💰 cálculo estimado
   precioEstimado = signal<number>(0);
   horasEstimadas = signal<number>(0);
 
@@ -65,16 +65,25 @@ export class NuevaReservaComponent implements OnInit {
     if (id) this.form.patchValue({ usuarioId: id });
     const ahora = new Date();
     ahora.setSeconds(0, 0);
-
     this.fechaMinima = ahora.toISOString().slice(0, 16);
+
     this.cargarEspaciosLibres();
     this.cargarTiposVehiculo();
 
-    // 🔁 Recalcular precio automáticamente al cambiar los campos relevantes
     this.sub = this.form.valueChanges
       .pipe(debounceTime(400), distinctUntilChanged())
       .subscribe(() => this.recalcularPrecio());
+
+    this.form.get('tipoVehiculoId')?.valueChanges.subscribe((tipoId) => {
+      const disponibles = this.espaciosFiltrados;
+      if (disponibles.length > 0) {
+        this.form.patchValue({ espacioId: disponibles[0].id }, { emitEvent: true });
+      } else {
+        this.form.patchValue({ espacioId: null }, { emitEvent: true });
+      }
+    });
   }
+
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
@@ -125,7 +134,9 @@ export class NuevaReservaComponent implements OnInit {
     }
 
     this.api.calcularPrecio(+tipoVehiculoId, inicio, fin).subscribe({
-      next: (precio) => this.precioEstimado.set(precio ?? 0),
+      next: (precio) => {
+        this.precioEstimado.set(precio ?? 0);
+      },
       error: (err) => {
         console.error('Error al calcular precio estimado', err);
         this.precioEstimado.set(0);
@@ -138,9 +149,17 @@ export class NuevaReservaComponent implements OnInit {
     const f = new Date(finStr);
     const diffMs = f.getTime() - i.getTime();
     if (isNaN(diffMs) || diffMs <= 0) return 0;
-    return Math.floor(diffMs / (1000 * 60 * 60)); // horas redondeadas
-  }
 
+    const minutos = diffMs / (1000 * 60);
+    const horasCompletas = Math.max(1, Math.ceil(minutos / 60));
+    return horasCompletas;
+  }
+  get espaciosFiltrados(): EspacioDTO[] {
+    const tipoId = this.form.get('tipoVehiculoId')?.value;
+    const todos = this.espacios();
+    if (!tipoId) return todos;
+    return todos.filter(e => e.tipoVehiculoId === tipoId);
+  }
   crear() {
     if (this.form.invalid) return;
     const inicio = new Date(this.form.value.fechaInicio);
@@ -181,8 +200,15 @@ export class NuevaReservaComponent implements OnInit {
       error: err => {
         this.cargando.set(false);
         console.error('Error al crear reserva', err);
-        alert('❌ Ocurrió un error al crear la reserva');
+
+        const msg =
+          err.error?.message ||
+          err.error?.error ||
+          '❌ Ocurrió un error al crear la reserva';
+
+        alert(msg);
       }
     });
+
   }
 }

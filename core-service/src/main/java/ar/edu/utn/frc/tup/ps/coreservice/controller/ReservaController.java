@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.entities.Reserva;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaService;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -84,6 +85,15 @@ public class ReservaController {
         );
 
         return ResponseEntity.ok(ok);
+    }
+    @GetMapping("/precio-estimado")
+    public ResponseEntity<Double> precioEstimado(
+            @RequestParam Long tipoVehiculoId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime inicio,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fin
+    ) {
+        Double precio = reservaService.calcularPrecioEstimado(tipoVehiculoId, inicio, fin);
+        return ResponseEntity.ok(precio);
     }
 }
 

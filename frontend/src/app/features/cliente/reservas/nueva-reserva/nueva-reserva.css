@@ -5,10 +5,10 @@
 
 /* Card principal */
 .reserva-wrapper {
-  background: #fff;
+  background: #ffffff;
   padding: 2rem;
   border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -32,10 +32,6 @@
 /* Sección izquierda (calendario) */
 .col-izq app-calendario-disponibilidad {
   display: block;
-  background: #f9fafc;
-  padding: 1rem;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
 }
 
 /* Sección derecha (formulario) */
@@ -47,12 +43,30 @@
 
 /* Precio */
 .precio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   background: #eef6ff;
   border: 1px solid #bcdcff;
   padding: 0.8rem 1rem;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 0.95rem;
   margin-top: 0.5rem;
+}
+
+.precio-left,
+.precio-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.precio-icon {
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+  color: #1d4ed8;
 }
 
 /* Responsivo */

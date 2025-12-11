@@ -92,6 +92,16 @@
             <div class="ticket-side">
               <p class="monto-label">Monto</p>
               <p class="monto-valor">${{ pago.monto | number }}</p>
+              @if (pago.estado === 'COMPLETADO') {
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  class="btn-imprimir"
+                  (click)="imprimirComprobante(pago)">
+                  <mat-icon>print</mat-icon>
+                  Imprimir comprobante
+                </button>
+              }
             </div>
 
           </div>

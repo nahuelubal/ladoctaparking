@@ -13,6 +13,7 @@ import ar.edu.utn.frc.tup.ps.coreservice.services.NotificacionInAppService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaNotificationService;
 import ar.edu.utn.frc.tup.ps.coreservice.services.ReservaService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -79,7 +80,18 @@ public class ReservaServiceImpl implements ReservaService {
         if (!solapadas.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El espacio ya está reservado en ese horario");
         }
-
+        String patenteNormalizada = req.getPatente() == null ? null : req.getPatente().trim().toUpperCase();
+        if (patenteNormalizada != null && !patenteNormalizada.isBlank()) {
+            var solapadasPatente = reservaRepository.findReservasPorPatenteSuperpuestas(
+                    patenteNormalizada, inicio, fin
+            );
+            if (!solapadasPatente.isEmpty()) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Ya existe una reserva activa para esa patente en ese horario"
+                );
+            }
+        }
         Reserva r = new Reserva();
         r.setUsuarioId(req.getUsuarioId());
         r.setEspacio(espacio);
@@ -89,7 +101,9 @@ public class ReservaServiceImpl implements ReservaService {
         r.setEstado(Reserva.EstadoReserva.ACTIVA);
 
         String patente = req.getPatente();
-        r.setPatente(patente == null || patente.isBlank() ? "SIN-PATENTE" : patente.trim().toUpperCase());
+        r.setPatente(patente == null || patente.isBlank()
+                ? "SIN-PATENTE"
+                : patente.trim().toUpperCase());
 
         Reserva saved = reservaRepository.saveAndFlush(r);
 
@@ -144,8 +158,10 @@ public class ReservaServiceImpl implements ReservaService {
         if (inicio == null || fin == null || tipoVehiculoId == null)
             throw new IllegalArgumentException("Parámetros inválidos");
 
-        long horas = Duration.between(inicio, fin).toHours();
-        if (horas <= 0) return 0.0;
+        long minutos = Duration.between(inicio, fin).toMinutes();
+        if (minutos <= 0) return 0.0;
+
+        long horasCompletas = Math.max(1, (minutos + 59) / 60);
 
         TipoVehiculo tipoVehiculo = tipoVehiculoRepository.findById(tipoVehiculoId)
                 .orElseThrow(() -> new RuntimeException("Tipo vehículo no encontrado"));
@@ -153,7 +169,8 @@ public class ReservaServiceImpl implements ReservaService {
         Tarifa tarifa = tarifaRepository.findVigenteByTipoVehiculo(tipoVehiculo, inicio)
                 .orElseThrow(() -> new RuntimeException("No hay tarifa vigente"));
 
-        return tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horas)).doubleValue();
+        BigDecimal monto = tarifa.getMontoPorHora().multiply(BigDecimal.valueOf(horasCompletas));
+        return monto.doubleValue();
     }
 
     // ============================================================
@@ -166,7 +183,8 @@ public class ReservaServiceImpl implements ReservaService {
         Reserva reserva = reservaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
 
-        if (request.getFechaInicio().isBefore(LocalDateTime.now())) {
+        LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+        if (request.getFechaInicio().isBefore(ahora)) {
             throw new RuntimeException("La fecha de inicio no puede ser en el pasado");
         }
 
@@ -174,7 +192,6 @@ public class ReservaServiceImpl implements ReservaService {
             throw new RuntimeException("La fecha fin debe ser posterior a inicio");
         }
 
-        // 💥 Aquí usamos la query CORRECTA (excluye mi propia reserva)
         boolean solapada = !reservaRepository.findSolapadasExcluyendo(
                 id,
                 request.getEspacioId(),
@@ -183,8 +200,23 @@ public class ReservaServiceImpl implements ReservaService {
         ).isEmpty();
 
         if (solapada) {
-            throw new RuntimeException("El horario solicitado se superpone con otra reserva");
+            throw new RuntimeException("El horario solicitado se superpone con otra reserva en el mismo espacio");
         }
+
+        String patenteNorm = request.getPatente() == null ? null : request.getPatente().trim().toUpperCase();
+        if (patenteNorm != null && !patenteNorm.isBlank()) {
+            boolean solapadaPatente = !reservaRepository.findSolapadasPorPatenteExcluyendo(
+                    id,
+                    patenteNorm,
+                    request.getFechaInicio(),
+                    request.getFechaFin()
+            ).isEmpty();
+
+            if (solapadaPatente) {
+                throw new RuntimeException("La patente ya tiene una reserva activa en ese horario");
+            }
+        }
+
 
         Espacio espacio = espacioRepository.findById(request.getEspacioId())
                 .orElseThrow(() -> new RuntimeException("Espacio no encontrado"));

@@ -7,6 +7,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { PagoService } from '../../../core/services/pago.service';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { PagoComprobanteDialog } from '../comprobante-pago-dialog/comprobante-pago-dialog';
 
 export interface Pago {
   id: number;
@@ -35,7 +37,8 @@ type FiltroTipo = 'TODOS' | 'TICKET' | 'ABONO';
     MatButtonModule,
     MatIconModule,
     MatSelectModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatDialogModule          
   ],
   templateUrl: './historial-pagos.html',
   styleUrls: ['./historial-pagos.css']
@@ -46,7 +49,7 @@ export class HistorialPagosComponent implements OnInit {
   filtroTipo: FiltroTipo = 'TODOS'
   loading = false;
 
-  constructor(private pagoService: PagoService) {}
+  constructor(private pagoService: PagoService,private dialog: MatDialog) {}
 
   ngOnInit() {
     this.cargarPagos();
@@ -55,7 +58,12 @@ export class HistorialPagosComponent implements OnInit {
   private getUsuarioId(): number {
     return Number(localStorage.getItem('idUsuario'));
   }
-
+  imprimirComprobante(pago: Pago) {
+    this.dialog.open(PagoComprobanteDialog, {
+      width: '420px',
+      data: pago
+    });
+  }
   cargarPagos() {
     this.loading = true;
     const usuarioId = this.getUsuarioId();

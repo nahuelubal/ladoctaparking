@@ -60,7 +60,29 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             LocalDateTime inicio,
             LocalDateTime fin
     );
+    @Query("""
+        SELECT r FROM Reserva r
+        WHERE UPPER(r.patente) = UPPER(:patente)
+          AND r.estado = ar.edu.utn.frc.tup.ps.coreservice.entities.Reserva.EstadoReserva.ACTIVA
+          AND r.fechaInicio < :fin
+          AND r.fechaFin > :inicio
+        """)
+    List<Reserva> findReservasPorPatenteSuperpuestas(String patente,
+                                                     LocalDateTime inicio,
+                                                     LocalDateTime fin);
 
+    @Query("""
+        SELECT r FROM Reserva r
+        WHERE r.id <> :reservaId
+          AND UPPER(r.patente) = UPPER(:patente)
+          AND r.estado = ar.edu.utn.frc.tup.ps.coreservice.entities.Reserva.EstadoReserva.ACTIVA
+          AND r.fechaInicio < :fin
+          AND r.fechaFin > :inicio
+        """)
+    List<Reserva> findSolapadasPorPatenteExcluyendo(Long reservaId,
+                                                    String patente,
+                                                    LocalDateTime inicio,
+                                                    LocalDateTime fin);
 
 
 }

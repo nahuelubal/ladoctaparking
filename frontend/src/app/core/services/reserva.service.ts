@@ -65,10 +65,13 @@ export class ReservaService {
   // ==========================
   //   PRECIO ESTIMADO
   // ==========================
-  calcularPrecio(tipoVehiculoId: number, fechaInicio: string, fechaFin: string) {
-    return this.http.get<number>(`${this.base}/calcular/precio-estimado`, {
-      params: { tipoVehiculoId, fechaInicio, fechaFin }
-    });
+  calcularPrecio(tipoVehiculoId: number, inicio: string, fin: string): Observable<number> {
+    const params = new HttpParams()
+      .set('tipoVehiculoId', tipoVehiculoId)
+      .set('inicio', inicio)
+      .set('fin', fin);
+
+    return this.http.get<number>(`${this.base}/precio-estimado`, { params });
   }
 
   // ==========================

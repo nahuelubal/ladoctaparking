@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatIconModule } from "@angular/material/icon";
 
 @Component({
   selector: 'app-calendario-disponibilidad',
@@ -16,8 +17,9 @@ import { provideNativeDateAdapter } from '@angular/material/core';
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
-    MatButtonModule
-  ],
+    MatButtonModule,
+    MatIconModule
+],
   providers: [provideNativeDateAdapter()],
   templateUrl: './calendario-disponibilidad.html',
   styleUrls: ['./calendario-disponibilidad.css']
@@ -31,11 +33,14 @@ export class CalendarioDisponibilidadComponent implements OnInit {
   /** Horas seleccionadas (HH:mm) */
   horaInicio: string = '08:00';
   horaFin: string = '12:00';
+  hoy: Date = new Date();
 
   /** Emitimos el rango seleccionado hacia el padre */
   @Output() rangoSeleccionado = new EventEmitter<{ inicio: Date; fin: Date }>();
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.hoy.setHours(0, 0, 0, 0);
+  }
 
   confirmarRango() {
     if (!this.fechaInicio || !this.fechaFin) {

@@ -39,7 +39,7 @@
         <mat-form-field appearance="outline">
           <mat-label>Espacio</mat-label>
           <mat-select formControlName="espacioId">
-            <mat-option *ngFor="let e of espacios()" [value]="e.id">
+            <mat-option *ngFor="let e of espaciosFiltrados" [value]="e.id">
               {{ e.codigo }} — {{ e.estado }}
             </mat-option>
           </mat-select>
@@ -56,9 +56,20 @@
         </mat-form-field>
 
         <div class="precio" *ngIf="horasEstimadas() > 0">
-          ⏱️ <strong>{{ horasEstimadas() }}</strong> hora(s)
-          &nbsp;•&nbsp;
-          💰 Estimado: <strong>${{ precioEstimado() | number:'1.2-2' }}</strong>
+          <div class="precio-left">
+            <mat-icon class="precio-icon">schedule</mat-icon>
+            <span>
+              <strong>{{ horasEstimadas() }}</strong> hora(s)
+            </span>
+          </div>
+
+          <div class="precio-right">
+            <mat-icon class="precio-icon">attach_money</mat-icon>
+            <span>
+              Estimado:
+              <strong>${{ precioEstimado() | number:'1.2-2' }}</strong>
+            </span>
+          </div>
         </div>
 
         <button
