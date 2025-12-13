@@ -1,0 +1,98 @@
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-left">
+    <div class="logo">
+      <img
+        src="assets/imagenes/logo-blanco.png"
+        alt="Logo La Docta Parking"
+        class="logo-img"
+      />
+      <span class="logo-text">La Docta Parking</span>
+    </div>
+
+  </div>
+
+  <div class="nav-right">
+    <button class="link-btn" (click)="irLogin()">Iniciar sesión</button>
+    <button class="primary-btn" (click)="irRegistro()">Registrarse</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="badge">Sistema de gestión inteligente</span>
+
+    <h1>La Docta Parking</h1>
+    <h2>Gestión inteligente de estacionamientos</h2>
+
+    <p>
+      La Docta Parking es una solución integral para la gestión de
+      estacionamientos, que permite administrar reservas, accesos y
+      operaciones de forma eficiente, segura y moderna.
+    </p>
+
+    <ul class="features">
+      <li>✔ Control de acceso en tiempo real</li>
+      <li>✔ Gestión eficiente de reservas</li>
+      <li>✔ Reportes y análisis detallados</li>
+    </ul>
+
+    <button class="primary-btn big" (click)="irRegistro()">
+      Comenzar ahora
+    </button>
+  </div>
+
+  <!-- IMAGEN (OPCIÓN 2 - ASSETS) -->
+  <div class="hero-image">
+    <img
+
+      src="assets/imagenes/hero-parking.jpeg"
+      alt="Imagen de estacionamiento"
+
+    />
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="main-features">
+  <h2>Funcionalidades principales</h2>
+  <p>
+    Todo lo que necesitás para gestionar tu estacionamiento de manera
+    profesional y eficiente
+  </p>
+
+  <div class="cards">
+
+    <!-- Gestión en tiempo real -->
+    <div class="card">
+      <span class="icon material-icons">schedule</span>
+      <h3>Gestión en tiempo real</h3>
+      <p>
+        Supervisá el estado del estacionamiento y las operaciones en tiempo
+        real, optimizando el uso de los espacios.
+      </p>
+    </div>
+
+    <!-- Control de acceso -->
+    <div class="card">
+      <span class="icon material-icons">security</span>
+      <h3>Control de acceso</h3>
+      <p>
+        Entrada y salida de vehículos con validaciones seguras y controladas,
+        garantizando orden y seguridad.
+      </p>
+    </div>
+
+    <!-- Reportes -->
+    <div class="card">
+      <span class="icon material-icons">bar_chart</span>
+      <h3>Análisis y reportes</h3>
+      <p>
+        Obtené reportes claros sobre ocupación, movimientos e ingresos para
+        una mejor toma de decisiones.
+      </p>
+    </div>
+
+  </div>
+</section>
