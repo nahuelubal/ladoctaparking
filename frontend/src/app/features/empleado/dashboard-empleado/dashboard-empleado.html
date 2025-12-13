@@ -1,41 +1,82 @@
 <div class="dashboard-content">
-  <h2 class="dashboard-title">Bienvenido al panel de empleado</h2>
+
+  <h2 class="dashboard-title">
+    Bienvenido al panel de empleado
+  </h2>
 
   <div class="cards-container">
-    <mat-card class="card" (click)="navegar('entrada-vehiculo')">
+
+    <!-- Registrar entrada -->
+    <mat-card
+      class="card"
+      (click)="navegar('entrada-vehiculo')"
+    >
       <mat-icon>directions_car</mat-icon>
       <h3>Registrar Entrada</h3>
-      <p>Registrar la entrada de un vehículo y generar un ticket.</p>
+      <p>
+        Registrar la entrada de un vehículo y generar un ticket.
+      </p>
     </mat-card>
 
-    <mat-card class="card" (click)="navegar('tickets')">
+    <!-- Gestionar tickets -->
+    <mat-card
+      class="card"
+      (click)="navegar('tickets')"
+    >
       <mat-icon>receipt_long</mat-icon>
       <h3>Gestionar Tickets</h3>
-      <p>Consultar, editar o cerrar tickets existentes.</p>
+      <p>
+        Consultar, editar o cerrar tickets existentes.
+      </p>
     </mat-card>
 
-    <mat-card class="card" (click)="navegar('mapa')">
+    <!-- Mapa del parking -->
+    <mat-card
+      class="card"
+      (click)="navegar('mapa')"
+    >
       <mat-icon>map</mat-icon>
       <h3>Mapa del Parking</h3>
-      <p>Visualizar los espacios disponibles y ocupados.</p>
+      <p>
+        Visualizar los espacios disponibles y ocupados.
+      </p>
     </mat-card>
 
-     <mat-card class="card" (click)="navegar('mapa')">
+    <!-- Agenda de reservas -->
+    <mat-card
+      class="card"
+      (click)="navegar('agenda-reservas')"
+    >
       <mat-icon>event_available</mat-icon>
-      <h3>Agenda de reservas</h3>
-      <p>Consultar las reservas para el día de hoy.</p>
+      <h3>Agenda de Reservas</h3>
+      <p>
+        Consultar las reservas para el día de hoy.
+      </p>
     </mat-card>
 
-     <mat-card class="card" (click)="navegar('mapa')">
+    <!-- Notificaciones -->
+    <mat-card
+      class="card"
+      (click)="navegar('notificaciones')"
+    >
       <mat-icon>notifications</mat-icon>
       <h3>Notificaciones</h3>
-      <p>Realizar y consultar envíos de notificaciones.</p>
+      <p>
+        Consultar y gestionar notificaciones del sistema.
+      </p>
     </mat-card>
 
-     <mat-card class="card" (click)="navegar('mapa')">
+    <!-- Reportes -->
+    <mat-card
+      class="card"
+      (click)="navegar('reportes')"
+    >
       <mat-icon>insights</mat-icon>
       <h3>Reportes</h3>
-      <p>Visualizar los reportes.</p>
+      <p>
+        Visualizar reportes y métricas del estacionamiento.
+      </p>
     </mat-card>
+
   </div>
 </div>

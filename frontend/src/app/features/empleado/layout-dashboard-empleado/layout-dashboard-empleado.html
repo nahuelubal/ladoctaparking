@@ -1,6 +1,8 @@
 <div class="dashboard-container">
+
   <!-- Sidebar -->
   <aside class="sidebar" [class.collapsed]="!sidebarOpen">
+
     <!-- Logo -->
     <div class="logo">
       <div class="icon">
@@ -14,9 +16,9 @@
       <a
         *ngFor="let item of navItems"
         matRipple
-        (click)="navegar(item.route)"
-        routerLinkActive="active-link"
         class="nav-item"
+        [routerLink]="['/empleado', item.route]"
+        routerLinkActive="active-link"
       >
         <mat-icon>{{ item.icon }}</mat-icon>
         <span *ngIf="sidebarOpen">{{ item.label }}</span>
@@ -25,8 +27,12 @@
 
     <!-- Bottom section -->
     <div class="bottom-section">
+
       <div class="empleado-info">
-        <div class="empleado-avatar">{{ empleado.nombre.charAt(0) }}</div>
+        <div class="empleado-avatar">
+          {{ empleado.nombre.charAt(0) }}
+        </div>
+
         <div class="empleado-data" *ngIf="sidebarOpen">
           <p class="nombre">{{ empleado.nombre }}</p>
           <p class="email">{{ empleado.email }}</p>
@@ -37,6 +43,7 @@
         <mat-icon>logout</mat-icon>
         <span *ngIf="sidebarOpen">Cerrar Sesión</span>
       </button>
+
     </div>
   </aside>
 
@@ -53,10 +60,16 @@
 
       <span class="spacer"></span>
 
-      <!-- ⭐ CAMPANITA DE NOTIFICACIONES -->
-      <button mat-icon-button (click)="toggleNotificaciones()" class="notif-btn">
+      <!-- Campanita de notificaciones -->
+      <button
+        mat-icon-button
+        class="notif-btn"
+        (click)="toggleNotificaciones()"
+      >
         <mat-icon>notifications</mat-icon>
-        <span class="badge" *ngIf="cantidadNoLeidas > 0">{{ cantidadNoLeidas }}</span>
+        <span class="badge" *ngIf="cantidadNoLeidas > 0">
+          {{ cantidadNoLeidas }}
+        </span>
       </button>
 
       <button mat-icon-button (click)="cerrarSesion()">
@@ -64,7 +77,7 @@
       </button>
     </mat-toolbar>
 
-    <!-- PANEL DESPLEGABLE DE NOTIFICACIONES -->
+    <!-- Panel desplegable de notificaciones -->
     <div class="panel-notificaciones" *ngIf="mostrarPanel">
       <h4>Notificaciones</h4>
 
@@ -72,13 +85,16 @@
         No tenés notificaciones nuevas.
       </div>
 
-      <div *ngFor="let n of notificaciones" class="notif-item">
+      <div
+        *ngFor="let n of notificaciones"
+        class="notif-item"
+      >
         <p>{{ n.mensaje }}</p>
         <small>{{ n.fecha | date:'short' }}</small>
       </div>
     </div>
 
-    <!-- Contenido -->
+    <!-- Contenido principal -->
     <div class="content">
       <router-outlet></router-outlet>
     </div>
