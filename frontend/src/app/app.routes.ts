@@ -1,59 +1,70 @@
 import { Routes } from '@angular/router';
 
+// --------------------------
+// 📌 PÚBLICAS
+// --------------------------
+import { HomeComponent } from './home/home.component';
 import { LoginComponent } from './login-component/login-component';
 import { CreateUserComponent } from './features/user-service/components/create-user/create-user.component';
 
-// Cliente
-import { LayoutDashboardClienteComponent } from './features/cliente/layout-dashboard-cliente/layout-dashboard-cliente';
-import { DashboardClienteComponent } from './features/cliente/dashboardCliente-component/dashboard-component';
-import { ConfiguracionComponent } from './features/cliente/configuracion-component/configuracion-component';
-import { ReservasComponent } from './features/cliente/reservas/reservas';
-import { AbonosComponent } from './features/cliente/abonos/abonos';
+// Recuperación de contraseña
+import { ForgotPasswordComponent } from './features/auth/forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './features/auth/reset-password/reset-password.component';
 
-// Empleado
-import { LayoutDashboardEmpleadoComponent } from './features/empleado/layout-dashboard-empleado/layout-dashboard-empleado';
-import { DashboardEmpleadoComponent } from './features/empleado/dashboard-empleado/dashboard-empleado';
-import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
-import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
-import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
-
-// Admin
-import { LayoutDashboardAdminComponent } from './features/admin/layout-dashboard-admin/layout-dashboard-admin';
-import { DashboardAdminComponent } from './features/admin/dashboard-admin/dashboard-admin';
-import { TarifasComponent } from './features/admin/tarifas/tarifas';
-import { EmpleadosComponent } from './features/admin/empleados/empleados';
-import { ClientesComponent } from './features/admin/clientes/clientes';
-import { HistorialPagosComponent } from './features/cliente/historial-pagos/historial-pagos';
-
-// Reportes
-import { ReportesComponent } from './reportes/reportes.component';
+// Términos
+import { TerminosComponent } from './features/terminos/terminos.component';
 
 // Pago result pages
 import { PagoExitosoComponent } from './features/cliente/pago-exitoso/pago-exitoso';
 import { PagoFallidoComponent } from './features/cliente/pago-fallido/pago-fallido';
 import { PagoPendienteComponent } from './features/cliente/pago-pendiente/pago-pendiente';
 
-// Términos
-import { TerminosComponent } from './features/terminos/terminos.component';
+// --------------------------
+// 🧑 CLIENTE
+// --------------------------
+import { LayoutDashboardClienteComponent } from './features/cliente/layout-dashboard-cliente/layout-dashboard-cliente';
+import { DashboardClienteComponent } from './features/cliente/dashboardCliente-component/dashboard-component';
+import { ConfiguracionComponent } from './features/cliente/configuracion-component/configuracion-component';
+import { ReservasComponent } from './features/cliente/reservas/reservas';
+import { AbonosComponent } from './features/cliente/abonos/abonos';
+import { HistorialPagosComponent } from './features/cliente/historial-pagos/historial-pagos';
 
-// Recuperación de contraseña
-import { ForgotPasswordComponent } from './features/auth/forgot-password/forgot-password.component';
-import { ResetPasswordComponent } from './features/auth/reset-password/reset-password.component';
+// --------------------------
+// 👷 EMPLEADO
+// --------------------------
+import { LayoutDashboardEmpleadoComponent } from './features/empleado/layout-dashboard-empleado/layout-dashboard-empleado';
+import { DashboardEmpleadoComponent } from './features/empleado/dashboard-empleado/dashboard-empleado';
+import { TicketBuscarComponent } from './features/empleado/tickets/tickets';
+import { MapaParkingComponent } from './features/empleado/mapa-parking/mapa-parking';
+import { GenerarTicketComponent } from './features/empleado/generar-ticket/generar-ticket';
+import { ReportesComponent } from './reportes/reportes.component';
 
-// Guard
+// --------------------------
+// 🛡️ ADMIN
+// --------------------------
+import { LayoutDashboardAdminComponent } from './features/admin/layout-dashboard-admin/layout-dashboard-admin';
+import { DashboardAdminComponent } from './features/admin/dashboard-admin/dashboard-admin';
+import { TarifasComponent } from './features/admin/tarifas/tarifas';
+import { EmpleadosComponent } from './features/admin/empleados/empleados';
+import { ClientesComponent } from './features/admin/clientes/clientes';
+
+// --------------------------
+// 🔐 GUARD
+// --------------------------
 import { authGuard } from './core/guards/auth.guard';
-
 
 // ===================
 // 📌 RUTAS
 // ===================
 export const routes: Routes = [
 
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  // ✅ HOME como base
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
 
   // --------------------------
-  // 📌 Rutas públicas
+  // 🌐 PÚBLICAS
   // --------------------------
+  { path: 'home', component: HomeComponent },
   { path: 'login', component: LoginComponent },
   { path: 'crear-usuario', component: CreateUserComponent },
 
@@ -61,10 +72,10 @@ export const routes: Routes = [
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
 
-  // Términos
+  // Términos y condiciones
   { path: 'terminos', component: TerminosComponent },
 
-  // Mercado Pago states
+  // Mercado Pago
   { path: 'pago-exitoso', component: PagoExitosoComponent },
   { path: 'pago-fallido', component: PagoFallidoComponent },
   { path: 'pago-pendiente', component: PagoPendienteComponent },
@@ -99,17 +110,18 @@ export const routes: Routes = [
       { path: 'tickets', component: TicketBuscarComponent },
       { path: 'mapa', component: MapaParkingComponent },
       { path: 'reportes', component: ReportesComponent },
+
       {
         path: 'agenda-reservas',
         loadComponent: () =>
           import('./features/empleado/reservas/agenda-reservas')
-            .then((m) => m.AgendaReservasComponent),
+            .then(m => m.AgendaReservasComponent),
       },
       {
         path: 'notificaciones',
         loadComponent: () =>
           import('./features/notificaciones/notificaciones.page')
-            .then((m) => m.NotificacionesPage),
+            .then(m => m.NotificacionesPage),
       },
 
       { path: '**', redirectTo: 'dashboard' },
@@ -134,7 +146,7 @@ export const routes: Routes = [
   },
 
   // --------------------------
-  // Catch all
+  // 🚨 Catch-all final
   // --------------------------
-  { path: '**', redirectTo: 'login' },
+  { path: '**', redirectTo: 'home' },
 ];

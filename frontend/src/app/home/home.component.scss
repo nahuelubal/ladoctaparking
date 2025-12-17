@@ -1,0 +1,195 @@
+$blue-dark: #062a4d;
+$blue: #0b5ed7;
+$gray: #f4f6f8;
+
+* {
+  box-sizing: border-box;
+}
+
+/* =====================
+   NAVBAR
+===================== */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: 70px;
+  background: linear-gradient(90deg, #041e3a, $blue-dark);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-img {
+  height: 75px;        // 👉 chiquito pero visible
+  width: auto;
+}
+
+
+.logo-text {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.nav-right {
+  display: flex;
+  gap: 20px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.primary-btn {
+  background: white;
+  color: $blue-dark;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &.big {
+    margin-top: 20px;
+    padding: 12px 28px;
+    font-size: 16px;
+
+    background: $blue-dark;          // 🔵 azul
+    color: white;
+
+    &:hover {
+      background: darken($blue, 6%);
+      transform: translateY(-3px);
+    }
+  }
+}
+
+
+/* =====================
+   HERO
+===================== */
+.hero {
+  display: flex;
+  padding: 80px 60px;
+  gap: 60px;
+  align-items: center;
+}
+
+.hero-content {
+  flex: 1;
+  max-width: 600px;
+
+  .badge {
+    background: #e7f0ff;
+    color: $blue;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+  }
+
+  h1 {
+    font-size: 48px;
+    margin: 15px 0 5px;
+  }
+
+  h2 {
+    font-size: 28px;
+    color: #555;
+    margin-bottom: 20px;
+  }
+
+  p {
+    color: #666;
+  }
+
+  .features {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+
+    li {
+      margin-bottom: 8px;
+    }
+  }
+}
+
+/* 👉 IMAGEN DERECHA MÁS GRANDE Y RECTANGULAR */
+.hero-image {
+  flex: 1.2;                 // ocupa más espacio
+  display: flex;
+  justify-content: center;
+}
+
+.hero-image img {
+  width: 100%;
+  max-width: 680px;          // más grande
+  height: 380px;             // más rectangular
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: 0 25px 45px rgba(0, 0, 0, 0.18);
+}
+
+/* =====================
+   FEATURES
+===================== */
+.main-features {
+  background: white;
+  padding: 80px 60px;
+  text-align: center;
+
+  h2 {
+    font-size: 36px;
+  }
+
+  p {
+    color: #666;
+    margin-bottom: 40px;
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 30px;
+}
+
+.card {
+  background: $gray;
+  padding: 30px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  .icon {
+    font-size: 34px;
+    color: $blue;
+    margin-bottom: 12px;
+  }
+
+  &:hover {
+    transform: translateY(-8px);
+    background: white;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+  }
+}
